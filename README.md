@@ -1,4 +1,4 @@
-# Avero
+# Futero
 
 Social football prediction app. No real money: coins are earned only and can never be bought or cashed out.
 
