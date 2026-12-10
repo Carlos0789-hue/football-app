@@ -1,26 +1,153 @@
 @import "tailwindcss";
 
+/*
+ * Futero design tokens.
+ * Direction (Carl, Dec 2026): premium, sporty, clean, social. Few colours,
+ * clear hierarchy, generous spacing. No neon, no glow, no gradients-everywhere,
+ * nothing that looks like a casino. White carries the interface; gold is rare
+ * and reserved for things a user earns (trophies, ranks, achievements).
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces: three steps, separated by hairlines rather than nested boxes */
+  --bg: #0b0b0c;
+  --surface: #141416;
+  --surface-raised: #1c1c1f;
+  --hairline: rgb(255 255 255 / 0.08);
+  --hairline-strong: rgb(255 255 255 / 0.14);
+
+  /* Text */
+  --text: #f5f5f4;
+  --text-secondary: #a1a1a6;
+  --text-tertiary: #6b6b70;
+
+  /* Accents: one earned colour, plus functional states */
+  --gold: #d9b26a;
+  --gold-soft: rgb(217 178 106 / 0.14);
+  --win: #34c77b;
+  --loss: #f0525f;
+  --live: #f0525f;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur: 220ms;
+  --dur-slow: 360ms;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-win: var(--win);
+  --color-loss: var(--loss);
+  --color-live: var(--live);
+
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-archivo);
+
+  /* Type scale: 11 / 13 / 15 / 17 / 22 / 28 / 40 */
+  --text-micro: 11px;
+  --text-micro--line-height: 14px;
+  --text-caption: 13px;
+  --text-caption--line-height: 18px;
+  --text-body: 15px;
+  --text-body--line-height: 22px;
+  --text-title: 17px;
+  --text-title--line-height: 22px;
+  --text-heading: 22px;
+  --text-heading--line-height: 28px;
+  --text-display: 28px;
+  --text-display--line-height: 32px;
+  --text-hero: 40px;
+  --text-hero--line-height: 44px;
+
+  /* Radii: one small, one standard, one for sheets. Never nested. */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 22px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
+  background: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 22px;
+  -webkit-tap-highlight-color: transparent;
+  font-feature-settings: "cv11", "ss01";
+}
+
+/* Scores, odds and ranks line up in columns */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Taps always land on the control, never on an icon inside it */
+button *,
+a * {
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Pressed feedback for every tappable surface */
+.pressable {
+  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur) var(--ease-out);
+}
+.pressable:active {
+  transform: scale(0.97);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-rise {
+  animation: rise var(--dur-slow) var(--ease-out) both;
+}
+
+@keyframes live-dot {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.live-dot {
+  animation: live-dot 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }
