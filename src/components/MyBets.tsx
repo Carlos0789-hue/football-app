@@ -1,0 +1,79 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { coins, odds } from "@/lib/format";
+import { totalOdds } from "@/lib/engine/bets";
+import { useStore, type PlacedBet } from "@/state/store";
+import { LocalTime } from "./LocalTime";
+
+export function MyBets() {
+  const { bets, ready } = useStore();
+  const [tab, setTab] = useState<"open" | "settled">("open");
+  const list = bets.filter((b) => (tab === "open" ? b.status === "open" : b.status !== "open"));
+  return (
+    <div className="mx-auto max-w-[560px] px-5 pt-4">
+      <div role="tablist" className="grid grid-cols-2 rounded-full bg-surface p-1">
+        {(["open", "settled"] as const).map((t) => (
+          <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-9 rounded-full text-caption font-semibold capitalize transition-colors ${tab === t ? "bg-text text-bg" : "text-text-secondary"}`}>
+            {t}
+          </button>
+        ))}
+      </div>
+      {ready && list.length === 0 && (
+        <div className="py-20 text-center">
+          <p className="text-title font-semibold">{tab === "open" ? "No open bets" : "Nothing settled yet"}</p>
+          <p className="mt-1 text-caption text-text-secondary">Pick a match and tap a price to start a slip.</p>
+          <Link href="/matches" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+            Browse matches
+          </Link>
+        </div>
+      )}
+      <ul className="mt-4 space-y-3">
+        {list.map((b) => (
+          <BetCard key={b.id} b={b} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function BetCard({ b }: { b: PlacedBet }) {
+  const status = { open: "Open", won: "Won", lost: "Lost", void: "Void" }[b.status];
+  const tone = b.status === "won" ? "text-win" : b.status === "lost" ? "text-loss" : "text-text-secondary";
+  return (
+    <li className="animate-rise rounded-[var(--radius-md)] border border-hairline p-4">
+      <div className="flex items-center justify-between text-caption">
+        <span className="font-semibold">{b.legs.length === 1 ? "Single" : `Combo · ${b.legs.length} picks`}</span>
+        <span className={`font-semibold ${tone}`}>{status}</span>
+      </div>
+      <ul className="mt-3 space-y-2.5">
+        {b.legs.map((l) => (
+          <li key={l.selectionId} className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="truncate text-body font-medium">{l.label}</p>
+              <p className="truncate text-caption text-text-secondary">
+                {l.marketName} · {l.matchLabel} · <LocalTime ms={l.kickoff} format="dayTime" />
+              </p>
+            </div>
+            <span className="tabular text-body font-semibold">{odds(l.odds)}</span>
+          </li>
+        ))}
+      </ul>
+      <dl className="mt-4 grid grid-cols-3 border-t border-hairline pt-3 text-caption">
+        <div>
+          <dt className="text-text-tertiary">Stake</dt>
+          <dd className="tabular font-semibold">{coins(b.stake)}</dd>
+        </div>
+        <div>
+          <dt className="text-text-tertiary">Odds</dt>
+          <dd className="tabular font-semibold">{odds(totalOdds(b.legs))}</dd>
+        </div>
+        <div className="text-right">
+          <dt className="text-text-tertiary">{b.status === "open" ? "To return" : "Returned"}</dt>
+          <dd className="tabular font-semibold">{coins(b.status === "open" ? b.potential : b.payout)}</dd>
+        </div>
+      </dl>
+    </li>
+  );
+}

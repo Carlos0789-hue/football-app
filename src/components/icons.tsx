@@ -1,0 +1,35 @@
+/** One icon set for the whole app: 24px grid, 1.75 stroke, round caps. */
+const paths = {
+  home: "M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z",
+  matches: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4.2 3.6 2.6-1.4 4.2H9.8L8.4 9.8zM12 3v4.2M15.6 9.8l5-1.2M14.2 14l3 4.2M9.8 14l-3 4.2M8.4 9.8l-5-1.2",
+  ticket: "M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2.5a2.5 2.5 0 0 0 0 5V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2.5a2.5 2.5 0 0 0 0-5zM14 5v14",
+  trophy: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4",
+  users: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM2.5 20a6.5 6.5 0 0 1 13 0M16 4.2a3.5 3.5 0 0 1 0 6.6M18 14.3a6.5 6.5 0 0 1 3.5 5.7",
+  chevronRight: "m9 5 7 7-7 7",
+  chevronLeft: "m15 5-7 7 7 7",
+  close: "M6 6l12 12M18 6 6 18",
+  plus: "M12 5v14M5 12h14",
+  check: "m5 12.5 4.5 4.5L19 7.5",
+  bolt: "M13 3 5 13.5h6L10 21l8-10.5h-6z",
+  swords: "M14.5 4H20v5.5L9 20.5 3.5 15zM4 4h5.5l3 3M20 20l-4.5-4.5M17 13l-4 4",
+} as const;
+
+export type IconName = keyof typeof paths;
+
+export function Icon({ name, size = 22, className }: { name: IconName; size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" aria-hidden className={className}>
+      <path d={paths[name]} />
+    </svg>
+  );
+}
+
+/** Futero coin: a plain ring, never gold (gold is only for things a user earns). */
+export function CoinMark({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden>
+      <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <circle cx="8" cy="8" r="2.4" fill="currentColor" />
+    </svg>
+  );
+}
