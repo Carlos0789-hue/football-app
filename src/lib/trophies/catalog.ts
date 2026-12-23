@@ -25,7 +25,11 @@ export const SEASON_TROPHIES = [
   { id: "season-podium", name: "Podium", how: "Finish a season 2nd or 3rd in the world." },
   { id: "season-champion", name: "Season Champion", how: "Finish a season 1st in the world." },
   { id: "season-friends", name: "Best of Friends", how: "Finish a season 1st among your friends." },
+  { id: "season-team", name: "Best Eleven", how: "Finish a season with the most points in team mode." },
 ] as const;
+
+/** Left out of the cabinet until someone wins it. Take it out of here when team mode goes live. */
+export const NOT_SHOWN_YET: readonly string[] = ["season-team"];
 
 export type CareerId = (typeof CAREER_TROPHIES)[number]["id"];
 export type SeasonId = (typeof SEASON_TROPHIES)[number]["id"];

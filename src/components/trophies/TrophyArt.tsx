@@ -289,6 +289,17 @@ const ART: Record<TrophyId, (p: Paint) => ReactNode> = {
       <Plinth p={p} w={52} />
     </>
   ),
+  // A golden team shirt
+  "season-team": (p) => (
+    <>
+      <path d="M37 18 17 28l-3 23 13 3 3-10v42h40V44l3 10 13-3-3-23-20-10c-4 7-22 7-26 0Z" fill={p.metal} />
+      <path d="M37 18c4 7 22 7 26 0l4 2c-6 11-28 11-34 0z" fill={p.flat} />
+      <path d="M30 44V32M70 44V32M14.5 47l13 3M85.5 47l-13 3" {...ink(p, 1.2)} />
+      <path d="M41 46l5-4v26M54 46l5-4v26" {...ink(p, 3.6)} />
+      <path d="M44 86h12l3 15H41z" fill={p.metal} />
+      <Plinth p={p} />
+    </>
+  ),
   // Three pillars holding up one ball
   "season-friends": (p) => (
     <>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { loadCabinet, type CabinetData, type CabinetResult } from "@/app/actions/trophies";
-import { CAREER_TROPHIES, SEASON_TROPHIES, seasonName, type TrophyId } from "@/lib/trophies/catalog";
+import { CAREER_TROPHIES, NOT_SHOWN_YET, SEASON_TROPHIES, seasonName, type TrophyId } from "@/lib/trophies/catalog";
 import { useStore } from "@/state/store";
 import { TrophyArt, TrophyDefs } from "./TrophyArt";
 
@@ -52,7 +52,7 @@ function seasonSlots(data: CabinetData | null): Slot[] {
       progress: null,
       fresh: false,
     };
-  });
+  }).filter((s) => s.won || !NOT_SHOWN_YET.includes(s.id));
 }
 
 /** A player's own cabinet, or a friend's when a username is given. */
@@ -156,6 +156,13 @@ function Shelves({ title, count, slots, onOpen }: { title: string; count?: strin
               <span className={`mt-2.5 block w-full px-1 text-caption font-semibold ${s.won ? "text-text" : "text-text-secondary"}`}>{s.name}</span>
               <span className={`tabular mt-0.5 block w-full px-1 text-micro ${s.fresh ? "font-semibold text-gold" : "text-text-secondary"}`}>{s.fresh ? "New" : s.note}</span>
             </button>
+          </li>
+        ))}
+        {/* The shelf runs on to the wall when a row isn't full. */}
+        {Array.from({ length: (3 - (slots.length % 3)) % 3 }, (_, i) => (
+          <li key={i} aria-hidden className="flex flex-col">
+            <span className="mx-auto block aspect-[100/120] w-[74%] max-w-[112px]" />
+            <span className="block h-2 w-full border-t border-hairline-strong bg-surface-raised" />
           </li>
         ))}
       </ul>
