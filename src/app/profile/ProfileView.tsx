@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { coins } from "@/lib/format";
 import { levelFor } from "@/lib/progress/levels";
+import { PlayLimits } from "@/components/PlayLimits";
 
 interface MyProfile {
   username: string;
@@ -76,10 +76,6 @@ export function ProfileView() {
           <dt className="text-text-secondary">Level</dt>
           <dd className="tabular font-semibold">{levelFor(profile.xp).level}</dd>
         </div>
-        <div className="flex justify-between py-3.5">
-          <dt className="text-text-secondary">Daily stake limit</dt>
-          <dd className="tabular font-semibold">{coins(profile.daily_stake_limit)} coins</dd>
-        </div>
         <div className="flex items-center justify-between py-2.5">
           <label htmlFor="country" className="text-text-secondary">Country</label>
           <select id="country" value={profile.country ?? ""} onChange={(e) => setCountry(e.target.value)} className="h-9 max-w-[60%] rounded-[var(--radius-sm)] border border-hairline bg-transparent px-2 text-body font-semibold">
@@ -90,6 +86,8 @@ export function ProfileView() {
           </select>
         </div>
       </dl>
+
+      <PlayLimits />
 
       <section className="mt-8">
         <h2 className="text-title font-semibold">Invite friends</h2>

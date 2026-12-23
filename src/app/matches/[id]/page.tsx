@@ -19,7 +19,7 @@ export default function MatchPage(props: PageProps<"/matches/[id]">) {
     <>
       <Header
         title={
-          <Link href="/matches" className="inline-flex items-center gap-1 text-body font-medium text-text-secondary hover:text-text">
+          <Link href="/matches" className="-my-2 inline-flex items-center gap-1 py-2 text-body font-medium text-text-secondary hover:text-text">
             <Icon name="chevronLeft" size={18} /> Matches
           </Link>
         }

@@ -54,7 +54,7 @@ function SectionTitle({ title, href }: { title: string; href?: string }) {
     <div className="mb-3 flex items-center justify-between">
       <h2 className="text-title font-semibold">{title}</h2>
       {href && (
-        <Link href={href} className="inline-flex items-center gap-0.5 text-caption font-medium text-text-secondary hover:text-text">
+        <Link href={href} className="-my-2 inline-flex items-center gap-0.5 py-2 text-caption font-medium text-text-secondary hover:text-text">
           See all <Icon name="chevronRight" size={14} />
         </Link>
       )}
