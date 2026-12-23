@@ -6,6 +6,8 @@ import { loadChallenges } from "@/app/actions/friends";
 import { createClient } from "@/lib/supabase/client";
 import { coins } from "@/lib/format";
 import { rivalsFrom } from "@/lib/social/rivals";
+import { closeLastSeason } from "@/app/actions/season";
+import { daysLeft } from "@/lib/season/pass";
 import { useStore } from "@/state/store";
 import { Icon } from "./icons";
 
@@ -33,10 +35,12 @@ export function LeaderboardView() {
   const [rows, setRows] = useState<Row[] | null>(null);
   const [me, setMe] = useState<{ username: string; country: string | null } | null>(null);
   const [rivals, setRivals] = useState<string[]>([]);
-  const [month, setMonth] = useState("This");
+  const [month, setMonth] = useState("This season");
   useEffect(() => {
+    const left = daysLeft(Date.now());
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the month is only known in the browser
-    setMonth(new Date().toLocaleDateString("en-GB", { month: "long" }));
+    setMonth(`${new Date().toLocaleDateString("en-GB", { month: "long" })} season · ${left} ${left === 1 ? "day" : "days"} left`);
+    void closeLastSeason();
   }, []);
 
   useEffect(() => {
@@ -88,7 +92,11 @@ export function LeaderboardView() {
           </button>
         ))}
       </div>
-      <p className="mt-3 text-center text-micro text-text-tertiary">{month} season · ranked by coins won from betting · 3 bets to qualify</p>
+      <Link href="/duels" className="pressable mt-3 flex items-center justify-between rounded-[var(--radius-sm)] border border-hairline px-3.5 py-2.5 text-caption">
+        <span className="inline-flex items-center gap-2 font-semibold"><Icon name="swords" size={15} className="text-gold" /> Ranked Duels</span>
+        <span className="inline-flex items-center gap-0.5 text-text-secondary">Leagues and trophies <Icon name="chevronRight" size={14} /></span>
+      </Link>
+      <p className="mt-3 text-center text-micro text-text-tertiary">{month} · ranked by coins won from betting · 3 bets to qualify</p>
 
       {rows === null && <div className="h-60" />}
 
