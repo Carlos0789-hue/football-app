@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { Icon } from "@/components/icons";
 import { coins } from "@/lib/format";
 
 interface MyProfile {
@@ -51,6 +52,14 @@ export function ProfileView() {
         <div className="flex justify-between py-3.5">
           <dt className="text-text-secondary">Daily stake limit</dt>
           <dd className="tabular font-semibold">{coins(profile.daily_stake_limit)} coins</dd>
+        </div>
+        <div className="flex justify-between py-3.5">
+          <dt className="text-text-secondary">Trophies</dt>
+          <dd>
+            <Link href="/trophies" className="-my-3.5 inline-flex items-center gap-1 py-3.5 font-semibold">
+              Open cabinet <Icon name="chevronRight" size={16} />
+            </Link>
+          </dd>
         </div>
       </dl>
       <button
