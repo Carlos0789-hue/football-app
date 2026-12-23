@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { claimPromoCard, type CardView, type MySquad } from "@/app/actions/squad";
 import { LocalTime } from "@/components/LocalTime";
-import { Price, Row } from "./Footballer";
+import { Row } from "./Footballer";
 
-/** The current promo: six named special cards, each with one clear way to get it. */
-export function PromoView({ promo, open, done }: { promo: MySquad["promo"]; open: (card: CardView, price?: number) => void; done: (name: string) => Promise<void> }) {
+/** The current promo: special cards to earn, then the gem editions, which only change a look. */
+export function PromoView({ promo, open, done }: { promo: MySquad["promo"]; open: (card: CardView) => void; done: (name: string) => Promise<void> }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,37 +30,46 @@ export function PromoView({ promo, open, done }: { promo: MySquad["promo"]; open
     <section>
       <h3 className="font-display text-display font-extrabold text-gold">{promo.name}</h3>
       <p className="mt-1 text-caption text-text-secondary">
-        Six special cards until <LocalTime ms={promo.until} format="dayTime" />. They earn double coins and stay yours.
+        Three special cards until <LocalTime ms={promo.until} format="dayTime" />. You can only earn them. They pay double coins and stay yours.
       </p>
       {error && <p className="mt-3 text-caption text-loss" role="alert">{error}</p>}
       <ul className="mt-3 divide-y divide-hairline">
-        {promo.cards.map(({ card, way, progress, owned }) => {
-          const ready = way.kind === "challenge" && !owned && progress >= way.challenge.target;
+        {promo.cards.map(({ card, challenge, progress, owned }) => {
+          const ready = !owned && progress >= challenge.target;
           return (
             <li key={card.cardId} className="flex items-center gap-3">
-              <button type="button" className="min-w-0 flex-1" onClick={() => open(card, way.kind === "coins" && !owned ? way.price : undefined)}>
-                <Row card={card} detail={way.kind === "challenge" && !owned ? way.challenge.title : undefined} />
+              <button type="button" className="min-w-0 flex-1" onClick={() => open(card)}>
+                <Row card={card} detail={owned ? undefined : challenge.title} />
               </button>
               <span className="shrink-0 text-right">
                 {owned ? (
                   <span className="text-caption font-semibold text-gold">Yours</span>
-                ) : way.kind === "coins" ? (
-                  <Price value={way.price} className="text-body" />
-                ) : way.kind === "gems" ? (
-                  <span className="text-caption text-text-tertiary">Coming later</span>
                 ) : ready ? (
                   <button type="button" disabled={busy === card.cardId} onClick={() => void claim(card)} className="pressable h-9 rounded-full bg-text px-4 text-caption font-semibold text-bg disabled:opacity-60">
                     Collect
                   </button>
                 ) : (
                   <span className="tabular text-caption font-semibold text-text-secondary">
-                    {progress}/{way.challenge.target}
+                    {progress}/{challenge.target}
                   </span>
                 )}
               </span>
             </li>
           );
         })}
+      </ul>
+
+      <h4 className="mt-8 text-body font-semibold">Gem editions</h4>
+      <p className="mt-1 text-caption text-text-secondary">A new look for a footballer you own. Rating, points and coins stay the same.</p>
+      <ul className="mt-3 divide-y divide-hairline">
+        {promo.editions.map(({ id, card, owned }) => (
+          <li key={id} className="flex items-center gap-3">
+            <button type="button" className="min-w-0 flex-1" onClick={() => open(card)}>
+              <Row card={card} detail={owned ? "In your squad" : undefined} />
+            </button>
+            <span className="shrink-0 text-caption text-text-tertiary">Coming later</span>
+          </li>
+        ))}
       </ul>
     </section>
   );
