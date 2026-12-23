@@ -36,7 +36,7 @@ export const LOGOS: ShopItem[] = [
 
 export const COLOURS: (ShopItem & { main: string; trim: string | null; ink: string })[] = [
   { id: "black", name: "Black", price: 0, main: "#111116", trim: null, ink: "#ffffff" },
-  { id: "teal", name: "Teal", price: 0, main: "#1f6f63", trim: "#f2efe6", ink: "#f2efe6" },
+  { id: "teal", name: "Teal", price: 0, main: "#1f6f63", trim: "#123c37", ink: "#f2efe6" },
   { id: "plum", name: "Plum", price: 0, main: "#5b2f5e", trim: "#f0b7a4", ink: "#fdf3ef" },
   { id: "tangerine", name: "Tangerine", price: 0, main: "#e2703a", trim: "#2a1a2e", ink: "#1d1220" },
   { id: "chalk", name: "Chalk", price: 0, main: "#eceae4", trim: "#3a4a5c", ink: "#1f2933" },

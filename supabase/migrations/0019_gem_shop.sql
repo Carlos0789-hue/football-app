@@ -234,3 +234,147 @@ grant execute on function public.gem_balance(uuid), public.claim_beta_gems(uuid)
   public.wear_look(uuid, text, text), public.hide_celebrations(uuid, boolean),
   public.next_celebration(uuid), public.gem_limit(uuid), public.set_gem_limit(uuid, integer) to service_role;
 grant execute on function public.looks_for(text[]) to anon, authenticated, service_role;
+
+-- Clan ground -----------------------------------------------------------------
+-- Things a clan pays for together: stadium stages, banners and clan jerseys. All looks.
+create table if not exists public.clan_projects (
+  clan_id uuid not null references public.clans on delete cascade,
+  item text not null check (item ~ '^(stadium|banner|jersey):[a-z0-9]{1,20}$'),
+  price integer not null check (price > 0),
+  paid integer not null default 0 check (paid between 0 and price),
+  done_at timestamptz,
+  primary key (clan_id, item)
+);
+-- Who chipped in. A member can take gems back until the item is finished.
+create table if not exists public.clan_pledges (
+  clan_id uuid not null,
+  item text not null,
+  user_id uuid not null references public.profiles on delete cascade,
+  amount integer not null check (amount > 0),
+  created_at timestamptz not null default now(),
+  primary key (clan_id, item, user_id),
+  foreign key (clan_id, item) references public.clan_projects on delete cascade
+);
+create index if not exists clan_pledges_user on public.clan_pledges (user_id);
+create table if not exists public.clan_styles (
+  clan_id uuid primary key references public.clans on delete cascade,
+  banner text,
+  jersey text,
+  jersey_colour text not null default 'black'
+);
+alter table public.clan_projects enable row level security;
+alter table public.clan_pledges enable row level security;
+alter table public.clan_styles enable row level security;
+revoke all on public.clan_projects, public.clan_pledges, public.clan_styles from anon, authenticated;
+grant select, insert, update, delete on public.clan_projects, public.clan_pledges, public.clan_styles to service_role;
+
+-- Chips in. Takes at most what is still missing, and finishes the item when it is paid.
+-- The website's server passes the price; a price stays fixed once somebody has chipped in.
+create or replace function public.clan_chip_in(p_user uuid, p_clan uuid, p_item text, p_price integer, p_amount integer)
+returns boolean
+language plpgsql security definer set search_path = public as $$
+declare
+  v clan_projects%rowtype;
+  v_take integer;
+  v_stage integer;
+begin
+  if p_amount is null or p_amount < 10 or p_price is null or p_price <= 0 then raise exception 'bad_amount'; end if;
+  perform 1 from clans where id = p_clan for update;
+  if not found then raise exception 'no_clan'; end if;
+  if clan_role(p_clan, p_user) is null then raise exception 'not_member'; end if;
+  if p_item ~ '^stadium:[0-9]+$' then
+    v_stage := split_part(p_item, ':', 2)::integer;
+    if v_stage > 1 and not exists (select 1 from clan_projects where clan_id = p_clan and item = 'stadium:' || (v_stage - 1) and done_at is not null) then
+      raise exception 'stage_locked';
+    end if;
+  end if;
+  insert into clan_projects (clan_id, item, price) values (p_clan, p_item, p_price) on conflict do nothing;
+  select * into v from clan_projects where clan_id = p_clan and item = p_item;
+  if v.done_at is not null then raise exception 'item_done'; end if;
+  v_take := least(p_amount, v.price - v.paid);
+  perform 1 from profiles where id = p_user for update;
+  if gem_balance(p_user) < v_take then raise exception 'insufficient_gems'; end if;
+  insert into gem_ledger (user_id, kind, amount, item) values (p_user, 'spend', -v_take, 'clan:' || p_item);
+  insert into clan_pledges (clan_id, item, user_id, amount) values (p_clan, p_item, p_user, v_take)
+  on conflict (clan_id, item, user_id) do update set amount = clan_pledges.amount + v_take;
+  update clan_projects set paid = paid + v_take, done_at = case when paid + v_take = price then now() end
+  where clan_id = p_clan and item = p_item;
+  if v.paid + v_take < v.price then return false; end if;
+  perform clan_news(p_clan, p_user, case split_part(p_item, ':', 1)
+    when 'stadium' then 'finished the next stage of the stadium' when 'banner' then 'finished a new clan banner' else 'finished a new clan jersey' end);
+  -- The first banner and jersey go up on their own; leaders can change them.
+  insert into clan_styles (clan_id) values (p_clan) on conflict do nothing;
+  update clan_styles set
+    banner = case when p_item like 'banner:%' then coalesce(banner, split_part(p_item, ':', 2)) else banner end,
+    jersey = case when p_item like 'jersey:%' then coalesce(jersey, split_part(p_item, ':', 2)) else jersey end
+  where clan_id = p_clan;
+  return true;
+end $$;
+
+-- Gives gems in unfinished items back: one item, one member (leaves the clan) or everybody
+-- (the clan is deleted). Finished items stay with the clan.
+create or replace function public.clan_return_pledges(p_clan uuid, p_user uuid default null, p_item text default null)
+returns integer
+language plpgsql security definer set search_path = public as $$
+declare
+  r record;
+  v_total integer := 0;
+begin
+  for r in
+    delete from clan_pledges g using clan_projects j
+    where g.clan_id = p_clan and j.clan_id = g.clan_id and j.item = g.item and j.done_at is null
+      and (p_user is null or g.user_id = p_user) and (p_item is null or g.item = p_item)
+    returning g.user_id, g.item, g.amount
+  loop
+    update clan_projects set paid = paid - r.amount where clan_id = p_clan and item = r.item;
+    -- A deleted account has no wallet to pay back into.
+    insert into gem_ledger (user_id, kind, amount, item)
+    select id, 'refund', r.amount, 'clan:' || r.item from profiles where id = r.user_id;
+    v_total := v_total + r.amount;
+  end loop;
+  return v_total;
+end $$;
+
+create or replace function public.clan_take_back(p_user uuid, p_clan uuid, p_item text) returns integer
+language plpgsql security definer set search_path = public as $$
+begin
+  perform 1 from clans where id = p_clan for update;
+  return clan_return_pledges(p_clan, p_user, p_item);
+end $$;
+
+create or replace function public.clan_member_gone() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform clan_return_pledges(old.clan_id, old.user_id);
+  return old;
+end $$;
+drop trigger if exists clan_member_gone_gems on public.clan_members;
+create trigger clan_member_gone_gems before delete on public.clan_members for each row execute function public.clan_member_gone();
+
+create or replace function public.clan_gone() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform clan_return_pledges(old.id);
+  return old;
+end $$;
+drop trigger if exists clan_gone_gems on public.clans;
+create trigger clan_gone_gems before delete on public.clans for each row execute function public.clan_gone();
+
+-- Leaders choose which finished banner and jersey the clan shows; null takes it down.
+create or replace function public.clan_dress(p_user uuid, p_clan uuid, p_banner text, p_jersey text, p_colour text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if coalesce(clan_role(p_clan, p_user), '') not in ('owner', 'coleader') then raise exception 'not_allowed'; end if;
+  if exists (
+    select 1 from unnest(array['banner:' || p_banner, 'jersey:' || p_jersey]) i
+    where i is not null and not exists (select 1 from clan_projects where clan_id = p_clan and item = i and done_at is not null)
+  ) then raise exception 'not_owned'; end if;
+  insert into clan_styles (clan_id, banner, jersey, jersey_colour) values (p_clan, p_banner, p_jersey, p_colour)
+  on conflict (clan_id) do update set banner = p_banner, jersey = p_jersey, jersey_colour = p_colour;
+end $$;
+
+revoke all on function public.clan_chip_in(uuid, uuid, text, integer, integer), public.clan_return_pledges(uuid, uuid, text),
+  public.clan_take_back(uuid, uuid, text), public.clan_member_gone(), public.clan_gone(),
+  public.clan_dress(uuid, uuid, text, text, text) from public, anon, authenticated;
+grant execute on function public.clan_chip_in(uuid, uuid, text, integer, integer), public.clan_take_back(uuid, uuid, text),
+  public.clan_dress(uuid, uuid, text, text, text) to service_role;

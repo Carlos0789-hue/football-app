@@ -60,7 +60,7 @@ export function Tile({
         <span className="relative">
           <Kit club={CLUBS[card.clubId]} size={34} />
         </span>
-        <Rating card={card} className="absolute top-0.5 left-1 text-micro" />
+        <Rating card={card} className={`absolute text-micro ${card.edition ? "top-0 left-0 rounded-tl-[inherit] rounded-br-md bg-black/75 px-1 py-0.5" : "top-0.5 left-1"}`} />
         {captain && <span className="absolute -top-1.5 -right-1.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-text text-[10px] leading-none font-bold text-bg" aria-label="Captain">C</span>}
         {mark && <span className={`absolute -right-1.5 -bottom-1 rounded-full px-1 text-[9px] font-bold ${mark === "on" ? "bg-win text-bg" : "bg-loss text-bg"}`}>{mark === "on" ? "IN" : "OUT"}</span>}
       </span>
