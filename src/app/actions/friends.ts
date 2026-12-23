@@ -46,7 +46,7 @@ function mapError(message: string): ChallengeError {
   return known.find((k) => message.includes(k)) ?? "server_error";
 }
 
-export async function createChallenge(matchId: string, opponentUsername: string, pick: "1" | "2", stake: number): Promise<{ ok: true } | { ok: false; error: ChallengeError }> {
+export async function createChallenge(matchId: string, opponentUsername: string, pick: "1" | "2", stake: number): Promise<{ ok: true; id: string } | { ok: false; error: ChallengeError }> {
   const user = await currentUser();
   if (!user) return { ok: false, error: "not_signed_in" };
   const f = fixtureById(matchId);
@@ -54,7 +54,8 @@ export async function createChallenge(matchId: string, opponentUsername: string,
   if (f.kickoff <= Date.now()) return { ok: false, error: "kicked_off" };
   if (!Number.isInteger(stake) || stake < MIN_STAKE) return { ok: false, error: "stake_too_low" };
   if (pick !== "1" && pick !== "2") return { ok: false, error: "server_error" };
-  const { error } = await createAdminClient().rpc("create_friend_bet", {
+  const admin = createAdminClient();
+  const { data, error } = await admin.rpc("create_friend_bet", {
     p_challenger: user.id,
     p_opponent_username: opponentUsername,
     p_match: {
@@ -68,7 +69,12 @@ export async function createChallenge(matchId: string, opponentUsername: string,
     p_pick: pick,
     p_stake: stake,
   });
-  return error ? { ok: false, error: mapError(error.message) } : { ok: true };
+  if (error) return { ok: false, error: mapError(error.message) };
+  const id = data as string;
+  // Friends also get the challenge as a card in their chat. Not friends yet: no chat card.
+  const { data: other } = await admin.from("profiles").select("id").eq("username", opponentUsername.trim().toLowerCase()).maybeSingle();
+  if (other) await admin.rpc("send_message", { p_user: user.id, p_to: other.id, p_kind: "challenge", p_body: "", p_bet: id });
+  return { ok: true, id };
 }
 
 export async function respondChallenge(id: string, accept: boolean): Promise<{ ok: true } | { ok: false; error: ChallengeError }> {
