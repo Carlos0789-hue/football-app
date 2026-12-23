@@ -16,7 +16,8 @@ const QUICK = [50, 100, 250, 500];
  * opens when the user asks, so it never covers a screen they are reading.
  */
 export function BetSlip() {
-  const { slip, remove, clearSlip, place, balance, mode } = useStore();
+  const { slip, remove, clearSlip, place, balance, mode, betsToday, betLimit, wonToday, winCap } = useStore();
+  const betsLeft = Math.max(0, betLimit - betsToday);
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [stake, setStake] = useState(100);
@@ -170,6 +171,14 @@ export function BetSlip() {
         >
           {busy ? "Placing…" : `Place bet · ${coins(stake)}`}
         </button>
+        {mode === "account" && ret > Math.max(stake, winCap - wonToday) && (
+          <p className="mt-3 rounded-[var(--radius-sm)] border border-hairline px-3.5 py-2.5 text-caption text-text-secondary" role="note">
+            Wins are capped at {coins(winCap)} coins a day. You have {coins(Math.max(0, winCap - wonToday))} left today, so if this settles today it pays {coins(Math.max(stake, winCap - wonToday))}.
+          </p>
+        )}
+        <p className="tabular mt-2 text-center text-caption text-text-secondary">
+          {betsLeft > 0 ? `${betsLeft} of ${betLimit} bets left today` : "No bets left today. New bets open at midnight."}
+        </p>
         <p className="mt-3 text-center text-micro text-text-tertiary">
           {mode === "account" ? "Coins only. They can never be bought or cashed out." : (
             <>Practice coins. <Link href="/signup" className="text-text underline">Create an account</Link> to keep your bets and climb the leaderboard.</>
