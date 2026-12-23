@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { coins } from "@/lib/format";
+import { levelFor } from "@/lib/progress/levels";
 
 interface MyProfile {
   username: string;
@@ -73,7 +74,7 @@ export function ProfileView() {
       <dl className="divide-y divide-hairline border-y border-hairline text-body">
         <div className="flex justify-between py-3.5">
           <dt className="text-text-secondary">Level</dt>
-          <dd className="tabular font-semibold">{1 + Math.floor(profile.xp / 100)}</dd>
+          <dd className="tabular font-semibold">{levelFor(profile.xp).level}</dd>
         </div>
         <div className="flex justify-between py-3.5">
           <dt className="text-text-secondary">Daily stake limit</dt>
