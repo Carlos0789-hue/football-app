@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { Icon } from "@/components/icons";
 import { levelFor } from "@/lib/progress/levels";
 import { ClubCard } from "@/components/clans/ClubCard";
 import { PlayLimits } from "@/components/PlayLimits";
@@ -78,6 +79,14 @@ export function ProfileView() {
         <div className="flex justify-between py-3.5">
           <dt className="text-text-secondary">Level</dt>
           <dd className="tabular font-semibold">{levelFor(profile.xp).level}</dd>
+        </div>
+        <div className="flex justify-between py-3.5">
+          <dt className="text-text-secondary">Trophies</dt>
+          <dd>
+            <Link href="/trophies" className="-my-3.5 inline-flex items-center gap-1 py-3.5 font-semibold">
+              Open cabinet <Icon name="chevronRight" size={16} />
+            </Link>
+          </dd>
         </div>
         <div className="flex items-center justify-between py-2.5">
           <label htmlFor="country" className="text-text-secondary">Country</label>
