@@ -50,8 +50,10 @@ create policy "seasons are public" on public.seasons for select using (true);
 
 -- Closes a finished season once: 1st place gets season-champion, 2nd and 3rd
 -- season-podium, and whoever topped their own friends (at least one friend qualified)
--- season-friends. Returns false if the season is already closed or not over yet.
-create or replace function public.close_season(p_season text)
+-- season-friends. With a team-mode gameweek range, the best team-mode total in it
+-- gets season-team. Returns false if the season is already closed or not over yet.
+drop function if exists public.close_season(text);
+create or replace function public.close_season(p_season text, p_team_from integer default null, p_team_to integer default null)
 returns boolean
 language plpgsql security definer set search_path = public as $$
 declare
@@ -86,6 +88,18 @@ begin
           on o.user_id = case when f.user_a = me.user_id then f.user_b else f.user_a end
         where f.status = 'accepted' and me.user_id in (f.user_a, f.user_b) and o.place < me.place)
     on conflict do nothing;
+
+  if p_team_from is not null and to_regclass('public.squad_scores') is not null then
+    execute $q$
+      insert into trophies (user_id, trophy, season)
+      select user_id, 'season-team', $3 from (
+        select user_id, rank() over (order by sum(points) desc) as place
+        from squad_scores where final and gameweek between $1 and $2
+        group by user_id having sum(points) > 0
+      ) t where place = 1
+      on conflict do nothing
+    $q$ using p_team_from, p_team_to, p_season;
+  end if;
 
   update seasons set champions = (select count(*) from season_board where place = 1) where id = p_season;
   return true;
@@ -149,10 +163,10 @@ begin
   return true;
 end $$;
 
-revoke all on function public.close_season(text) from public, anon, authenticated;
+revoke all on function public.close_season(text, integer, integer) from public, anon, authenticated;
 revoke all on function public.season_xp(uuid, timestamptz, timestamptz) from public, anon, authenticated;
 revoke all on function public.claim_pass_tier(uuid, text, integer, integer, text) from public, anon, authenticated;
-grant execute on function public.close_season(text), public.season_xp(uuid, timestamptz, timestamptz),
+grant execute on function public.close_season(text, integer, integer), public.season_xp(uuid, timestamptz, timestamptz),
   public.claim_pass_tier(uuid, text, integer, integer, text) to service_role;
 grant execute on function public.season_start(timestamptz) to anon, authenticated, service_role;
 grant select, insert, update on public.seasons, public.pass_claims to service_role;
