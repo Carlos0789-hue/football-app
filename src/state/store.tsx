@@ -9,6 +9,8 @@ import { legFor } from "@/lib/data/legs";
 import { marketsFor } from "@/lib/data/odds";
 import { isFinished, simulateResult } from "@/lib/data/simulate";
 import { createClient } from "@/lib/supabase/client";
+import { DAILY_BETS_FREE } from "@/lib/limits";
+import { dayKey } from "@/lib/data/legs";
 import { cashOut as serverCashOut, loadAccount, placeBet as serverPlaceBet, type AccountBet, type ServerBetError } from "@/app/actions/bets";
 
 /**
@@ -56,6 +58,9 @@ interface Store {
   mode: Mode;
   ready: boolean;
   balance: number;
+  /** Bets placed today and today's limit. */
+  betsToday: number;
+  betLimit: number;
   slip: SlipLeg[];
   bets: BetView[];
   inSlip: (selectionId: string) => boolean;
@@ -116,7 +121,7 @@ function practiceView(b: PracticeBet, now: number): BetView {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>("loading");
   const [practice, setPractice] = useState<Practice>({ entries: [], bets: [] });
-  const [account, setAccount] = useState<{ balance: number; bets: AccountBet[] }>({ balance: 0, bets: [] });
+  const [account, setAccount] = useState<{ balance: number; bets: AccountBet[]; betsToday: number; betLimit: number }>({ balance: 0, bets: [], betsToday: 0, betLimit: DAILY_BETS_FREE });
   const [slip, setSlip] = useState<SlipLeg[]>([]);
   const loaded = useRef(false);
   // A clock for cash-out windows, ticking every 30 seconds.
@@ -144,7 +149,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const r = await loadAccount();
       if (r.signedIn) {
-        setAccount({ balance: r.balance, bets: r.bets });
+        setAccount({ balance: r.balance, bets: r.bets, betsToday: r.betsToday, betLimit: r.betLimit });
         setMode("account");
         return;
       }
@@ -212,6 +217,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
       const w = canStake(practice.entries, stake, now);
       if (w) return w;
+      if (practice.bets.filter((b) => dayKey(b.placedAt) === dayKey(now)).length >= DAILY_BETS_FREE) return "bet_limit" as const;
       const id = `practice-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
       setPractice((p) => ({
         entries: [...p.entries, { id: `stake-${id}`, kind: "stake", amount: -stake, ref: id, at: now }],
@@ -220,7 +226,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setSlip([]);
       return { stake, legs, potential: potentialReturn({ stake, legs }) };
     },
-    [slip, mode, practice.entries, refresh],
+    [slip, mode, practice.entries, practice.bets, refresh],
   );
 
   const cashOut = useCallback(
@@ -249,6 +255,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       mode,
       ready: mode !== "loading",
       balance: mode === "account" ? account.balance : ledgerBalance(practice.entries),
+      betsToday: mode === "account" ? account.betsToday : practice.bets.filter((b) => dayKey(b.placedAt) === dayKey(now)).length,
+      betLimit: mode === "account" ? account.betLimit : DAILY_BETS_FREE,
       slip,
       bets,
       inSlip: (id) => slip.some((l) => l.selectionId === id),
@@ -280,6 +288,7 @@ export const PLACE_ERROR_TEXT: Record<PlaceError, string> = {
   insufficient_funds: "You don't have enough coins.",
   daily_limit: "That's over your daily stake limit.",
   on_break: "You're taking a break from staking. It ends on its own.",
+  bet_limit: "You've used today's bets. New bets open at midnight.",
   bad_amount: "Enter a whole number of coins.",
   duplicate_payout: "This bet was already paid.",
   kicked_off: "A match in your slip has already started.",
