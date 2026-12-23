@@ -6,7 +6,7 @@ import Link from "next/link";
 import { maxWin, potentialReturn, totalOdds } from "@/lib/engine/bets";
 import { MIN_STAKE } from "@/lib/engine/config";
 import { coins, odds } from "@/lib/format";
-import { PLACE_ERROR_TEXT, useStore, type PlacedBet } from "@/state/store";
+import { PLACE_ERROR_TEXT, useStore, type SlipLeg } from "@/state/store";
 import { CoinMark, Icon } from "./icons";
 
 const QUICK = [50, 100, 250, 500];
@@ -16,11 +16,12 @@ const QUICK = [50, 100, 250, 500];
  * opens when the user asks, so it never covers a screen they are reading.
  */
 export function BetSlip() {
-  const { slip, remove, clearSlip, place, balance } = useStore();
+  const { slip, remove, clearSlip, place, balance, mode } = useStore();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [stake, setStake] = useState(100);
-  const [done, setDone] = useState<PlacedBet | null>(null);
+  const [done, setDone] = useState<{ stake: number; legs: SlipLeg[]; potential: number } | null>(null);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Close the sheet when the user moves to another screen.
@@ -152,8 +153,11 @@ export function BetSlip() {
 
         <button
           type="button"
-          onClick={() => {
-            const r = place(stake);
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            const r = await place(stake);
+            setBusy(false);
             if (typeof r === "string") {
               setError(PLACE_ERROR_TEXT[r]);
               navigator.vibrate?.([10, 40, 10]);
@@ -162,11 +166,15 @@ export function BetSlip() {
             navigator.vibrate?.(15);
             setDone(r);
           }}
-          className="pressable mt-4 flex h-13 w-full items-center justify-center rounded-full bg-text text-body font-semibold text-bg"
+          className="pressable mt-4 flex h-13 w-full items-center justify-center rounded-full bg-text text-body font-semibold text-bg disabled:opacity-60"
         >
-          Place bet · {coins(stake)}
+          {busy ? "Placing…" : `Place bet · ${coins(stake)}`}
         </button>
-        <p className="mt-3 text-center text-micro text-text-tertiary">Coins only. They can never be bought or cashed out.</p>
+        <p className="mt-3 text-center text-micro text-text-tertiary">
+          {mode === "account" ? "Coins only. They can never be bought or cashed out." : (
+            <>Practice coins. <Link href="/signup" className="text-text underline">Create an account</Link> to keep your bets and climb the leaderboard.</>
+          )}
+        </p>
       </div>
     </Sheet>
   );

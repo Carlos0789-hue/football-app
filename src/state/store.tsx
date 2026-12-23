@@ -1,13 +1,20 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { potentialReturn, validateBet, type Bet, type BetError, type BetStatus, type Leg } from "@/lib/engine/bets";
-import { balance, canStake, type Entry, type WalletError } from "@/lib/engine/wallet";
+import { cashOutValue, potentialReturn, settleBet, totalOdds, validateBet, type BetError, type Leg } from "@/lib/engine/bets";
+import { balance as ledgerBalance, canStake, type Entry, type WalletError } from "@/lib/engine/wallet";
+import type { FinalResult } from "@/lib/engine/rules";
+import { fixtureById } from "@/lib/data/fixtures";
+import { legFor } from "@/lib/data/legs";
+import { marketsFor } from "@/lib/data/odds";
+import { isFinished, simulateResult } from "@/lib/data/simulate";
+import { createClient } from "@/lib/supabase/client";
+import { cashOut as serverCashOut, loadAccount, placeBet as serverPlaceBet, type AccountBet, type ServerBetError } from "@/app/actions/bets";
 
 /**
- * Local demo state: wallet ledger, bet slip and placed bets, kept in the
- * browser until sign-in is connected to the database. The same engine
- * functions check every stake, so the rules are identical to the real ones.
+ * App state. Signed-in players bet against their real account in the database
+ * (the server re-prices and checks every bet). Signed-out visitors get a
+ * practice wallet in the browser that follows exactly the same engine rules.
  */
 
 export interface SlipLeg extends Leg {
@@ -18,132 +25,241 @@ export interface SlipLeg extends Leg {
   kickoff: number;
 }
 
-export interface PlacedBet {
+/** One bet as every screen shows it, whether practice or real. */
+export type BetView = AccountBet;
+
+interface PracticeBet {
   id: string;
   stake: number;
   legs: SlipLeg[];
   placedAt: number;
-  status: BetStatus;
+  status: BetView["status"];
   payout: number;
-  potential: number;
 }
 
-interface State {
+interface Practice {
   entries: Entry[];
-  slip: SlipLeg[];
-  bets: PlacedBet[];
+  bets: PracticeBet[];
 }
 
-const KEY = "futero.demo.v1";
-const WELCOME = 1_000;
+const KEY = "futero.practice.v2";
+const SLIP_KEY = "futero.slip.v1";
 
-function initial(): State {
-  return { entries: [{ id: "welcome", kind: "welcome", amount: WELCOME, at: Date.now() }], slip: [], bets: [] };
+function freshPractice(): Practice {
+  return { entries: [{ id: "welcome", kind: "welcome", amount: 1_000, at: Date.now() }], bets: [] };
 }
 
-export type PlaceError = BetError | WalletError | "kicked_off";
+export type PlaceError = BetError | WalletError | ServerBetError | "kicked_off";
+export type Mode = "loading" | "practice" | "account";
 
 interface Store {
+  mode: Mode;
   ready: boolean;
   balance: number;
   slip: SlipLeg[];
-  bets: PlacedBet[];
+  bets: BetView[];
   inSlip: (selectionId: string) => boolean;
   toggle: (leg: SlipLeg) => void;
   remove: (selectionId: string) => void;
   clearSlip: () => void;
-  check: (stake: number) => PlaceError | null;
-  place: (stake: number) => PlaceError | PlacedBet;
+  place: (stake: number) => Promise<PlaceError | { stake: number; legs: SlipLeg[]; potential: number }>;
+  cashOut: (betId: string) => Promise<number | null>;
+  refresh: () => Promise<void>;
 }
 
 const Ctx = createContext<Store | null>(null);
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<State>(() => ({ entries: [], slip: [], bets: [] }));
-  const [ready, setReady] = useState(false);
-  const loaded = useRef(false);
+function preMatchProb(leg: Leg): number {
+  const f = fixtureById(leg.matchId);
+  if (!f) return 0;
+  const m = marketsFor(f).find((x) => x.id === leg.marketId);
+  const s = m?.selections.find((x) => legFor(f, m, x).selectionId === leg.selectionId);
+  return s?.prob ?? 0;
+}
 
+/** Settle practice bets whose matches have finished, using practice results. */
+function settlePractice(p: Practice, now: number): Practice {
+  let changed = false;
+  const entries = [...p.entries];
+  const bets = p.bets.map((b) => {
+    if (b.status !== "open") return b;
+    const results: Record<string, FinalResult | undefined> = {};
+    for (const l of b.legs) {
+      const f = fixtureById(l.matchId);
+      if (f && isFinished(f, now)) results[l.matchId] = simulateResult(f);
+    }
+    const s = settleBet({ stake: b.stake, legs: b.legs }, results);
+    if (s.result.status === "open") return b;
+    changed = true;
+    if (s.result.payout > 0 && !entries.some((e) => e.kind === "payout" && e.ref === b.id))
+      entries.push({ id: `payout-${b.id}`, kind: "payout", amount: s.result.payout, ref: b.id, at: now });
+    return { ...b, status: s.result.status, payout: s.result.payout, legs: b.legs.map((l, i) => ({ ...l, verdict: s.legs[i].verdict })) };
+  });
+  return changed ? { entries, bets } : p;
+}
+
+function practiceView(b: PracticeBet, now: number): BetView {
+  const open = b.status === "open";
+  return {
+    id: b.id,
+    stake: b.stake,
+    totalOdds: totalOdds(b.legs),
+    potential: potentialReturn({ stake: b.stake, legs: b.legs }),
+    status: b.status,
+    payout: b.payout,
+    placedAt: b.placedAt,
+    legs: b.legs.map((l) => ({ ...l, verdict: l.verdict ?? null })),
+    cashOut: open && b.legs.every((l) => l.kickoff > now) ? cashOutValue({ stake: b.stake, legs: b.legs }, preMatchProb) : null,
+  };
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [mode, setMode] = useState<Mode>("loading");
+  const [practice, setPractice] = useState<Practice>({ entries: [], bets: [] });
+  const [account, setAccount] = useState<{ balance: number; bets: AccountBet[] }>({ balance: 0, bets: [] });
+  const [slip, setSlip] = useState<SlipLeg[]>([]);
+  const loaded = useRef(false);
+  // A clock for cash-out windows, ticking every 30 seconds.
+  const [now, setNow] = useState(0);
   useEffect(() => {
-    let s: State;
+    const tick = () => setNow(Date.now());
+    tick();
+    const t = setInterval(tick, 30_000);
+    return () => clearInterval(t);
+  }, []);
+
+  const loadPractice = useCallback(() => {
+    let p: Practice;
     try {
       const raw = localStorage.getItem(KEY);
-      s = raw ? (JSON.parse(raw) as State) : initial();
+      p = raw ? (JSON.parse(raw) as Practice) : freshPractice();
     } catch {
-      s = initial();
+      p = freshPractice();
     }
-    loaded.current = true;
-    // Reading the browser's saved state can only happen after mount.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setState(s);
-    setReady(true);
+    setPractice(settlePractice(p, Date.now()));
+    setMode("practice");
   }, []);
+
+  const refresh = useCallback(async () => {
+    try {
+      const r = await loadAccount();
+      if (r.signedIn) {
+        setAccount({ balance: r.balance, bets: r.bets });
+        setMode("account");
+        return;
+      }
+    } catch {
+      // Server unreachable or not configured: fall back to practice.
+    }
+    loadPractice();
+  }, [loadPractice]);
 
   useEffect(() => {
-    if (loaded.current) localStorage.setItem(KEY, JSON.stringify(state));
-  }, [state]);
+    try {
+      const s = localStorage.getItem(SLIP_KEY);
+      // Restoring the saved slip can only happen after mount.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      if (s) setSlip((JSON.parse(s) as SlipLeg[]).filter((l) => l.kickoff > Date.now()));
+    } catch {}
+    loaded.current = true;
+    let sub: { unsubscribe: () => void } | undefined;
+    try {
+      const supabase = createClient();
+      sub = supabase.auth.onAuthStateChange((event) => {
+        if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "INITIAL_SESSION") void refresh();
+      }).data.subscription;
+    } catch {
+      loadPractice();
+    }
+    return () => sub?.unsubscribe();
+  }, [refresh, loadPractice]);
+
+  useEffect(() => {
+    if (mode === "practice") localStorage.setItem(KEY, JSON.stringify(practice));
+  }, [practice, mode]);
+  useEffect(() => {
+    if (loaded.current) localStorage.setItem(SLIP_KEY, JSON.stringify(slip));
+  }, [slip]);
 
   const toggle = useCallback((leg: SlipLeg) => {
-    setState((s) => {
-      if (s.slip.some((l) => l.selectionId === leg.selectionId)) return { ...s, slip: s.slip.filter((l) => l.selectionId !== leg.selectionId) };
+    setSlip((s) => {
+      if (s.some((l) => l.selectionId === leg.selectionId)) return s.filter((l) => l.selectionId !== leg.selectionId);
       // One pick per match: a new pick on the same match replaces the old one.
-      return { ...s, slip: [...s.slip.filter((l) => l.matchId !== leg.matchId), leg] };
+      return [...s.filter((l) => l.matchId !== leg.matchId), leg];
     });
   }, []);
-
-  const remove = useCallback((id: string) => setState((s) => ({ ...s, slip: s.slip.filter((l) => l.selectionId !== id) })), []);
-  const clearSlip = useCallback(() => setState((s) => ({ ...s, slip: [] })), []);
-
-  const check = useCallback(
-    (stake: number): PlaceError | null => {
-      const bet: Bet = { stake, legs: state.slip };
-      const e = validateBet(bet);
-      if (e) return e;
-      if (state.slip.some((l) => l.kickoff <= Date.now())) return "kicked_off";
-      return canStake(state.entries, stake, Date.now());
-    },
-    [state],
-  );
+  const remove = useCallback((id: string) => setSlip((s) => s.filter((l) => l.selectionId !== id)), []);
+  const clearSlip = useCallback(() => setSlip([]), []);
 
   const place = useCallback(
-    (stake: number): PlaceError | PlacedBet => {
-      const err = check(stake);
-      if (err) return err;
+    async (stake: number) => {
+      const legs = slip;
       const now = Date.now();
-      const id = `bet-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
-      const placed: PlacedBet = {
-        id,
-        stake,
-        legs: state.slip,
-        placedAt: now,
-        status: "open",
-        payout: 0,
-        potential: potentialReturn({ stake, legs: state.slip }),
-      };
-      setState((s) => ({
-        entries: [...s.entries, { id: `stake-${id}`, kind: "stake", amount: -stake, ref: id, at: now }],
-        slip: [],
-        bets: [placed, ...s.bets],
+      const e = validateBet({ stake, legs });
+      if (e) return e;
+      if (legs.some((l) => l.kickoff <= now)) return "kicked_off" as const;
+
+      if (mode === "account") {
+        const r = await serverPlaceBet(
+          legs.map((l) => ({ matchId: l.matchId, marketId: l.marketId, selectionId: l.selectionId })),
+          stake,
+        );
+        if (!r.ok) return r.error;
+        setSlip([]);
+        void refresh();
+        return { stake, legs, potential: potentialReturn({ stake, legs }) };
+      }
+
+      const w = canStake(practice.entries, stake, now);
+      if (w) return w;
+      const id = `practice-${now.toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+      setPractice((p) => ({
+        entries: [...p.entries, { id: `stake-${id}`, kind: "stake", amount: -stake, ref: id, at: now }],
+        bets: [{ id, stake, legs, placedAt: now, status: "open", payout: 0 }, ...p.bets],
       }));
-      return placed;
+      setSlip([]);
+      return { stake, legs, potential: potentialReturn({ stake, legs }) };
     },
-    [check, state.slip],
+    [slip, mode, practice.entries, refresh],
   );
 
-  const value = useMemo<Store>(
-    () => ({
-      ready,
-      balance: balance(state.entries),
-      slip: state.slip,
-      bets: state.bets,
-      inSlip: (id) => state.slip.some((l) => l.selectionId === id),
+  const cashOut = useCallback(
+    async (betId: string) => {
+      if (mode === "account") {
+        const r = await serverCashOut(betId);
+        void refresh();
+        return r.ok ? r.amount : null;
+      }
+      const now = Date.now();
+      const b = practice.bets.find((x) => x.id === betId);
+      if (!b || b.status !== "open" || b.legs.some((l) => l.kickoff <= now)) return null;
+      const amount = cashOutValue({ stake: b.stake, legs: b.legs }, preMatchProb);
+      setPractice((p) => ({
+        entries: [...p.entries, { id: `payout-${betId}`, kind: "payout", amount, ref: betId, at: now }],
+        bets: p.bets.map((x) => (x.id === betId ? { ...x, status: "cashed_out", payout: amount } : x)),
+      }));
+      return amount;
+    },
+    [mode, practice.bets, refresh],
+  );
+
+  const value = useMemo<Store>(() => {
+    const bets = mode === "account" ? account.bets : practice.bets.map((b) => practiceView(b, now));
+    return {
+      mode,
+      ready: mode !== "loading",
+      balance: mode === "account" ? account.balance : ledgerBalance(practice.entries),
+      slip,
+      bets,
+      inSlip: (id) => slip.some((l) => l.selectionId === id),
       toggle,
       remove,
       clearSlip,
-      check,
       place,
-    }),
-    [ready, state, toggle, remove, clearSlip, check, place],
-  );
+      cashOut,
+      refresh,
+    };
+  }, [mode, account, practice, slip, now, toggle, remove, clearSlip, place, cashOut, refresh]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -166,4 +282,7 @@ export const PLACE_ERROR_TEXT: Record<PlaceError, string> = {
   bad_amount: "Enter a whole number of coins.",
   duplicate_payout: "This bet was already paid.",
   kicked_off: "A match in your slip has already started.",
+  unknown_selection: "Those odds have changed. Remove the pick and add it again.",
+  not_signed_in: "Your session ended. Sign in again.",
+  server_error: "Something went wrong. Your coins are safe; try again.",
 };

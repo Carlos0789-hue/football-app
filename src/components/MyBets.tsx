@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { coins, odds } from "@/lib/format";
-import { totalOdds } from "@/lib/engine/bets";
-import { useStore, type PlacedBet } from "@/state/store";
+import { useStore, type BetView } from "@/state/store";
 import { LocalTime } from "./LocalTime";
 
 export function MyBets() {
@@ -38,9 +37,12 @@ export function MyBets() {
   );
 }
 
-function BetCard({ b }: { b: PlacedBet }) {
-  const status = { open: "Open", won: "Won", lost: "Lost", void: "Void" }[b.status];
-  const tone = b.status === "won" ? "text-win" : b.status === "lost" ? "text-loss" : "text-text-secondary";
+function BetCard({ b }: { b: BetView }) {
+  const { cashOut } = useStore();
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const status = { open: "Open", won: "Won", lost: "Lost", void: "Void", cashed_out: "Cashed out" }[b.status];
+  const tone = b.status === "won" || b.status === "cashed_out" ? "text-win" : b.status === "lost" ? "text-loss" : "text-text-secondary";
   return (
     <li className="animate-rise rounded-[var(--radius-md)] border border-hairline p-4">
       <div className="flex items-center justify-between text-caption">
@@ -51,7 +53,10 @@ function BetCard({ b }: { b: PlacedBet }) {
         {b.legs.map((l) => (
           <li key={l.selectionId} className="flex items-start justify-between gap-3">
             <div className="min-w-0">
-              <p className="truncate text-body font-medium">{l.label}</p>
+              <p className="flex items-center gap-2 truncate text-body font-medium">
+                {l.verdict && <span className={`h-2 w-2 shrink-0 rounded-full ${l.verdict === "won" ? "bg-win" : l.verdict === "lost" ? "bg-loss" : "bg-text-tertiary"}`} aria-label={l.verdict} />}
+                {l.label}
+              </p>
               <p className="truncate text-caption text-text-secondary">
                 {l.marketName} · {l.matchLabel} · <LocalTime ms={l.kickoff} format="dayTime" />
               </p>
@@ -67,13 +72,29 @@ function BetCard({ b }: { b: PlacedBet }) {
         </div>
         <div>
           <dt className="text-text-tertiary">Odds</dt>
-          <dd className="tabular font-semibold">{odds(totalOdds(b.legs))}</dd>
+          <dd className="tabular font-semibold">{odds(b.totalOdds)}</dd>
         </div>
         <div className="text-right">
           <dt className="text-text-tertiary">{b.status === "open" ? "To return" : "Returned"}</dt>
           <dd className="tabular font-semibold">{coins(b.status === "open" ? b.potential : b.payout)}</dd>
         </div>
       </dl>
+      {b.cashOut !== null && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={async () => {
+            if (!confirm) return setConfirm(true);
+            setBusy(true);
+            await cashOut(b.id);
+            setBusy(false);
+            setConfirm(false);
+          }}
+          className={`pressable mt-3 h-11 w-full rounded-full text-body font-semibold transition-colors ${confirm ? "bg-text text-bg" : "border border-hairline-strong"}`}
+        >
+          {busy ? "Cashing out…" : confirm ? `Confirm cash out · ${coins(b.cashOut)}` : `Cash out ${coins(b.cashOut)}`}
+        </button>
+      )}
     </li>
   );
 }
