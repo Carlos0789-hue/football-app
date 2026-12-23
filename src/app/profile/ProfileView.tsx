@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Icon } from "@/components/icons";
-import { coins } from "@/lib/format";
+import { levelFor } from "@/lib/progress/levels";
+import { PlayLimits } from "@/components/PlayLimits";
 
 interface MyProfile {
   username: string;
@@ -74,11 +75,7 @@ export function ProfileView() {
       <dl className="divide-y divide-hairline border-y border-hairline text-body">
         <div className="flex justify-between py-3.5">
           <dt className="text-text-secondary">Level</dt>
-          <dd className="tabular font-semibold">{1 + Math.floor(profile.xp / 100)}</dd>
-        </div>
-        <div className="flex justify-between py-3.5">
-          <dt className="text-text-secondary">Daily stake limit</dt>
-          <dd className="tabular font-semibold">{coins(profile.daily_stake_limit)} coins</dd>
+          <dd className="tabular font-semibold">{levelFor(profile.xp).level}</dd>
         </div>
         <div className="flex justify-between py-3.5">
           <dt className="text-text-secondary">Trophies</dt>
@@ -98,6 +95,8 @@ export function ProfileView() {
           </select>
         </div>
       </dl>
+
+      <PlayLimits />
 
       <section className="mt-8">
         <h2 className="text-title font-semibold">Invite friends</h2>
@@ -136,6 +135,11 @@ export function ProfileView() {
       >
         Sign out
       </button>
+      <nav className="mt-6 flex justify-center gap-5 text-caption text-text-tertiary">
+        <Link href="/legal/terms" className="hover:text-text">Terms</Link>
+        <Link href="/legal/privacy" className="hover:text-text">Privacy</Link>
+        <Link href="/legal/imprint" className="hover:text-text">Legal notice</Link>
+      </nav>
     </div>
   );
 }

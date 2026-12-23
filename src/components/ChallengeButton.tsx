@@ -19,6 +19,7 @@ const ERRORS: Record<ChallengeError, string> = {
   stake_too_low: "The minimum stake is 10 coins.",
   insufficient_funds: "You don't have enough coins.",
   daily_limit: "That's over your daily stake limit.",
+  on_break: "You're taking a break from staking. It ends on its own.",
   not_pending: "This challenge is no longer open.",
   server_error: "Something went wrong. Your coins are safe; try again.",
 };

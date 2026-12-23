@@ -24,7 +24,7 @@ export function Rivals() {
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-title font-semibold">Your rivals</h2>
         {rivals.length > 0 && (
-          <Link href="/bets?tab=friends" className="inline-flex items-center gap-0.5 text-caption font-medium text-text-secondary hover:text-text">
+          <Link href="/bets?tab=friends" className="-my-2 inline-flex items-center gap-0.5 py-2 text-caption font-medium text-text-secondary hover:text-text">
             Challenges <Icon name="chevronRight" size={14} />
           </Link>
         )}

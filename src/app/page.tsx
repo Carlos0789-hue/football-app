@@ -5,6 +5,7 @@ import { BigMatch } from "@/components/BigMatch";
 import { Header, Wordmark } from "@/components/Header";
 import { Icon } from "@/components/icons";
 import { MatchRow } from "@/components/MatchRow";
+import { Progress } from "@/components/Progress";
 import { Rivals } from "@/components/Rivals";
 import { upcoming } from "@/lib/data/fixtures";
 
@@ -13,7 +14,7 @@ export default function Home() {
     <>
       <Header title={<Wordmark />} />
       <div className="mx-auto max-w-[560px] space-y-8 px-5 pt-5">
-        <Level />
+        <Progress />
         <Suspense fallback={<div className="h-[300px] rounded-[var(--radius-lg)] bg-surface" />}>
           <Featured />
         </Suspense>
@@ -23,21 +24,6 @@ export default function Home() {
         </Suspense>
       </div>
     </>
-  );
-}
-
-function Level() {
-  return (
-    <section aria-label="Your level">
-      <div className="flex items-baseline justify-between">
-        <p className="text-title font-semibold">Level 1</p>
-        <p className="tabular text-caption text-text-secondary">0 / 100 XP</p>
-      </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-raised">
-        <div className="h-full w-[3%] rounded-full bg-text" />
-      </div>
-      <p className="mt-2 text-caption text-text-tertiary">Place your first bet to earn 20 XP.</p>
-    </section>
   );
 }
 
@@ -68,7 +54,7 @@ function SectionTitle({ title, href }: { title: string; href?: string }) {
     <div className="mb-3 flex items-center justify-between">
       <h2 className="text-title font-semibold">{title}</h2>
       {href && (
-        <Link href={href} className="inline-flex items-center gap-0.5 text-caption font-medium text-text-secondary hover:text-text">
+        <Link href={href} className="-my-2 inline-flex items-center gap-0.5 py-2 text-caption font-medium text-text-secondary hover:text-text">
           See all <Icon name="chevronRight" size={14} />
         </Link>
       )}
