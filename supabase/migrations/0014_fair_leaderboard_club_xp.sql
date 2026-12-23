@@ -1,12 +1,8 @@
--- Futero: (1) daily bets now 2 free / 5 Club; (2) the betting leaderboard counts only each
+-- Futero: (1) [daily bet numbers moved to step 17]; (2) the betting leaderboard counts only each
 -- player's first bets of the day (as many as a free player may place), so paying for Club
 -- can't buy a higher rank; (3) Club members earn double XP for levels, but level coin
 -- rewards still follow regular XP, so Club never brings extra coins. Safe to run more than once.
 
--- Switch the old starting numbers (3 / 8) to 2 / 5; numbers changed by hand are left alone.
-update public.game_settings set value = 2 where key = 'daily_bets_free' and value = 3;
-update public.game_settings set value = 5 where key = 'daily_bets_club' and value = 8;
-insert into public.game_settings (key, value) values ('daily_bets_free', 2), ('daily_bets_club', 5) on conflict do nothing;
 
 create or replace function public.leaderboard(
   p_from timestamptz default null,
@@ -29,7 +25,7 @@ language sql security definer set search_path = public stable as $$
            count(*) filter (where c.status = 'won')::integer as won,
            sum(coalesce(c.payout, 0) - c.stake)::integer as profit
     from counted c
-    where c.nth <= coalesce((select value from game_settings where key = 'daily_bets_free'), 2)
+    where c.nth <= coalesce((select value from game_settings where key = 'daily_bets_free'), 3)
     group by c.user_id
     having count(*) >= 3
   )

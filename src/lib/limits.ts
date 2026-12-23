@@ -7,5 +7,8 @@ export const BREAK_DAYS = [1, 7, 30] as const;
  * game_settings (daily_bets_free, daily_bets_club) so they can be changed without a release;
  * these are the fallbacks and the practice-mode limit. Friend bets and duels don't count.
  */
-export const DAILY_BETS_FREE = 2;
+export const DAILY_BETS_FREE = 3;
 export const DAILY_BETS_CLUB = 5;
+
+/** Most coins a player can be paid from won bets in one Madrid day (friend bets don't count). Live value: game_settings.daily_win_cap. */
+export const DAILY_WIN_CAP = 25_000;
