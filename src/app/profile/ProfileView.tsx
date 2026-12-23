@@ -71,6 +71,9 @@ export function ProfileView() {
           <p className="text-caption text-text-secondary">@{profile.username} · joined {new Date(profile.created_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</p>
         </div>
       </div>
+      <Link href="/card" className="pressable mb-6 grid h-12 place-items-center rounded-full bg-text font-semibold text-bg">
+        Your player card
+      </Link>
       <dl className="divide-y divide-hairline border-y border-hairline text-body">
         <div className="flex justify-between py-3.5">
           <dt className="text-text-secondary">Level</dt>
