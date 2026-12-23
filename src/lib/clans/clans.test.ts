@@ -58,9 +58,13 @@ describe("formation", () => {
 
 describe("best bettor", () => {
   const m = (slot: number | null, form: number | null) => ({ slot, form });
-  it("is first in the line-up, also when someone in better form joins midweek", () => {
-    const top = m(1, 120);
-    expect(bestBettor([m(2, 95), m(3, 130), top])).toBe(top);
+  it("has the highest form, also after joining midweek behind the others", () => {
+    const top = m(3, 130);
+    expect(bestBettor([m(1, 88), m(2, 120), top])).toBe(top);
+  });
+  it("breaks ties by line-up order", () => {
+    const first = m(2, 103);
+    expect(bestBettor([m(5, 103), first, m(1, 95)])).toBe(first);
   });
   it("stays empty without form or a line-up", () => {
     expect(bestBettor([m(1, null), m(2, null)])).toBeNull();

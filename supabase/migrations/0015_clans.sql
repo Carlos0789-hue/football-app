@@ -512,7 +512,7 @@ begin
   where l.clan_id = p_clan and l.week = p_week and l.user_id = o.user_id and l.slot <> o.slot;
 end $$;
 
--- The crown goes to first place in a week's line-up (highest betting form). Once
+-- The crown goes to the highest betting form in a week's line-up. Once
 -- the week is over it is kept in the trophy cabinet, if the clan had at least five
 -- in its line-up and the winner won a bet that week. Safe to call again.
 create or replace function public.award_clan_crowns(p_clan uuid) returns void
@@ -522,8 +522,10 @@ begin
   if to_regclass('public.trophies') is null then return; end if;
   insert into trophies (user_id, trophy, season)
   select l.user_id, 'clan-crown', to_char(l.week, 'IYYY-"W"IW')
-  from clan_lineups l
-  where l.clan_id = p_clan and l.slot = 1 and l.form is not null and l.week + 7 <= v_today and l.week > v_today - 60
+  from (
+    select distinct on (week) * from clan_lineups where clan_id = p_clan and form is not null order by week, form desc, slot
+  ) l
+  where l.week + 7 <= v_today and l.week > v_today - 60
     and (select count(*) from clan_lineups o where o.clan_id = l.clan_id and o.week = l.week) >= 5
     and exists (select 1 from bets b where b.user_id = l.user_id and b.status = 'won'
       and b.settled_at >= l.week::timestamp at time zone 'Europe/Madrid'

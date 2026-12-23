@@ -8,11 +8,13 @@ const HOME_LINE: Record<StyleId, number> = { winger: 0, playmaker: 1, defender: 
 const NEXT: Record<StyleId, number[]> = { winger: [0, 1, 2, 3], playmaker: [1, 0, 2, 3], defender: [2, 3, 1, 0] };
 
 /**
- * The best bettor of the week: first in the line-up, which the database orders by
- * betting form on Monday, so the crown stays put all week. Nobody until someone has form.
+ * The best bettor of the week: the highest betting form, then line-up order. Not simply
+ * the first place, since players who join midweek line up behind the others.
+ * Nobody until someone has form. The database keeps the same rule in award_clan_crowns.
  */
 export function bestBettor<T extends { slot: number | null; form: number | null }>(members: T[]): T | null {
-  return members.find((m) => m.slot === 1 && m.form !== null) ?? null;
+  const inForm = members.filter((m) => m.slot !== null && m.form !== null);
+  return inForm.sort((a, b) => b.form! - a.form! || a.slot! - b.slot!)[0] ?? null;
 }
 
 /**
