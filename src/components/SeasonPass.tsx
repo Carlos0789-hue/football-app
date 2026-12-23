@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { claimPass, loadPass, type PassView } from "@/app/actions/season";
 import { coins } from "@/lib/format";
-import { clubReward, daysLeft, freeReward, seasonName, TIERS, type PassReward } from "@/lib/season/pass";
+import { clubReward, daysLeft, freeReward, seasonName, seasonOf, TIERS, type PassReward } from "@/lib/season/pass";
 import { useStore } from "@/state/store";
 import { CoinMark, Icon } from "./icons";
 
@@ -12,12 +12,14 @@ export function SeasonPass() {
   const { mode, refresh } = useStore();
   const [pass, setPass] = useState<PassView | null>(null);
   const [left, setLeft] = useState<number | null>(null);
+  const [season, setSeason] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the date is only known in the browser
     setLeft(daysLeft(Date.now()));
+    setSeason(seasonOf(Date.now()));
     if (mode !== "account") return;
     loadPass().then(setPass).catch(() => {});
   }, [mode]);
@@ -38,7 +40,7 @@ export function SeasonPass() {
 
   return (
     <div className="mx-auto max-w-[560px] px-5 pt-5">
-      <p className="text-caption text-text-tertiary">{pass ? seasonName(pass.season) : "This"} season{left ? ` · ${left} ${left === 1 ? "day" : "days"} left` : ""}</p>
+      <p className="text-caption text-text-tertiary">{season ? seasonName(season) : "This"} season{left ? ` · ${left} ${left === 1 ? "day" : "days"} left` : ""}</p>
       <div className="mt-1 flex items-baseline justify-between">
         <h2 className="text-heading font-semibold">Tier {tier}<span className="text-text-tertiary"> / {TIERS}</span></h2>
         {pass && tier < TIERS && <span className="tabular text-caption text-text-secondary">{into} / {pass.xpPerTier} XP</span>}

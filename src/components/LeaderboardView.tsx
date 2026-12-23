@@ -92,6 +92,10 @@ export function LeaderboardView() {
           </button>
         ))}
       </div>
+      <Link href="/duels" className="pressable mt-3 flex items-center justify-between rounded-[var(--radius-sm)] border border-hairline px-3.5 py-2.5 text-caption">
+        <span className="inline-flex items-center gap-2 font-semibold"><Icon name="swords" size={15} className="text-gold" /> Ranked Duels</span>
+        <span className="inline-flex items-center gap-0.5 text-text-secondary">Leagues and trophies <Icon name="chevronRight" size={14} /></span>
+      </Link>
       <p className="mt-3 text-center text-micro text-text-tertiary">{month} · ranked by coins won from betting · 3 bets to qualify</p>
 
       {rows === null && <div className="h-60" />}
