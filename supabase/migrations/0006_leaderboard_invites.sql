@@ -65,6 +65,7 @@ create table if not exists public.invite_rewards (
   created_at timestamptz not null default now()
 );
 alter table public.invite_rewards enable row level security;
+drop policy if exists "own invite rewards" on public.invite_rewards;
 create policy "own invite rewards" on public.invite_rewards for select using (auth.uid() = inviter);
 
 -- Called by the server after a player's bets settle. Pays the inviter once.
