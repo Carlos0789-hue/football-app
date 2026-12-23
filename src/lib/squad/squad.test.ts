@@ -182,11 +182,13 @@ describe("scoring", () => {
 });
 
 describe("promos", () => {
-  it("run for two gameweeks with six named cards", () => {
+  it("run for two gameweeks with three earned cards and three gem editions", () => {
     for (let n = 1; n <= 10; n++) {
       const p = promo(n)!;
-      expect(new Set(p.cards.map((c) => c.playerId)).size).toBe(6);
-      expect(p.cards.map((c) => c.way.kind).sort()).toEqual(["challenge", "challenge", "coins", "coins", "coins", "gems"]);
+      expect(new Set([...p.cards, ...p.editions].map((c) => c.playerId)).size).toBe(6);
+      expect(new Set(p.cards.map((c) => c.challenge.id)).size).toBe(3);
+      // An edition is only a look: it can never be fielded or bought as a card.
+      for (const e of p.editions) expect(cardById(e.id)).toBeUndefined();
       expect(p.until).toBe(gameweek(n * 2)!.deadline);
       expect(cardById(p.cards[0].id)?.special).toBe(p.name);
     }
