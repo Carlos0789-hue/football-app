@@ -10,7 +10,7 @@ create table if not exists public.game_settings (
 alter table public.game_settings enable row level security;
 drop policy if exists "settings are public" on public.game_settings;
 create policy "settings are public" on public.game_settings for select using (true);
-insert into public.game_settings (key, value) values ('daily_bets_free', 3), ('daily_bets_club', 8)
+insert into public.game_settings (key, value) values ('daily_bets_free', 2), ('daily_bets_club', 5)
   on conflict do nothing;
 
 -- Bets placed today and today's limit for a player.
@@ -54,7 +54,7 @@ begin
   if p_kind = 'stake' then
     -- place_bet inserts the bet row before taking the stake, so it is already counted.
     select used, bet_limit into v_used, v_bets from bet_allowance(p_user);
-    if v_used > coalesce(v_bets, 3) then raise exception 'bet_limit'; end if;
+    if v_used > coalesce(v_bets, 2) then raise exception 'bet_limit'; end if;
   end if;
   select coalesce(sum(amount), 0) into v_balance from coin_ledger where user_id = p_user;
   if v_balance < p_amount then raise exception 'insufficient_funds'; end if;
