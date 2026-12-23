@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { CardView } from "@/app/actions/squad";
+import { EditionArt } from "@/components/gems/EditionArt";
 import { CoinMark, Icon } from "@/components/icons";
 import { Kit } from "@/components/Kit";
 import { CLUBS } from "@/lib/data/clubs";
@@ -55,7 +56,10 @@ export function Tile({
   return (
     <span className={`flex w-full flex-col items-center ${dim ? "opacity-45" : ""}`}>
       <span className={`relative grid h-[52px] w-[50px] place-items-center rounded-[var(--radius-sm)] ${card.special ? "bg-gold-soft ring-1 ring-gold" : "bg-bg/70"}`}>
-        <Kit club={CLUBS[card.clubId]} size={34} />
+        {card.edition && <EditionArt look={card.edition} still />}
+        <span className="relative">
+          <Kit club={CLUBS[card.clubId]} size={34} />
+        </span>
         <Rating card={card} className="absolute top-0.5 left-1 text-micro" />
         {captain && <span className="absolute -top-1.5 -right-1.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-text text-[10px] leading-none font-bold text-bg" aria-label="Captain">C</span>}
         {mark && <span className={`absolute -right-1.5 -bottom-1 rounded-full px-1 text-[9px] font-bold ${mark === "on" ? "bg-win text-bg" : "bg-loss text-bg"}`}>{mark === "on" ? "IN" : "OUT"}</span>}
@@ -92,8 +96,11 @@ export function EmptyTile({ label }: { label: string }) {
 export function Row({ card, detail, children }: { card: CardView; detail?: ReactNode; children?: ReactNode }) {
   return (
     <span className="flex w-full items-center gap-3 py-2.5 text-left">
-      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] ${card.special ? "bg-gold-soft ring-1 ring-gold" : "bg-surface-raised"}`}>
-        <Kit club={CLUBS[card.clubId]} size={28} />
+      <span className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] ${card.special ? "bg-gold-soft ring-1 ring-gold" : "bg-surface-raised"}`}>
+        {card.edition && <EditionArt look={card.edition} still />}
+        <span className="relative">
+          <Kit club={CLUBS[card.clubId]} size={28} />
+        </span>
       </span>
       <Rating card={card} className="w-6 shrink-0 text-title" />
       <span className="min-w-0 flex-1">

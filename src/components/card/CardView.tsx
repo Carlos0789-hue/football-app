@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { MyCard } from "@/app/actions/card";
 import { lastPlace, RANKS } from "@/lib/card/ranks";
 import { COUNTED_PER_DAY, STAT_HOW, STAT_NAMES } from "@/lib/card/stats";
+import { MyCardEffect } from "@/components/gems/Player";
 import { CardShop } from "./CardShop";
 import { EditDetails } from "./EditDetails";
 import { PlayerCard, type CardFace } from "./PlayerCard";
@@ -50,7 +51,9 @@ function Overview({ card, reload }: { card: MyCard; reload: () => Promise<void> 
   return (
     <div className="animate-rise pt-5">
       <button type="button" onClick={() => setBack((b) => !b)} className="pressable mx-auto block w-[270px] text-left">
-        <PlayerCard face={faceOf(card)} back={back} />
+        <MyCardEffect>
+          <PlayerCard face={faceOf(card)} back={back} />
+        </MyCardEffect>
         <span className="sr-only">Turn the card over</span>
       </button>
       <p className="mt-1 text-center text-caption text-text-secondary">Tap the card to turn it over</p>

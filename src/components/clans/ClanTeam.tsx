@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { ClanMember, ClanView } from "@/app/actions/clans";
+import { PlayerCardEffect, PlayerName } from "@/components/gems/Player";
 import { PlayerCard } from "@/components/card/PlayerCard";
 import { Avatar } from "@/components/social/FriendsPanel";
 import { bestBettor, formation } from "@/lib/clans/lineup";
@@ -61,8 +62,8 @@ function Eleven({ clan }: { clan: ClanView }) {
         <ul className="divide-y divide-hairline">
           {bench.map((m) => (
             <li key={m.id} className={`flex items-center gap-3 py-2 ${m.me ? "font-semibold" : ""}`}>
-              {m.card ? <span className="w-9 shrink-0"><PlayerCard face={{ ...m.card, stats: undefined }} /></span> : <Avatar name={m.username} size={36} />}
-              <span className="flex min-w-0 flex-1 items-center gap-2 text-body"><span className="truncate">{m.username}</span>{m.role === "owner" && <CaptainMark />}</span>
+              {m.card ? <span className="w-9 shrink-0"><PlayerCardEffect name={m.username} still><PlayerCard face={{ ...m.card, stats: undefined }} /></PlayerCardEffect></span> : <Avatar name={m.username} size={36} />}
+              <span className="flex min-w-0 flex-1 items-center gap-2 text-body"><span className="truncate"><PlayerName name={m.username} /></span>{m.role === "owner" && <CaptainMark />}</span>
               <span className="tabular text-caption text-text-secondary">{m.form === null ? "No form yet" : `Form ${m.form}`}</span>
             </li>
           ))}
@@ -79,12 +80,14 @@ function Seat({ m, best }: { m: ClanMember; best: boolean }) {
         {best && <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2"><CrownMark /></span>}
         {m.role === "owner" && <span className="absolute -right-1 bottom-0 z-10"><CaptainMark /></span>}
         {m.card ? (
-          <PlayerCard face={{ ...m.card, stats: undefined }} />
+          <PlayerCardEffect name={m.username} still>
+            <PlayerCard face={{ ...m.card, stats: undefined }} />
+          </PlayerCardEffect>
         ) : (
           <div className="grid aspect-[5/7] place-items-center rounded-[var(--radius-sm)] border border-hairline-strong"><Avatar name={m.username} size={36} /></div>
         )}
       </div>
-      <p className={`mt-1 truncate text-micro ${m.me ? "font-bold" : "font-medium"}`}>{m.username}</p>
+      <p className={`mt-1 truncate text-micro ${m.me ? "font-bold" : "font-medium"}`}><PlayerName name={m.username} /></p>
       <p className="tabular text-micro text-text-tertiary">{m.form === null ? "–" : m.form}</p>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { claimPromoCard, type CardView, type MySquad } from "@/app/actions/squad";
 import { LocalTime } from "@/components/LocalTime";
@@ -62,12 +63,18 @@ export function PromoView({ promo, open, done }: { promo: MySquad["promo"]; open
       <h4 className="mt-8 text-body font-semibold">Gem editions</h4>
       <p className="mt-1 text-caption text-text-secondary">A new look for a footballer you own. Rating, points and coins stay the same.</p>
       <ul className="mt-3 divide-y divide-hairline">
-        {promo.editions.map(({ id, card, owned }) => (
+        {promo.editions.map(({ id, card, owned, bought }) => (
           <li key={id} className="flex items-center gap-3">
             <button type="button" className="min-w-0 flex-1" onClick={() => open(card)}>
               <Row card={card} detail={owned ? "In your squad" : undefined} />
             </button>
-            <span className="shrink-0 text-caption text-text-tertiary">Coming later</span>
+            {bought ? (
+              <span className="shrink-0 text-caption font-semibold">Yours</span>
+            ) : (
+              <Link href="/shop?tab=edition" className="pressable grid h-9 shrink-0 place-items-center rounded-full border border-hairline-strong px-4 text-caption font-semibold">
+                Gem shop
+              </Link>
+            )}
           </li>
         ))}
       </ul>

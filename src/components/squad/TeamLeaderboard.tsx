@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { rivalSquad, teamLeaderboard, type TeamPeriod, type TeamRow, type TeamScope } from "@/app/actions/squad";
 import { Jersey } from "@/components/card/Jersey";
+import { PlayerName } from "@/components/gems/Player";
 import { Icon } from "@/components/icons";
 import { COLOURS } from "@/lib/card/shop";
 import { flag } from "./Footballer";
@@ -99,7 +100,7 @@ export function TeamLeaderboard({ clanId }: { clanId?: string }) {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-body font-semibold">{r.team ?? r.username}</span>
                   <span className="block truncate text-caption text-text-secondary">
-                    {r.username} <span aria-hidden>{flag(r.country)}</span>
+                    <PlayerName name={r.username} /> <span aria-hidden>{flag(r.country)}</span>
                   </span>
                 </span>
                 <span className="tabular text-title font-semibold">{r.points}</span>

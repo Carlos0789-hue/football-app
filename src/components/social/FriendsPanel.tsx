@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { loadFriends, requestFriend, respondFriend, type FriendsData } from "@/app/actions/social";
 import { useStore } from "@/state/store";
 import { inputClass } from "../AuthForm";
+import { PlayerFrame, PlayerName } from "../gems/Player";
 
 const ADD_ERRORS: Record<string, string> = {
   unknown_user: "No player with that username.",
@@ -105,7 +106,7 @@ export function FriendsPanel() {
                   <Avatar name={f.username} ring={f.won > f.lost ? "win" : f.won < f.lost ? "loss" : undefined} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2">
-                      <span className="truncate text-body font-semibold">{f.username}</span>
+                      <span className="truncate text-body font-semibold"><PlayerName name={f.username} /></span>
                       <span className="tabular shrink-0 text-micro text-text-tertiary" title="Your record against them: wins, losses, draws">
                         {f.won}W {f.lost}L{f.drawn ? ` ${f.drawn}D` : ""}
                       </span>
@@ -134,11 +135,13 @@ export function FriendsPanel() {
 
 export function Avatar({ name, ring, size = 44 }: { name: string; ring?: "win" | "loss"; size?: number }) {
   return (
-    <span
-      className={`grid shrink-0 place-items-center rounded-full border-2 font-display font-bold uppercase ${ring === "win" ? "border-win" : ring === "loss" ? "border-loss" : "border-hairline-strong"}`}
-      style={{ width: size, height: size, fontSize: size * 0.38 }}
-    >
-      {name.charAt(0)}
-    </span>
+    <PlayerFrame name={name}>
+      <span
+        className={`grid shrink-0 place-items-center rounded-full border-2 font-display font-bold uppercase ${ring === "win" ? "border-win" : ring === "loss" ? "border-loss" : "border-hairline-strong"}`}
+        style={{ width: size, height: size, fontSize: size * 0.38 }}
+      >
+        {name.charAt(0)}
+      </span>
+    </PlayerFrame>
   );
 }

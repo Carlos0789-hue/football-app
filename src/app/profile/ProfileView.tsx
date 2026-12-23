@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { GemMark } from "@/components/gems/GemMark";
+import { PlayerFrame, PlayerName } from "@/components/gems/Player";
 import { Icon } from "@/components/icons";
 import { levelFor } from "@/lib/progress/levels";
 import { ClubCard } from "@/components/clans/ClubCard";
@@ -66,9 +68,11 @@ export function ProfileView() {
   return (
     <div className="animate-rise">
       <div className="flex items-center gap-4 py-6">
-        <span className="grid h-16 w-16 place-items-center rounded-full border border-hairline-strong font-display text-heading font-bold uppercase">{profile.username.charAt(0)}</span>
+        <PlayerFrame name={profile.username}>
+          <span className="grid h-16 w-16 place-items-center rounded-full border border-hairline-strong font-display text-heading font-bold uppercase">{profile.username.charAt(0)}</span>
+        </PlayerFrame>
         <div>
-          <p className="text-heading font-semibold">{profile.display_name}</p>
+          <p className="text-heading font-semibold"><PlayerName name={profile.username}>{profile.display_name}</PlayerName></p>
           <p className="text-caption text-text-secondary">@{profile.username} · joined {new Date(profile.created_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</p>
         </div>
       </div>
@@ -85,6 +89,14 @@ export function ProfileView() {
           <dd>
             <Link href="/trophies" className="-my-3.5 inline-flex items-center gap-1 py-3.5 font-semibold">
               Open cabinet <Icon name="chevronRight" size={16} />
+            </Link>
+          </dd>
+        </div>
+        <div className="flex justify-between py-3.5">
+          <dt className="text-text-secondary">Gem shop</dt>
+          <dd>
+            <Link href="/shop" className="-my-3.5 inline-flex items-center gap-1.5 py-3.5 font-semibold">
+              <GemMark size={15} /> Open <Icon name="chevronRight" size={16} className="-ml-0.5" />
             </Link>
           </dd>
         </div>

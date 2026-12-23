@@ -5,7 +5,7 @@
 -- Safe to run more than once.
 
 -- Gems each beta tester gets once, on their first visit to the shop. '0' stops the gift.
-insert into public.app_settings (key, value) values ('beta_gems', '1000') on conflict (key) do nothing;
+insert into public.app_settings (key, value) values ('beta_gems', '3000') on conflict (key) do nothing;
 
 create table if not exists public.gem_ledger (
   id bigint generated always as identity primary key,
@@ -19,15 +19,13 @@ create table if not exists public.gem_ledger (
 create index if not exists gem_ledger_user on public.gem_ledger (user_id, created_at desc);
 create unique index if not exists gem_ledger_one_gift on public.gem_ledger (user_id) where kind = 'beta';
 
--- What a player owns, e.g. 'effect:frost' or 'edition:p3-foil'.
+-- What a player owns, e.g. 'effect:frost' or 'edition:e3~arsenal-14'.
 create table if not exists public.gem_items (
   user_id uuid not null references public.profiles on delete cascade,
   item text not null check (char_length(item) between 3 and 60),
   price integer not null check (price > 0),
   -- The player's own number of a limited item, e.g. 37 of 500.
   serial integer,
-  -- Promo editions: the footballer in the player's team that wears it.
-  worn_on text,
   bought_at timestamptz not null default now(),
   primary key (user_id, item)
 );
@@ -61,13 +59,23 @@ create table if not exists public.celebration_views (
   primary key (user_id, source, ref)
 );
 
+-- A player's own monthly limit for buying gems, in whole euros. No row: no limit set.
+-- A lower limit counts at once, a higher one (or none) after 24 hours, like the stake limit.
+create table if not exists public.gem_limits (
+  user_id uuid primary key references public.profiles on delete cascade,
+  euros integer check (euros > 0),
+  next_euros integer check (next_euros > 0),
+  next_at timestamptz
+);
+
 alter table public.gem_ledger enable row level security;
 alter table public.gem_items enable row level security;
 alter table public.gem_stock enable row level security;
 alter table public.player_looks enable row level security;
 alter table public.celebration_views enable row level security;
-revoke all on public.gem_ledger, public.gem_items, public.gem_stock, public.player_looks, public.celebration_views from anon, authenticated;
-grant select, insert, update, delete on public.gem_ledger, public.gem_items, public.gem_stock, public.player_looks, public.celebration_views to service_role;
+alter table public.gem_limits enable row level security;
+revoke all on public.gem_ledger, public.gem_items, public.gem_stock, public.player_looks, public.celebration_views, public.gem_limits from anon, authenticated;
+grant select, insert, update, delete on public.gem_ledger, public.gem_items, public.gem_stock, public.player_looks, public.celebration_views, public.gem_limits to service_role;
 
 create or replace function public.gem_balance(p_user uuid) returns integer
 language sql security definer set search_path = public stable as $$
@@ -99,6 +107,11 @@ begin
   if not found then raise exception 'unknown_user'; end if;
   if exists (select 1 from gem_items where user_id = p_user and item = p_item) then raise exception 'already_owned'; end if;
   if gem_balance(p_user) < p_price then raise exception 'insufficient_gems'; end if;
+  -- An edition is a look for one footballer, so that footballer has to be in the team (the normal
+  -- or the special card). The look stays owned after a release and shows again when bought back.
+  if p_item like 'edition:%' and not exists (
+    select 1 from squad_players where user_id = p_user and split_part(card, '~', case when card like '%~%' then 2 else 1 end) = split_part(p_item, '~', 2)
+  ) then raise exception 'no_footballer'; end if;
   if p_limit is not null then
     insert into gem_stock (item) values (p_item) on conflict do nothing;
     update gem_stock set sold = sold + 1 where item = p_item and sold < p_limit returning sold into v_serial;
@@ -111,6 +124,33 @@ begin
     insert into card_items (user_id, item) values (p_user, p_item) on conflict do nothing;
   end if;
   return v_serial;
+end $$;
+
+-- The limit that counts now, and one that waits. The payment step must check it before
+-- it takes any money.
+create or replace function public.gem_limit(p_user uuid)
+returns table (euros integer, next_euros integer, next_at timestamptz)
+language sql security definer set search_path = public stable as $$
+  select case when l.next_at <= now() then l.next_euros else l.euros end,
+         case when l.next_at > now() then l.next_euros end,
+         case when l.next_at > now() then l.next_at end
+  from gem_limits l where l.user_id = p_user;
+$$;
+
+-- Sets the monthly limit; null means no limit.
+create or replace function public.set_gem_limit(p_user uuid, p_euros integer) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_now integer;
+begin
+  if p_euros is not null and p_euros not in (5, 10, 20, 50, 100) then raise exception 'bad_limit'; end if;
+  perform 1 from profiles where id = p_user for update;
+  select g.euros into v_now from gem_limit(p_user) g;
+  if v_now is null or p_euros <= v_now then
+    insert into gem_limits (user_id, euros) values (p_user, p_euros)
+    on conflict (user_id) do update set euros = p_euros, next_euros = null, next_at = null;
+  else
+    update gem_limits set euros = v_now, next_euros = p_euros, next_at = now() + interval '24 hours' where user_id = p_user;
+  end if;
 end $$;
 
 -- Puts an owned look on, or takes it off with p_id = null.
@@ -129,21 +169,6 @@ begin
     celebration = case when p_slot = 'celebration' then p_id else celebration end,
     updated_at = now()
   where user_id = p_user;
-end $$;
-
--- Puts a promo edition on one footballer in the player's team; null takes it off.
-create or replace function public.place_edition(p_user uuid, p_item text, p_card text) returns void
-language plpgsql security definer set search_path = public as $$
-begin
-  perform 1 from profiles where id = p_user for update;
-  if p_item not like 'edition:%' or not exists (select 1 from gem_items where user_id = p_user and item = p_item) then
-    raise exception 'not_owned';
-  end if;
-  if p_card is not null and not exists (select 1 from squad_players where user_id = p_user and card = p_card) then
-    raise exception 'no_footballer';
-  end if;
-  update gem_items set worn_on = null where user_id = p_user and worn_on = p_card and item <> p_item;
-  update gem_items set worn_on = p_card where user_id = p_user and item = p_item;
 end $$;
 
 -- What other players see next to a name. Public, like the names themselves.
@@ -203,9 +228,9 @@ begin
 end $$;
 
 revoke all on function public.gem_balance(uuid), public.claim_beta_gems(uuid), public.buy_gem_item(uuid, text, integer, integer),
-  public.wear_look(uuid, text, text), public.place_edition(uuid, text, text), public.hide_celebrations(uuid, boolean),
-  public.next_celebration(uuid), public.looks_for(text[]) from public, anon, authenticated;
+  public.wear_look(uuid, text, text), public.hide_celebrations(uuid, boolean),
+  public.next_celebration(uuid), public.gem_limit(uuid), public.set_gem_limit(uuid, integer), public.looks_for(text[]) from public, anon, authenticated;
 grant execute on function public.gem_balance(uuid), public.claim_beta_gems(uuid), public.buy_gem_item(uuid, text, integer, integer),
-  public.wear_look(uuid, text, text), public.place_edition(uuid, text, text), public.hide_celebrations(uuid, boolean),
-  public.next_celebration(uuid) to service_role;
+  public.wear_look(uuid, text, text), public.hide_celebrations(uuid, boolean),
+  public.next_celebration(uuid), public.gem_limit(uuid), public.set_gem_limit(uuid, integer) to service_role;
 grant execute on function public.looks_for(text[]) to anon, authenticated, service_role;

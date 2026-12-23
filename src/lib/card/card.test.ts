@@ -150,6 +150,7 @@ describe("setup and shop", () => {
     expect(offerFor("jersey", item("pin"), [], 2)).toEqual({ kind: "locked", rank: 3 });
     expect(offerFor("jersey", item("pin"), [], 3)).toEqual({ kind: "wear" });
     expect(offerFor("jersey", item("pin"), ["jersey:pin"], 0)).toEqual({ kind: "wear" });
-    expect(offerFor("logo", item("hex"), [], 9)).toEqual({ kind: "later" });
+    expect(offerFor("logo", item("hex"), [], 9)).toEqual({ kind: "gems" });
+    expect(offerFor("logo", item("hex"), ["logo:hex"], 0)).toEqual({ kind: "wear" });
   });
 });

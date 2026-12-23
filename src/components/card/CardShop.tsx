@@ -1,10 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { wearItem, type MyCard } from "@/app/actions/card";
 import { RANKS } from "@/lib/card/ranks";
 import { COLOURS, offerFor, SHOP, type ShopItem, type Slot } from "@/lib/card/shop";
 import { coins } from "@/lib/format";
+import { GemMark } from "@/components/gems/GemMark";
+import { Icon } from "@/components/icons";
 import { useStore } from "@/state/store";
 import { faceOf } from "./CardView";
 import { Jersey } from "./Jersey";
@@ -36,13 +39,13 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
     const o = offerFor(slot, item, card.owned, card.standing.rank);
     if (o.kind === "buy") return `${coins(o.price)} coins`;
     if (o.kind === "locked") return `${RANKS[o.rank].name} rank`;
-    if (o.kind === "later") return "Coming later";
-    return item.price > 0 || item.rank !== undefined ? "Yours" : "Free";
+    if (o.kind === "gems") return "Gem shop";
+    return item.price > 0 || item.rank !== undefined || item.gems ? "Yours" : "Free";
   };
   const action = wearing
     ? `You're wearing ${chosen.name}`
-    : offer.kind === "later"
-      ? "Coming later"
+    : offer.kind === "gems"
+      ? "See it in the gem shop"
       : offer.kind === "locked"
         ? `Earned at ${RANKS[offer.rank].name} rank`
         : short > 0
@@ -50,7 +53,7 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
           : offer.kind === "buy"
             ? `Buy ${chosen.name} for ${coins(offer.price)} coins`
             : `Wear ${chosen.name}`;
-  const off = wearing || offer.kind === "later" || offer.kind === "locked" || short > 0;
+  const off = wearing || offer.kind === "locked" || short > 0;
 
   async function wear() {
     setError(null);
@@ -121,10 +124,24 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
         })}
       </div>
       {error && <p className="mt-3 text-caption text-loss" role="alert">{error}</p>}
-      <button type="button" disabled={off || busy} onClick={() => void wear()} className={`pressable mt-4 h-12 w-full rounded-full font-semibold ${off ? "bg-surface-raised text-text-secondary" : "bg-text text-bg"}`}>
-        {busy ? "One moment…" : action}
-      </button>
+      {offer.kind === "gems" ? (
+        <Link href="/shop?tab=kit" className="pressable mt-4 grid h-12 w-full place-items-center rounded-full bg-text font-semibold text-bg">
+          {action}
+        </Link>
+      ) : (
+        <button type="button" disabled={off || busy} onClick={() => void wear()} className={`pressable mt-4 h-12 w-full rounded-full font-semibold ${off ? "bg-surface-raised text-text-secondary" : "bg-text text-bg"}`}>
+          {busy ? "One moment…" : action}
+        </button>
+      )}
       <p className="mt-3 text-center text-caption text-text-secondary">The shop only changes your look, never your stats.</p>
+      <Link href="/shop" className="pressable mt-5 flex items-center gap-3 border-t border-hairline py-4">
+        <GemMark size={22} />
+        <span className="min-w-0 flex-1">
+          <span className="block text-body font-semibold">Gem shop</span>
+          <span className="block text-caption text-text-secondary">Card effects, frames, win celebrations and more</span>
+        </span>
+        <Icon name="chevronRight" size={18} className="text-text-tertiary" />
+      </Link>
     </div>
   );
 }

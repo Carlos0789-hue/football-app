@@ -10,8 +10,8 @@ export interface ShopItem {
   price: number;
   /** Earned by reaching this rank instead of being bought. */
   rank?: number;
-  /** Not on sale yet (gem items, after the beta). */
-  later?: true;
+  /** Sold in the gem shop (src/lib/gems/catalog.ts), not for coins. */
+  gems?: true;
 }
 
 const rank = (name: string) => RANKS.findIndex((r) => r.name === name);
@@ -22,7 +22,7 @@ export const JERSEYS: ShopItem[] = [
   { id: "sash", name: "Sash", price: 500 },
   { id: "chevron", name: "Chevron", price: 800 },
   { id: "pin", name: "Pinstripe", price: 0, rank: rank("Skilled") },
-  { id: "shards", name: "Shards", price: 0, later: true },
+  { id: "shards", name: "Shards", price: 0, gems: true },
 ];
 
 export const LOGOS: ShopItem[] = [
@@ -31,7 +31,7 @@ export const LOGOS: ShopItem[] = [
   { id: "bolt", name: "Bolt", price: 200 },
   { id: "flame", name: "Flame", price: 400 },
   { id: "wing", name: "Wing", price: 0, rank: rank("Master") },
-  { id: "hex", name: "Hex", price: 0, later: true },
+  { id: "hex", name: "Hex", price: 0, gems: true },
 ];
 
 export const COLOURS: (ShopItem & { main: string; trim: string | null; ink: string })[] = [
@@ -45,12 +45,12 @@ export const COLOURS: (ShopItem & { main: string; trim: string | null; ink: stri
 
 export const SHOP: Record<Slot, ShopItem[]> = { jersey: JERSEYS, logo: LOGOS, colour: COLOURS };
 
-export type Offer = { kind: "wear" } | { kind: "buy"; price: number } | { kind: "locked"; rank: number } | { kind: "later" };
+export type Offer = { kind: "wear" } | { kind: "buy"; price: number } | { kind: "locked"; rank: number } | { kind: "gems" };
 
 /** What a player can do with an item. `owned` holds keys such as "jersey:hoops". */
 export function offerFor(slot: Slot, item: ShopItem, owned: string[], currentRank: number): Offer {
-  if (item.later) return { kind: "later" };
   if (owned.includes(`${slot}:${item.id}`)) return { kind: "wear" };
+  if (item.gems) return { kind: "gems" };
   if (item.rank !== undefined) return currentRank >= item.rank ? { kind: "wear" } : { kind: "locked", rank: item.rank };
   return item.price > 0 ? { kind: "buy", price: item.price } : { kind: "wear" };
 }

@@ -8,7 +8,8 @@ import { crestAllowed, type CrestLook } from "@/lib/clans/crest";
 import { clanError } from "@/lib/clans/errors";
 import { checkClanName, checkLine, clanLevel, MOTTO_MAX, NOTICE_MAX, STARTERS, weekOf, type ClanRole } from "@/lib/clans/rules";
 import { call, currentUser, isId, namesOf, rows, settleClans, type Admin, type Done } from "@/lib/clans/server";
-import { emoteById } from "@/lib/social/emotes";
+import { ownsEmote } from "@/lib/gems/server";
+import { emoteById, packFor } from "@/lib/social/emotes";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface ClanFace extends CrestLook {
@@ -381,6 +382,10 @@ export async function loadClanChat(clanId: string, before?: number): Promise<{ m
 export async function sendClanMessage(clanId: string, kind: "text" | "emote", body: string): Promise<Done<number>> {
   const text = String(body ?? "").trim().slice(0, 500);
   if (!text || (kind === "emote" ? !emoteById(text) : kind !== "text")) return { ok: false, error: "Write a message first." };
+  if (kind === "emote" && packFor(text)) {
+    const user = await currentUser();
+    if (!user || !(await ownsEmote(createAdminClient(), user.id, text))) return { ok: false, error: "This emote is part of a pack from the gem shop." };
+  }
   return call<number>("post_clan_message", { p_clan: clanId, p_kind: kind, p_body: text, p_data: null });
 }
 

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { enterDuel, loadDuels, type DuelError, type DuelsData, type DuelView } from "@/app/actions/duels";
 import { leagueFor, TROPHIES, type DuelPick } from "@/lib/duels/duels";
 import { useStore } from "@/state/store";
+import { PlayerName } from "./gems/Player";
 import { Icon } from "./icons";
 import { LocalTime } from "./LocalTime";
 
@@ -151,7 +152,7 @@ function DuelCard({ d }: { d: DuelView }) {
     <div className="rounded-[var(--radius-md)] border border-hairline p-4">
       <button type="button" onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between text-left" aria-expanded={open}>
         <div className="min-w-0">
-          <p className="truncate text-body font-semibold">{d.opponent ? `vs ${d.opponent}` : "Ranked duel"}</p>
+          <p className="truncate text-body font-semibold">{d.opponent ? <>vs <PlayerName name={d.opponent} /></> : "Ranked duel"}</p>
           <p className={`text-caption font-medium ${tone}`}>{label}</p>
         </div>
         {d.myScore !== null && d.theirScore !== null ? (

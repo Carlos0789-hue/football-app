@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { cardForm, type CardForm, type CardView } from "@/app/actions/squad";
+import { EditionArt } from "@/components/gems/EditionArt";
 import { LocalTime } from "@/components/LocalTime";
 import { CLUBS } from "@/lib/data/clubs";
 import { competitionById } from "@/lib/data/fixtures";
@@ -25,8 +26,11 @@ export function CardSheet({ card, price, onClose, children }: { card: CardView; 
   return (
     <Sheet label={card.name} onClose={onClose}>
       <div className="flex items-center gap-4">
-        <span className={`grid h-20 w-[72px] shrink-0 place-items-center rounded-[var(--radius-md)] ${card.special ? "bg-gold-soft ring-1 ring-gold" : "bg-surface-raised"}`}>
-          <Kit club={CLUBS[card.clubId]} size={50} />
+        <span className={`relative grid h-20 w-[72px] shrink-0 place-items-center rounded-[var(--radius-md)] ${card.special ? "bg-gold-soft ring-1 ring-gold" : "bg-surface-raised"}`}>
+          {card.edition && <EditionArt look={card.edition} />}
+          <span className="relative">
+            <Kit club={CLUBS[card.clubId]} size={50} />
+          </span>
         </span>
         <div className="min-w-0 flex-1">
           {card.special && <p className="text-caption font-semibold text-gold">{card.special}</p>}

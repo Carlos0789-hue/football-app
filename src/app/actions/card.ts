@@ -258,7 +258,7 @@ export async function wearItem(slot: Slot, itemId: string): Promise<CardResult> 
   if (!found || items.error) return { ok: false, error: FAILED };
   const { rank } = await readStanding(admin, user.id, Number(found.row.score));
   const offer = offerFor(slot, item, (items.data ?? []).map((i: { item: string }) => i.item), rank);
-  if (offer.kind === "later" || offer.kind === "locked") return { ok: false, error: "You can't wear this yet." };
+  if (offer.kind === "gems" || offer.kind === "locked") return { ok: false, error: "You can't wear this yet." };
   const { error } = await admin.rpc("wear_card_item", { p_user: user.id, p_slot: slot, p_item: item.id, p_price: offer.kind === "buy" ? offer.price : 0 });
   if (error) return { ok: false, error: error.message.includes("insufficient_funds") ? "You don't have enough coins." : FAILED };
   return { ok: true };

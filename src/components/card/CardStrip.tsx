@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadCardSummary, type CardSummary } from "@/app/actions/card";
+import { MyCardEffect } from "@/components/gems/Player";
 import { Icon } from "@/components/icons";
 import { RANKS } from "@/lib/card/ranks";
 import { useStore } from "@/state/store";
@@ -32,13 +33,15 @@ export function CardStrip() {
   return (
     <Link href="/card" className="pressable animate-rise flex items-center gap-4 border-b border-hairline pb-5">
       <span className="w-[84px] shrink-0">
-        <PlayerCard
-          face={
-            card
-              ? { rank: card.standing.rank, number: card.standing.number, shirtName: card.shirtName, shirtNumber: card.shirtNumber, jersey: card.jersey, logo: card.logo, colour: card.colour }
-              : { rank: 0, number: 54, shirtName: "You", shirtNumber: 10, jersey: "plain", logo: "futero", colour: "black" }
-          }
-        />
+        <MyCardEffect still>
+          <PlayerCard
+            face={
+              card
+                ? { rank: card.standing.rank, number: card.standing.number, shirtName: card.shirtName, shirtNumber: card.shirtNumber, jersey: card.jersey, logo: card.logo, colour: card.colour }
+                : { rank: 0, number: 54, shirtName: "You", shirtNumber: 10, jersey: "plain", logo: "futero", colour: "black" }
+            }
+          />
+        </MyCardEffect>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-title font-semibold">{card ? card.teamName : "Create your card"}</span>

@@ -10,6 +10,7 @@ import { closeLastSeason } from "@/app/actions/season";
 import { daysLeft } from "@/lib/season/pass";
 import { useStore } from "@/state/store";
 import { ClanRanking } from "./clans/ClanRanking";
+import { PlayerFrame, PlayerName } from "./gems/Player";
 import { Icon } from "./icons";
 
 interface Row {
@@ -132,11 +133,13 @@ export function LeaderboardView() {
           {[top[1], top[0], top[2]].map((r, i) =>
             r ? (
               <div key={r.user_id} className={`animate-rise flex flex-col items-center ${i === 1 ? "" : "pt-6"}`}>
-                <span className={`grid place-items-center rounded-full border-2 font-display font-bold uppercase ${i === 1 ? "h-20 w-20 border-gold text-heading" : "h-16 w-16 border-hairline-strong text-title"}`}>
-                  {r.username.charAt(0)}
-                </span>
-                <span className={`tabular -mt-3 grid h-6 w-6 place-items-center rounded-full text-micro font-bold ${i === 1 ? "bg-gold text-bg" : "bg-text text-bg"}`}>{r.place}</span>
-                <span className="mt-1.5 w-full truncate text-body font-semibold">{r.username}</span>
+                <PlayerFrame name={r.username}>
+                  <span className={`grid place-items-center rounded-full border-2 font-display font-bold uppercase ${i === 1 ? "h-20 w-20 border-gold text-heading" : "h-16 w-16 border-hairline-strong text-title"}`}>
+                    {r.username.charAt(0)}
+                  </span>
+                </PlayerFrame>
+                <span className={`tabular relative z-10 -mt-3 grid h-6 w-6 place-items-center rounded-full text-micro font-bold ${i === 1 ? "bg-gold text-bg" : "bg-text text-bg"}`}>{r.place}</span>
+                <span className="mt-1.5 w-full truncate text-body font-semibold"><PlayerName name={r.username} /></span>
                 <span className="tabular text-caption text-text-secondary">{r.profit >= 0 ? "+" : ""}{coins(r.profit)}</span>
               </div>
             ) : (
@@ -151,9 +154,11 @@ export function LeaderboardView() {
           {rest.map((r) => (
             <li key={r.user_id} className={`flex items-center gap-3 py-3 ${r.username === me?.username ? "-mx-3 rounded-[var(--radius-sm)] bg-surface-raised px-3" : ""}`}>
               <span className="tabular w-7 text-caption font-semibold text-text-secondary">{r.place}</span>
-              <span className="grid h-9 w-9 place-items-center rounded-full border border-hairline-strong text-caption font-bold uppercase">{r.username.charAt(0)}</span>
+              <PlayerFrame name={r.username}>
+                <span className="grid h-9 w-9 place-items-center rounded-full border border-hairline-strong text-caption font-bold uppercase">{r.username.charAt(0)}</span>
+              </PlayerFrame>
               <span className="min-w-0 flex-1 truncate text-body font-medium">
-                {r.username} <span aria-hidden>{flag(r.country)}</span>
+                <PlayerName name={r.username} /> <span aria-hidden>{flag(r.country)}</span>
               </span>
               <span className="tabular text-caption text-text-tertiary">{r.won}/{r.placed}</span>
               <span className="tabular w-16 text-right text-body font-semibold">{r.profit >= 0 ? "+" : ""}{coins(r.profit)}</span>
