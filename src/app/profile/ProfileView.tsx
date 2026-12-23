@@ -128,6 +128,11 @@ export function ProfileView() {
       >
         Sign out
       </button>
+      <nav className="mt-6 flex justify-center gap-5 text-caption text-text-tertiary">
+        <Link href="/legal/terms" className="hover:text-text">Terms</Link>
+        <Link href="/legal/privacy" className="hover:text-text">Privacy</Link>
+        <Link href="/legal/imprint" className="hover:text-text">Legal notice</Link>
+      </nav>
     </div>
   );
 }
