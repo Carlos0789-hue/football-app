@@ -5,7 +5,7 @@ import { cardForm, type CardForm, type CardView } from "@/app/actions/squad";
 import { LocalTime } from "@/components/LocalTime";
 import { CLUBS } from "@/lib/data/clubs";
 import { competitionById } from "@/lib/data/fixtures";
-import { flag, Price, Rating } from "./Footballer";
+import { Change, flag, Price, Rating } from "./Footballer";
 import { Kit } from "@/components/Kit";
 import { Sheet } from "./Sheet";
 
@@ -30,7 +30,7 @@ export function CardSheet({ card, price, onClose, children }: { card: CardView; 
         </span>
         <div className="min-w-0 flex-1">
           {card.special && <p className="text-caption font-semibold text-gold">{card.special}</p>}
-          <h2 className="truncate text-heading font-semibold">{card.name}</h2>
+          <h2 className="text-heading font-semibold">{card.name}</h2>
           <p className="truncate text-caption text-text-secondary">
             {card.position} · {CLUBS[card.clubId].name} · {competitionById(card.leagueId).name}
           </p>
@@ -53,7 +53,7 @@ export function CardSheet({ card, price, onClose, children }: { card: CardView; 
                   <span className="min-w-0 truncate">{m.opponent}</span>
                   <span className="tabular shrink-0 text-text-secondary">
                     {m.minutes ? [`${m.minutes} min`, m.goals && `${m.goals} ${m.goals === 1 ? "goal" : "goals"}`, m.assists && `${m.assists} ${m.assists === 1 ? "assist" : "assists"}`].filter(Boolean).join(" · ") : "Didn’t play"}
-                    <span className="ml-3 inline-block w-10 text-right font-semibold text-text">{m.points} pts</span>
+                    <span className="ml-3 inline-block w-12 text-right whitespace-nowrap font-semibold text-text">{m.points} pts</span>
                   </span>
                 </li>
               ))}
@@ -81,7 +81,9 @@ export function CardSheet({ card, price, onClose, children }: { card: CardView; 
 
       {price !== undefined && (
         <div className="mt-4 flex items-center justify-between border-t border-hairline pt-4">
-          <span className="text-caption text-text-secondary">Price</span>
+          <span className="text-caption text-text-secondary">
+            Price <Change value={card.change} />
+          </span>
           <Price value={price} className="text-title" />
         </div>
       )}

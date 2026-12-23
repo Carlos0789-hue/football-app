@@ -9,20 +9,20 @@ import { allFootballers, type Footballer, type Position } from "./players";
  * from one league, for chemistry, and four substitutes. Different seeds give
  * different teams.
  */
-export function quickPick(seed: string, budget = START_BUDGET): { cards: Footballer[]; lineup: Lineup } {
+export function quickPick(seed: string, market: Footballer[] = allFootballers()): { cards: Footballer[]; lineup: Lineup } {
   const r = rng(`quick:${seed}`);
   const leagues = Object.keys(LEAGUE_CLUBS);
   const league = leagues[Math.floor(r() * leagues.length)];
   const places: Position[] = [...slots("4-3-3"), "GK", "DEF", "MID", "FWD"];
-  let left = budget;
+  let left = START_BUDGET;
   const cards: Footballer[] = [];
   places.forEach((position, i) => {
     const starter = i < 11;
     const later = places.length - i - 1;
     // Substitutes share what is left; starters vary, so every team has a couple of better players.
-    const share = starter ? ((left - 4 * budget * 0.02) / (11 - i)) * (0.6 + r() * 1.1) : left / (later + 1);
+    const share = starter ? ((left - 4 * START_BUDGET * 0.02) / (11 - i)) * (0.6 + r() * 1.1) : left / (later + 1);
     const limit = Math.max(1_000, Math.min(share, left - later * 1_000));
-    const fits = allFootballers()
+    const fits = market
       .filter((p) => p.position === position && p.price <= limit && p.leagueId === league && levelNeeded(p.rating) === 1 && !cards.includes(p))
       .sort((a, b) => b.rating - a.rating || b.price - a.price)
       .slice(0, 4);

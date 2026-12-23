@@ -8,6 +8,7 @@ import { fixtureById } from "@/lib/data/fixtures";
 import { levelFor } from "@/lib/progress/levels";
 import { rivalsFrom } from "@/lib/social/rivals";
 import { levelNeeded, MAX_OWNED, releaseValue, STAR_RATING, START_BUDGET } from "@/lib/squad/config";
+import { marketFootballer, marketNow } from "@/lib/squad/form";
 import { gameweek, gameweeks, isOver, lockedGameweeks, openGameweek, seasonGameweeks } from "@/lib/squad/gameweeks";
 import {
   cardById,
@@ -23,7 +24,7 @@ import {
   type TeamScore,
 } from "@/lib/squad/lineup";
 import { gameweekPerformances, matchPerformances, matchPoints } from "@/lib/squad/performance";
-import { allFootballers, tierOf, type Position, type Tier } from "@/lib/squad/players";
+import { tierOf, type Position, type Tier } from "@/lib/squad/players";
 import { currentPromo, promo, type Promo, type PromoWay } from "@/lib/squad/promos";
 import { quickPick } from "@/lib/squad/quick-pick";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -42,7 +43,10 @@ export interface CardView {
   age: number;
   rating: number;
   tier: Tier;
+  /** Today's price and rating; both follow form. Special cards keep theirs. */
   price: number;
+  /** Price change after the last gameweek, in percent. */
+  change: number;
   special: string | null;
 }
 
@@ -131,9 +135,16 @@ async function currentUser() {
   }
 }
 
+/** Rating, price and price change as they stand today. */
+function today(c: Card) {
+  const m = c.special ? undefined : marketFootballer(c.playerId, Date.now());
+  return { rating: m?.rating ?? c.rating, price: m?.price ?? c.price, change: m?.change ?? 0 };
+}
+
 function view(c: Card): CardView {
-  const { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, rating, price, special } = c;
-  return { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, rating, tier: tierOf(rating), price, special };
+  const { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, special } = c;
+  const t = today(c);
+  return { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, ...t, tier: tierOf(t.rating), special };
 }
 
 interface LineupRow {
@@ -393,7 +404,7 @@ export async function startSquad(ready: number | null): Promise<SquadResult> {
   return ready === null ? { ok: true } : fillSquad(ready);
 }
 
-const readyMade = (userId: string, n: number) => quickPick(`${userId}:${Math.floor(Number(n)) || 0}`);
+const readyMade = (userId: string, n: number) => quickPick(`${userId}:${Math.floor(Number(n)) || 0}`, marketNow(Date.now()));
 
 export interface TeamPreview {
   lineup: Lineup;
@@ -443,7 +454,8 @@ export async function buyCard(cardId: string, slot?: number): Promise<SquadResul
   if (!open) return { ok: false, error: CLOSED };
   const card = cardById(cardId);
   if (!card) return { ok: false, error: FAILED };
-  let price = card.price;
+  const { rating, price: marketPrice } = today(card);
+  let price = marketPrice;
   if (card.special) {
     const offer = currentPromo(now)?.cards.find((c) => c.id === cardId);
     if (!offer) return { ok: false, error: "This promo has ended." };
@@ -451,12 +463,12 @@ export async function buyCard(cardId: string, slot?: number): Promise<SquadResul
     price = offer.way.price;
   }
   const admin = createAdminClient();
-  const need = levelNeeded(card.rating);
+  const need = levelNeeded(rating);
   if (need > 1 && (await readLevel(admin, user.id)) < need) return { ok: false, error: `You need level ${need} to buy this footballer.` };
   const { error } = await admin.rpc("squad_buy", {
     p_user: user.id,
     p_gameweek: open.number,
-    p_cards: [{ card: cardId, price, star: card.rating >= STAR_RATING, sellable: !card.special }],
+    p_cards: [{ card: cardId, price, star: rating >= STAR_RATING, sellable: !card.special }],
     p_max: MAX_OWNED,
   });
   if (error) return fail(error);
@@ -555,7 +567,7 @@ export interface MarketFilter {
   leagueId?: string;
   search?: string;
   maxPrice?: number;
-  sort: "rating" | "cheap" | "points";
+  sort: "rating" | "cheap" | "points" | "rising";
   offset: number;
 }
 
@@ -583,7 +595,7 @@ export async function searchMarket(f: MarketFilter): Promise<{ cards: MarketCard
   const points = seasonPoints(Date.now());
   const words = plain(String(f.search ?? "")).slice(0, 40).split(/\s+/).filter(Boolean);
   const pts = (id: string) => points.get(id) ?? 0;
-  const list = allFootballers().filter(
+  const list = marketNow(Date.now()).filter(
     (p) =>
       (!f.position || p.position === f.position) &&
       (!f.leagueId || p.leagueId === f.leagueId) &&
@@ -591,7 +603,7 @@ export async function searchMarket(f: MarketFilter): Promise<{ cards: MarketCard
       words.every((w) => plain(`${p.name} ${CLUBS[p.clubId].name} ${CLUBS[p.clubId].code}`).includes(w)),
   );
   list.sort((a, b) =>
-    f.sort === "cheap" ? a.price - b.price || b.rating - a.rating : f.sort === "points" ? pts(b.id) - pts(a.id) || b.rating - a.rating : b.rating - a.rating || b.price - a.price,
+    f.sort === "rising" ? b.change - a.change || b.rating - a.rating : f.sort === "cheap" ? a.price - b.price || b.rating - a.rating : f.sort === "points" ? pts(b.id) - pts(a.id) || b.rating - a.rating : b.rating - a.rating || b.price - a.price,
   );
   const from = Math.max(0, Math.floor(Number(f.offset) || 0));
   return {
@@ -724,7 +736,7 @@ export async function cardViews(ids: string[]): Promise<CardView[]> {
 
 /** An example eleven for visitors without an account. */
 export async function sampleSquad(): Promise<{ lineup: Lineup; cards: CardView[]; chemistry: number; promo: { name: string; cards: CardView[] } | null }> {
-  const { lineup, cards } = quickPick("futero");
+  const { lineup, cards } = quickPick("futero", marketNow(Date.now()));
   const p = currentPromo(Date.now()) ?? promo(1);
   return {
     lineup,

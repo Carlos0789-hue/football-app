@@ -25,6 +25,16 @@ export function Price({ value, className = "" }: { value: number; className?: st
   );
 }
 
+/** How the price moved after the last gameweek. */
+export function Change({ value }: { value: number }) {
+  if (!value) return null;
+  return (
+    <span className={`tabular text-micro font-semibold ${value > 0 ? "text-win" : "text-loss"}`} aria-label={`Price ${value > 0 ? "up" : "down"} ${Math.abs(value)} percent`}>
+      {value > 0 ? "▲" : "▼"} {Math.abs(value)}%
+    </span>
+  );
+}
+
 /** A footballer on the pitch or the bench: rating, shirt in club colours and name. */
 export function Tile({
   card,

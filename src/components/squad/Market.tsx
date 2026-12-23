@@ -7,12 +7,13 @@ import { Icon } from "@/components/icons";
 import { COMPETITIONS } from "@/lib/data/competitions";
 import { coins } from "@/lib/format";
 import { POSITIONS, type Position } from "@/lib/squad/players";
-import { Price, Row } from "./Footballer";
+import { Change, Price, Row } from "./Footballer";
 
 const LEAGUES = COMPETITIONS.filter((c) => !c.knockout);
 const SORTS: { id: MarketFilter["sort"]; label: string }[] = [
   { id: "rating", label: "Best rated" },
   { id: "points", label: "Most points" },
+  { id: "rising", label: "Price rising" },
   { id: "cheap", label: "Lowest price" },
 ];
 
@@ -128,6 +129,7 @@ export function Market({ money, owned, level, position: fixed, onPick }: { money
                         ) : (
                           c.points > 0 && `${c.points} pts`
                         )}
+                        <Change value={c.change} />
                       </span>
                     </span>
                   </Row>

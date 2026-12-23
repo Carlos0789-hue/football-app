@@ -205,7 +205,7 @@ export function SquadView({ squad, reload }: { squad: MySquad; reload: () => Pro
         {tab === "Market" && (
           <>
             <p className="mb-4 text-caption text-text-secondary">
-              You can spend <span className="tabular font-semibold text-text">{coins(money)}</span>: your team budget first, then your coins. You own {squad.cards.length} of {MAX_OWNED}.
+              You can spend <span className="tabular font-semibold text-text">{coins(money)}</span>: your team budget first, then your coins. You own {squad.cards.length} of {MAX_OWNED}. Prices follow form and move up to 5% after each gameweek.
             </p>
             <Market money={money} owned={ownedIds} level={squad.level} onPick={(card) => show({ is: "card", card, price: ownedIds.has(card.cardId) ? undefined : card.price })} />
           </>
