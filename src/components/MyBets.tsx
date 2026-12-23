@@ -4,22 +4,24 @@ import Link from "next/link";
 import { useState } from "react";
 import { coins, odds } from "@/lib/format";
 import { useStore, type BetView } from "@/state/store";
+import { Challenges } from "./Challenges";
 import { LocalTime } from "./LocalTime";
 
 export function MyBets() {
   const { bets, ready } = useStore();
-  const [tab, setTab] = useState<"open" | "settled">("open");
+  const [tab, setTab] = useState<"open" | "settled" | "friends">("open");
   const list = bets.filter((b) => (tab === "open" ? b.status === "open" : b.status !== "open"));
   return (
     <div className="mx-auto max-w-[560px] px-5 pt-4">
-      <div role="tablist" className="grid grid-cols-2 rounded-full bg-surface p-1">
-        {(["open", "settled"] as const).map((t) => (
+      <div role="tablist" className="grid grid-cols-3 rounded-full bg-surface p-1">
+        {(["open", "settled", "friends"] as const).map((t) => (
           <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-9 rounded-full text-caption font-semibold capitalize transition-colors ${tab === t ? "bg-text text-bg" : "text-text-secondary"}`}>
             {t}
           </button>
         ))}
       </div>
-      {ready && list.length === 0 && (
+      {tab === "friends" && <Challenges />}
+      {tab !== "friends" && ready && list.length === 0 && (
         <div className="py-20 text-center">
           <p className="text-title font-semibold">{tab === "open" ? "No open bets" : "Nothing settled yet"}</p>
           <p className="mt-1 text-caption text-text-secondary">Pick a match and tap a price to start a slip.</p>
@@ -29,7 +31,7 @@ export function MyBets() {
         </div>
       )}
       <ul className="mt-4 space-y-3">
-        {list.map((b) => (
+        {tab !== "friends" && list.map((b) => (
           <BetCard key={b.id} b={b} />
         ))}
       </ul>

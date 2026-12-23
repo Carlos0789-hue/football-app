@@ -62,3 +62,22 @@ describe("practice results", () => {
     expect(avg).toBeLessThan(3.6);
   });
 });
+
+import { friendOutcome } from "./friend";
+import { friendPayouts } from "../engine/wallet";
+
+describe("friend bets", () => {
+  const base = { ht: { home: 0, away: 0 }, goals: [], appeared: [], corners: 0, cards: 0 };
+  it("maps results to outcomes", () => {
+    expect(friendOutcome({ ...base, status: "finished", ft: { home: 2, away: 1 } })).toBe("1");
+    expect(friendOutcome({ ...base, status: "finished", ft: { home: 0, away: 1 } })).toBe("2");
+    expect(friendOutcome({ ...base, status: "finished", ft: { home: 1, away: 1 } })).toBe("draw");
+    expect(friendOutcome({ ...base, status: "abandoned", ft: { home: 1, away: 0 } })).toBe("void");
+  });
+  it("never creates coins: payouts are at most both stakes", () => {
+    for (const o of ["a", "b", "draw", "void"] as const) {
+      const p = friendPayouts(100, o);
+      expect(p.a + p.b).toBeLessThanOrEqual(200);
+    }
+  });
+});

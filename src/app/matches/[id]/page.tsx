@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ChallengeButton } from "@/components/ChallengeButton";
 import { Header } from "@/components/Header";
 import { Icon } from "@/components/icons";
 import { Kit } from "@/components/Kit";
@@ -74,6 +75,7 @@ async function Match({ params }: { params: PageProps<"/matches/[id]">["params"] 
         <p className="mt-5 text-caption text-text-secondary">
           {f.tier === "big" ? "Big Match · " : ""}Win up to <span className="tabular font-semibold text-text">{coins(MAX_WIN[f.tier])}</span> coins
         </p>
+        <ChallengeButton matchId={f.id} home={home} away={away} />
       </section>
       <Markets markets={views} />
     </div>
@@ -83,7 +85,7 @@ async function Match({ params }: { params: PageProps<"/matches/[id]">["params"] 
 /** Keep buttons short: results use club codes, longer labels swap names for codes. */
 function buttonLabel(marketId: string, raw: string, full: string, hc: string, ac: string, hn: string, an: string) {
   if (marketId.endsWith("-result")) return raw === "Home" ? hc : raw === "Away" ? ac : "Draw";
-  if (marketId === "double-chance") return { "Home or draw": `${hc} / X`, "Home or away": `${hc} / ${ac}`, "Draw or away": `X / ${ac}` }[raw] ?? raw;
+  if (marketId === "double-chance") return { "Home or draw": "1X", "Home or away": "12", "Draw or away": "X2" }[raw] ?? raw;
   if (full.length <= 14) return full;
   return full.replace(hn, hc).replace(an, ac);
 }
