@@ -23,6 +23,16 @@ export default function Home() {
         </Suspense>
         <ClanStrip />
         <Rivals />
+        <Link href="/duels" className="pressable flex items-center gap-4 rounded-[var(--radius-md)] border border-hairline p-4">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/50 text-gold">
+            <Icon name="swords" size={20} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-body font-semibold">Ranked Duels</p>
+            <p className="text-caption text-text-secondary">Get matched with a player at your level. Five picks, most correct wins.</p>
+          </div>
+          <Icon name="chevronRight" size={18} className="text-text-tertiary" />
+        </Link>
         <Suspense fallback={null}>
           <Upcoming />
         </Suspense>
