@@ -17,26 +17,37 @@ export const CAREER_TROPHIES = [
   { id: "clean-sheet", name: "Clean Sheet", how: "Win every bet in a week, Monday to Sunday, with at least 5 at odds of 1.30 or more.", goal: 5 },
   { id: "grand-tour", name: "Grand Tour", how: "Win a bet in all 5 top leagues and the Champions League.", goal: 6 },
   { id: "in-form", name: "In Form", how: "Finish 4 weeks in a row in profit, with at least 3 bets each week.", goal: 4 },
-  { id: "century", name: "Century", how: "Win 100 bets. Up to 5 wins a day count.", goal: 100 },
+  { id: "century", name: "Century", how: "Win 100 bets. Up to 3 wins a day count.", goal: 100 },
 ] as const;
 
-/** Handed out when a season closes. A player can win one again every season. */
+/** Won once, for completing daily tasks. Worked out in rules.ts. */
+export const TASK_TROPHIES = [
+  { id: "hat-trick", name: "Hat-trick", how: "Complete all 3 daily tasks in one day.", goal: 3 },
+  { id: "ever-present", name: "Ever Present", how: "Complete a daily task on 30 different days.", goal: 30 },
+  { id: "taskmaster", name: "Taskmaster", how: "Complete 100 daily tasks.", goal: 100 },
+] as const;
+
+/** Handed out when a season or a clan's week closes, so a player can win one many times. */
 export const SEASON_TROPHIES = [
   { id: "season-podium", name: "Podium", how: "Finish a season 2nd or 3rd in the world." },
   { id: "season-champion", name: "Season Champion", how: "Finish a season 1st in the world." },
   { id: "season-friends", name: "Best of Friends", how: "Finish a season 1st among your friends." },
   { id: "season-team", name: "Best Eleven", how: "Finish a season with the most points in team mode." },
+  { id: "clan-crown", name: "Clan Crown", how: "Be your clan's best bettor of the week." },
 ] as const;
 
-/** Left out of the cabinet until someone wins it. Take it out of here when team mode goes live. */
-export const NOT_SHOWN_YET: readonly string[] = ["season-team"];
+/** Left out of the cabinet until someone wins it. Take each out of here when team mode or clans go live. */
+export const NOT_SHOWN_YET: readonly string[] = ["season-team", "clan-crown"];
 
 export type CareerId = (typeof CAREER_TROPHIES)[number]["id"];
+export type TaskTrophyId = (typeof TASK_TROPHIES)[number]["id"];
 export type SeasonId = (typeof SEASON_TROPHIES)[number]["id"];
-export type TrophyId = CareerId | SeasonId;
+export type TrophyId = CareerId | TaskTrophyId | SeasonId;
 
-/** "2027-01" → "January 2027". */
+/** "2027-01" → "January 2027", and a clan week "2027-W01" → "Week 1, 2027". */
 export function seasonName(season: string): string {
+  const week = /^(\d{4})-W(\d{2})$/.exec(season);
+  if (week) return `Week ${Number(week[2])}, ${week[1]}`;
   const [year, month] = season.split("-").map(Number);
   return new Date(Date.UTC(year, month - 1, 1)).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 }

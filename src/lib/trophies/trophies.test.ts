@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { COMPETITIONS } from "../data/competitions";
 import { CAREER_TROPHIES, seasonName } from "./catalog";
-import { careerProgress, type BetResult } from "./rules";
+import { careerProgress, taskProgress, type BetResult } from "./rules";
 
 const DAY = 86_400_000;
 const MONDAY = Date.UTC(2027, 0, 4);
@@ -78,9 +78,9 @@ describe("career trophies", () => {
     expect(won([...week(0), ...week(1), ...week(2, "lost"), ...week(3), ...week(4)])).not.toContain("in-form");
   });
 
-  it("counts at most five wins a day towards Century", () => {
-    expect(careerProgress(Array.from({ length: 30 }, () => bet()), [], NOW).century.value).toBe(5);
-    expect(won(Array.from({ length: 100 }, (_, i) => bet({ at: MONDAY + Math.floor(i / 5) * DAY })))).toContain("century");
+  it("counts at most three wins a day towards Century", () => {
+    expect(careerProgress(Array.from({ length: 30 }, () => bet()), [], NOW).century.value).toBe(3);
+    expect(won(Array.from({ length: 100 }, (_, i) => bet({ at: MONDAY + Math.floor(i / 3) * DAY })))).toContain("century");
   });
 
   it("counts different friends for Derby Boss", () => {
@@ -90,4 +90,24 @@ describe("career trophies", () => {
   });
 });
 
-it("names seasons", () => expect(seasonName("2027-01")).toBe("January 2027"));
+it("names seasons and clan weeks", () => {
+  expect(seasonName("2027-01")).toBe("January 2027");
+  expect(seasonName("2027-W01")).toBe("Week 1, 2027");
+});
+
+describe("task trophies", () => {
+  const day = (n: number, tasks = 1) => Array.from({ length: tasks }, (_, i) => ({ day: new Date(MONDAY + n * DAY).toISOString().slice(0, 10), at: MONDAY + n * DAY + i }));
+
+  it("needs all three tasks on the same day for Hat-trick", () => {
+    expect(taskProgress([...day(0, 2), ...day(1, 1)])["hat-trick"]).toEqual({ value: 2, wonAt: null });
+    expect(taskProgress(day(0, 3))["hat-trick"].wonAt).toBe(MONDAY + 2);
+  });
+
+  it("counts days for Ever Present and tasks for Taskmaster", () => {
+    const month = Array.from({ length: 30 }, (_, i) => day(i * 2, 3)).flat();
+    const p = taskProgress(month);
+    expect(p["ever-present"].wonAt).toBe(MONDAY + 58 * DAY);
+    expect(p.taskmaster).toEqual({ value: 90, wonAt: null });
+    expect(taskProgress([...month, ...Array.from({ length: 4 }, (_, i) => day(100 + i, 3)).flat()]).taskmaster.wonAt).not.toBeNull();
+  });
+});

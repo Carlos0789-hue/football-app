@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { loadCabinet, type CabinetData, type CabinetResult } from "@/app/actions/trophies";
-import { CAREER_TROPHIES, NOT_SHOWN_YET, SEASON_TROPHIES, seasonName, type TrophyId } from "@/lib/trophies/catalog";
+import { CAREER_TROPHIES, NOT_SHOWN_YET, SEASON_TROPHIES, TASK_TROPHIES, seasonName, type TrophyId } from "@/lib/trophies/catalog";
 import { useStore } from "@/state/store";
 import { TrophyArt, TrophyDefs } from "./TrophyArt";
 
@@ -25,9 +25,9 @@ const subscribe = () => () => {};
 
 const day = (ms: number, month: "short" | "long") => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month, year: "numeric" });
 
-function careerSlots(data: CabinetData | null): Slot[] {
-  return CAREER_TROPHIES.map((t) => {
-    const item = data?.career.find((c) => c.id === t.id);
+function onceSlots(trophies: typeof CAREER_TROPHIES | typeof TASK_TROPHIES, data: CabinetData | null): Slot[] {
+  return trophies.map((t) => {
+    const item = data?.once.find((c) => c.id === t.id);
     const wonAt = item?.wonAt ?? null;
     const value = item?.progress ?? null;
     return {
@@ -97,10 +97,11 @@ export function Cabinet({ username }: { username?: string }) {
   }
 
   const data = !signedOut && typeof result === "object" && result.state === "ok" ? result.cabinet : null;
-  const career = careerSlots(data);
+  const career = onceSlots(CAREER_TROPHIES, data);
+  const tasks = onceSlots(TASK_TROPHIES, data);
   const seasons = seasonSlots(data);
   const seasonWins = seasons.reduce((n, s) => n + s.dates.length, 0);
-  const won = career.filter((s) => s.won).length + seasonWins;
+  const won = [...career, ...tasks].filter((s) => s.won).length + seasonWins;
 
   return (
     <div className="mx-auto max-w-[560px] px-5 pt-6">
@@ -115,8 +116,9 @@ export function Cabinet({ username }: { username?: string }) {
         </Link>
       )}
 
-      <Shelves title="Seasons" slots={seasons} onOpen={setOpen} />
+      <Shelves title={seasons.some((s) => s.id === "clan-crown") ? "Seasons and clans" : "Seasons"} slots={seasons} onOpen={setOpen} />
       <Shelves title="Career" count={`${career.filter((s) => s.won).length} of ${career.length}`} slots={career} onOpen={setOpen} />
+      <Shelves title="Daily tasks" count={`${tasks.filter((s) => s.won).length} of ${tasks.length}`} slots={tasks} onOpen={setOpen} />
       {open && <Detail slot={open} onClose={close} />}
     </div>
   );
@@ -199,7 +201,7 @@ function Detail({ slot, onClose }: { slot: Slot; onClose: () => void }) {
         <h2 className="mt-6 text-heading font-semibold">{slot.name}</h2>
         <p className="mx-auto mt-1 max-w-[320px] text-body text-text-secondary">{slot.how}</p>
         {slot.won ? (
-          <p className="mx-auto mt-4 max-w-[320px] text-body font-semibold text-gold">Won {slot.dates.join(", ")}</p>
+          <p className="mx-auto mt-4 max-w-[320px] text-body font-semibold text-gold">Won {slot.dates.join(" · ")}</p>
         ) : slot.progress ? (
           <div className="mx-auto mt-5 max-w-[260px]">
             <div className="h-1.5 overflow-hidden rounded-full bg-surface-raised">

@@ -120,17 +120,16 @@ const ART: Record<TrophyId, (p: Paint) => ReactNode> = {
       <Plinth p={p} />
     </>
   ),
-  // A crown
+  // A megaphone
   "bragging-rights": (p) => (
     <>
-      <path d="M22 39 33 56 50 28l17 28 11-17-6 42H28z" fill={p.metal} />
-      <path d="M50 28 67 56 78 39l-6 42H50z" fill={p.line} opacity="0.18" />
-      <ellipse cx="50" cy="81" rx="22" ry="4" fill={p.flat} />
-      <rect x="28" y="73" width="44" height="8" fill={p.metal} />
-      <path d="M28 73h44" {...ink(p, 1)} />
-      {[[22, 37], [50, 25], [78, 37]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4.2" fill={p.ball} />)}
-      {[37, 50, 63].map((x) => <path key={x} d={`M${x} 74.6l2.4 2.6-2.4 2.6-2.4-2.6z`} fill={p.line} />)}
-      <path d="M43 85h14l3 16H40z" fill={p.metal} />
+      <path d="M40 62h9l5 23h-9z" fill={p.flat} />
+      <path d="M24 42c0-3 2-5 5-5h11v26H29c-3 0-5-2-5-5z" fill={p.metal} />
+      <path d="M40 37 74 18v64L40 63z" fill={p.metal} />
+      <path d="M40 37v26" {...ink(p, 1.4)} />
+      <ellipse cx="74" cy="50" rx="6.5" ry="32" fill={p.flat} />
+      <ellipse cx="74.8" cy="50" rx="4.2" ry="26" fill={p.line} opacity="0.65" />
+      <path d="M44 84h12l3 17H41z" fill={p.metal} />
       <Plinth p={p} />
     </>
   ),
@@ -287,6 +286,59 @@ const ART: Record<TrophyId, (p: Paint) => ReactNode> = {
       <path d="M46 70h8v10c0 9 4 15 8 21H38c4-6 8-12 8-21z" fill={p.metal} />
       <rect x="42" y="76" width="16" height="4" rx="2" fill={p.flat} />
       <Plinth p={p} w={52} />
+    </>
+  ),
+  // A crown
+  "clan-crown": (p) => (
+    <>
+      <path d="M22 39 33 56 50 28l17 28 11-17-6 42H28z" fill={p.metal} />
+      <path d="M50 28 67 56 78 39l-6 42H50z" fill={p.line} opacity="0.18" />
+      <ellipse cx="50" cy="81" rx="22" ry="4" fill={p.flat} />
+      <rect x="28" y="73" width="44" height="8" fill={p.metal} />
+      <path d="M28 73h44" {...ink(p, 1)} />
+      {[[22, 37], [50, 25], [78, 37]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="4.2" fill={p.ball} />)}
+      {[37, 50, 63].map((x) => <path key={x} d={`M${x} 74.6l2.4 2.6-2.4 2.6-2.4-2.6z`} fill={p.line} />)}
+      <path d="M43 85h14l3 16H40z" fill={p.metal} />
+      <Plinth p={p} />
+    </>
+  ),
+  // Three balls on one cup
+  "hat-trick": (p) => (
+    <>
+      {[[50, 28], [35, 53], [65, 53]].map(([x, y]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r="14.5" fill={p.ball} />
+          <path d={`M${x} ${y - 6}l5.7 4.1-2.2 6.8h-7l-2.2-6.8z`} fill={p.line} />
+          <path d={`M${x} ${y - 6}v-8M${x + 5.7} ${y - 1.9}l7.6-2.5M${x + 3.5} ${y + 4.9}l4.7 6.5M${x - 3.5} ${y + 4.9}l-4.7 6.5M${x - 5.7} ${y - 1.9}l-7.6-2.5`} {...ink(p, 1.1)} />
+        </g>
+      ))}
+      <path d="M17 61c4 13 18 20 33 20s29-7 33-20c-8 6-19 8.5-33 8.5S25 67 17 61Z" fill={p.metal} />
+      <path d="M45 79h10l2.5 22h-15z" fill={p.metal} />
+      <Plinth p={p} />
+    </>
+  ),
+  // A calendar with every day ticked off
+  "ever-present": (p) => (
+    <>
+      <rect x="22" y="26" width="56" height="58" rx="5" fill={p.metal} />
+      <path d="M27 42h46v34a3 3 0 0 1-3 3H30a3 3 0 0 1-3-3z" fill={p.line} opacity="0.5" />
+      <path d="M36 20v12M64 20v12" {...handle(p, 4.5)} />
+      <path d="m38 60 9 9 16-18" fill="none" stroke={p.flat} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M43 84h14l3 17H40z" fill={p.metal} />
+      <Plinth p={p} />
+    </>
+  ),
+  // A referee's whistle
+  taskmaster: (p) => (
+    <>
+      <circle cx="40" cy="26" r="6.5" {...handle(p, 3)} />
+      <path d="M40 33h43v14H64a24 24 0 1 1-24-14Z" fill={p.metal} />
+      <path d="M83 33v14" {...ink(p, 1.4)} />
+      <path d="M54 33h11v7H54z" fill={p.line} />
+      <circle cx="41" cy="57" r="13" fill={p.line} opacity="0.55" />
+      <circle cx="41" cy="60" r="7.5" fill={p.ball} />
+      <path d="M36 80h16l8 21H40z" fill={p.metal} />
+      <Plinth p={p} />
     </>
   ),
   // A golden team shirt

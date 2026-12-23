@@ -1,5 +1,5 @@
 import { COMPETITIONS } from "../data/competitions";
-import { CAREER_TROPHIES, type CareerId } from "./catalog";
+import { CAREER_TROPHIES, TASK_TROPHIES, type CareerId, type TaskTrophyId } from "./catalog";
 
 /**
  * Works out career trophies from a player's settled bets. The whole history is
@@ -34,7 +34,8 @@ const RUN_MIN_ODDS = 1.3;
 const GIANT_ODDS = 5;
 const COMBO_PICKS = 4;
 const PROFIT_WEEK_BETS = 3;
-const CENTURY_PER_DAY = 5;
+/** No more than a free account can bet in a day, so a membership never gets there faster. */
+const CENTURY_PER_DAY = 3;
 
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
@@ -119,6 +120,33 @@ export function careerProgress(bets: BetResult[], friendWins: FriendWin[], now: 
     beaten.add(w.opponent);
     reach("bragging-rights", 1, w.at);
     reach("derby-boss", beaten.size, w.at);
+  }
+  return out;
+}
+
+export interface TaskDone {
+  /** The task's day, YYYY-MM-DD. */
+  day: string;
+  at: number;
+}
+
+export function taskProgress(done: TaskDone[]): Record<TaskTrophyId, Progress> {
+  const out: Record<TaskTrophyId, Progress> = {
+    "hat-trick": { value: 0, wonAt: null },
+    "ever-present": { value: 0, wonAt: null },
+    taskmaster: { value: 0, wonAt: null },
+  };
+  const perDay = new Map<string, number>();
+  let total = 0;
+  for (const t of [...done].sort((a, b) => a.at - b.at)) {
+    const today = (perDay.get(t.day) ?? 0) + 1;
+    perDay.set(t.day, today);
+    const values = { "hat-trick": today, "ever-present": perDay.size, taskmaster: ++total };
+    for (const { id, goal } of TASK_TROPHIES) {
+      const p = out[id];
+      p.value = Math.min(goal, Math.max(p.value, values[id]));
+      if (p.wonAt === null && values[id] >= goal) p.wonAt = t.at;
+    }
   }
   return out;
 }

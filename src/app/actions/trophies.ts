@@ -2,13 +2,16 @@
 
 import { loadAccount } from "@/app/actions/bets";
 import { loadChallenges } from "@/app/actions/friends";
-import { CAREER_TROPHIES, SEASON_TROPHIES, type CareerId, type SeasonId } from "@/lib/trophies/catalog";
-import { careerProgress, type BetResult, type FriendWin } from "@/lib/trophies/rules";
+import { CAREER_TROPHIES, SEASON_TROPHIES, TASK_TROPHIES, type CareerId, type SeasonId, type TaskTrophyId } from "@/lib/trophies/catalog";
+import { careerProgress, taskProgress, type BetResult, type FriendWin, type TaskDone } from "@/lib/trophies/rules";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-export interface CareerItem {
-  id: CareerId;
+/** Trophies a player wins once. */
+const WON_ONCE = [...CAREER_TROPHIES, ...TASK_TROPHIES];
+
+export interface OnceItem {
+  id: CareerId | TaskTrophyId;
   wonAt: number | null;
   /** Only in a player's own cabinet; friends see what was won, not how close. */
   progress: number | null;
@@ -18,14 +21,14 @@ export interface CareerItem {
 
 export interface SeasonItem {
   id: SeasonId;
-  /** Seasons it was won in, newest first, like "2027-01". */
+  /** When it was won, newest first: a season "2027-01" or a clan week "2027-W01". */
   seasons: string[];
 }
 
 export interface CabinetData {
   mine: boolean;
   name: string;
-  career: CareerItem[];
+  once: OnceItem[];
   seasons: SeasonItem[];
 }
 
@@ -61,8 +64,8 @@ interface BetRow {
   bet_legs: { market_id: string; kickoff: string | null; verdict: string | null; odds: number; matches: { provider_id: string; competition: string; tier: string } | null }[];
 }
 
-async function readResults(admin: Admin, userId: string): Promise<{ bets: BetResult[]; friendWins: FriendWin[] }> {
-  const [bets, wins] = await Promise.all([
+async function readResults(admin: Admin, userId: string): Promise<{ bets: BetResult[]; friendWins: FriendWin[]; tasks: TaskDone[] }> {
+  const [bets, wins, tasks] = await Promise.all([
     readAll<BetRow>((from, to) =>
       admin
         .from("bets")
@@ -82,6 +85,9 @@ async function readResults(admin: Admin, userId: string): Promise<{ bets: BetRes
         .order("created_at")
         .order("id")
         .range(from, to),
+    ),
+    readAll<{ day: string; claimed_at: string }>((from, to) =>
+      admin.from("task_claims").select("day, claimed_at").eq("user_id", userId).order("day").order("task").range(from, to),
     ),
   ]);
   return {
@@ -108,6 +114,7 @@ async function readResults(admin: Admin, userId: string): Promise<{ bets: BetRes
       opponent: w.challenger === userId ? w.opponent : w.challenger,
       at: Date.parse(w.matches?.kickoff ?? w.created_at),
     })),
+    tasks: tasks.map((t) => ({ day: t.day, at: Date.parse(t.claimed_at) })),
   };
 }
 
@@ -128,18 +135,18 @@ export async function loadCabinet(username?: string): Promise<CabinetResult> {
   // Settle finished matches first, so the newest results count.
   if (mine) await Promise.all([loadAccount(), loadChallenges()]);
 
-  const [{ bets, friendWins }, saved] = await Promise.all([
+  const [{ bets, friendWins, tasks }, saved] = await Promise.all([
     readResults(admin, owner.id),
     readAll<{ trophy: string; season: string; won_at: string }>((from, to) =>
       admin.from("trophies").select("trophy, season, won_at").eq("user_id", owner.id).order("trophy").order("season", { ascending: false }).range(from, to),
     ),
   ]);
   const savedAt = new Map(saved.filter((s) => !s.season).map((s) => [s.trophy, Date.parse(s.won_at)]));
-  const progress = careerProgress(bets, friendWins, Date.now());
+  const progress = { ...careerProgress(bets, friendWins, Date.now()), ...taskProgress(tasks) };
 
   // A won trophy is written down once and stays, whatever happens to the bets later.
   // Only the owner's own visit saves, so "New" is still there when they look.
-  const fresh = CAREER_TROPHIES.filter((t) => progress[t.id].wonAt !== null && !savedAt.has(t.id)).map((t) => t.id);
+  const fresh = WON_ONCE.filter((t) => progress[t.id].wonAt !== null && !savedAt.has(t.id)).map((t) => t.id);
   if (mine && fresh.length) {
     const { error } = await admin.from("trophies").upsert(
       fresh.map((id) => ({ user_id: owner.id, trophy: id, won_at: new Date(progress[id].wonAt!).toISOString() })),
@@ -153,7 +160,7 @@ export async function loadCabinet(username?: string): Promise<CabinetResult> {
     cabinet: {
       mine,
       name: owner.display_name,
-      career: CAREER_TROPHIES.map((t) => ({
+      once: WON_ONCE.map((t) => ({
         id: t.id,
         wonAt: savedAt.get(t.id) ?? progress[t.id].wonAt,
         progress: mine ? progress[t.id].value : null,

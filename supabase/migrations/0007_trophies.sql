@@ -6,11 +6,16 @@ create table if not exists public.trophies (
   user_id uuid not null references public.profiles on delete cascade,
   -- Ids are listed in src/lib/trophies/catalog.ts
   trophy text not null check (trophy ~ '^[a-z-]{3,40}$'),
-  -- Season trophies can be won again: '2027-01'. Empty for one-off trophies.
-  season text not null default '' check (season ~ '^([0-9]{4}-[0-9]{2})?$'),
+  -- Trophies that can be won again carry the season ('2027-01') or the clan
+  -- week ('2027-W01'). Empty for one-off trophies.
+  season text not null default '',
   won_at timestamptz not null default now(),
   primary key (user_id, trophy, season)
 );
+
+alter table public.trophies drop constraint if exists trophies_season_check;
+alter table public.trophies add constraint trophies_season_check
+  check (season ~ '^([0-9]{4}-(0[1-9]|1[0-2]|W[0-5][0-9]))?$');
 
 alter table public.trophies enable row level security;
 -- Players read their own. Friends see a cabinet through the server, which checks the friendship.
