@@ -2,6 +2,7 @@
 
 import { loadAccount } from "@/app/actions/bets";
 import { loadChallenges } from "@/app/actions/friends";
+import { loadFriends } from "@/app/actions/social";
 import { CLUBS } from "@/lib/data/clubs";
 import { fixtureById } from "@/lib/data/fixtures";
 import { levelFor } from "@/lib/progress/levels";
@@ -669,8 +670,15 @@ export async function teamLeaderboard(
       country = (data?.country as string | null) ?? null;
       if (!country) return { ...base, needsCountry: true };
     } else {
-      const [bets, battles] = await Promise.all([loadChallenges(), readBattles(admin, user.id, now)]);
-      usernames = [...new Set([data?.username as string, ...rivalsFrom(bets ?? []).map((r) => r.username), ...battles.map((b) => b.opponent)])];
+      const [social, bets, battles] = await Promise.all([loadFriends(), loadChallenges(), readBattles(admin, user.id, now)]);
+      usernames = [
+        ...new Set([
+          data?.username as string,
+          ...(social?.friends ?? []).map((f) => f.username),
+          ...rivalsFrom(bets ?? []).map((r) => r.username),
+          ...battles.map((b) => b.opponent),
+        ]),
+      ];
     }
   }
   const { data, error } = await admin.rpc("squad_leaderboard", {

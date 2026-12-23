@@ -15,6 +15,10 @@ const paths = {
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM16 16l4.5 4.5",
   lock: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   swords: "M14.5 4H20v5.5L9 20.5 3.5 15zM4 4h5.5l3 3M20 20l-4.5-4.5M17 13l-4 4",
+  chat: "M4 5h16v11H9l-5 4zM8 9.5h8M8 12.5h5",
+  send: "M4 12 20 4l-6 16-3-7zM11 13l9-9",
+  smile: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM8.5 14a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01",
+  bellOff: "M4 4l16 16M9 5.5A5.5 5.5 0 0 1 17.5 10v3.5M6.5 9.5V14L5 17h11M10 20h4",
 } as const;
 
 export type IconName = keyof typeof paths;

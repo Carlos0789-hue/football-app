@@ -78,6 +78,15 @@ export function Progress() {
         <div className="h-full rounded-full bg-text transition-[width] duration-700 ease-out" style={{ width: `${pct}%` }} />
       </div>
 
+      <Link href="/season" className="pressable mt-3 flex items-center justify-between rounded-[var(--radius-sm)] border border-hairline px-3.5 py-2.5 text-caption">
+        <span className="inline-flex items-center gap-2 font-semibold">
+          <Icon name="trophy" size={15} className="text-gold" /> Season pass
+        </span>
+        <span className="inline-flex items-center gap-0.5 text-text-secondary">
+          Rewards every tier <Icon name="chevronRight" size={14} />
+        </span>
+      </Link>
+
       {tasks.length > 0 && (
         <div className="mt-5">
           <div className="mb-1 flex items-baseline justify-between">

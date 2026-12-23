@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requestTime } from "@/lib/now";
 import { Suspense } from "react";
 import { Header } from "@/components/Header";
+import { MatchTabs } from "@/components/MatchTabs";
 import { MatchRow } from "@/components/MatchRow";
 import { COMPETITIONS } from "@/lib/data/competitions";
 import { upcoming, type Fixture } from "@/lib/data/fixtures";
@@ -13,6 +14,7 @@ export default function MatchesPage(props: PageProps<"/matches">) {
   return (
     <>
       <Header title={<h1 className="text-title font-semibold">Matches</h1>} />
+      <MatchTabs on="matches" />
       <Suspense fallback={<div className="mx-auto h-24 max-w-[560px]" />}>
         <Content searchParams={props.searchParams} />
       </Suspense>
