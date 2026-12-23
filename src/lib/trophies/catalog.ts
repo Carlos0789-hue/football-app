@@ -33,7 +33,7 @@ export const SEASON_TROPHIES = [
   { id: "season-champion", name: "Season Champion", how: "Finish a season 1st in the world." },
   { id: "season-friends", name: "Best of Friends", how: "Finish a season 1st among your friends." },
   { id: "season-team", name: "Best Eleven", how: "Finish a season with the most points in team mode." },
-  { id: "clan-crown", name: "Clan Crown", how: "Be your clan's best bettor of the week." },
+  { id: "clan-crown", name: "Clan Crown", how: "Be your clan's best bettor of the week, with at least 5 members in the clan team." },
 ] as const;
 
 /** Left out of the cabinet until someone wins it. Take each out of here when team mode or clans go live. */
