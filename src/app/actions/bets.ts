@@ -12,7 +12,7 @@ import { priceSlip, type Pick, type SlipError } from "@/lib/betting/price-slip";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-export type ServerBetError = SlipError | "not_signed_in" | "insufficient_funds" | "daily_limit" | "server_error";
+export type ServerBetError = SlipError | "not_signed_in" | "insufficient_funds" | "daily_limit" | "on_break" | "server_error";
 
 export interface AccountLeg {
   matchId: string;
@@ -45,7 +45,7 @@ async function currentUser() {
   return data.user;
 }
 
-const KNOWN_ERRORS = ["insufficient_funds", "daily_limit", "kicked_off"] as const;
+const KNOWN_ERRORS = ["insufficient_funds", "daily_limit", "on_break", "kicked_off"] as const;
 
 export async function placeBet(picks: Pick[], stake: number): Promise<{ ok: true; id: string } | { ok: false; error: ServerBetError }> {
   const user = await currentUser();
@@ -171,7 +171,11 @@ export async function loadAccount(): Promise<{ signedIn: false } | { signedIn: t
     });
     settledAny = true;
   }
-  if (settledAny) rows = await fetchBets();
+  if (settledAny) {
+    rows = await fetchBets();
+    // An invited player becoming active pays their inviter once (database checks the rules).
+    await admin.rpc("check_invite_reward", { p_invitee: user.id });
+  }
 
   const { data: wallet } = await admin.from("wallets").select("balance").eq("user_id", user.id).maybeSingle();
 

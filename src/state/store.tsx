@@ -279,6 +279,7 @@ export const PLACE_ERROR_TEXT: Record<PlaceError, string> = {
   boost_not_allowed: "Boosts are for a single Big Match pick.",
   insufficient_funds: "You don't have enough coins.",
   daily_limit: "That's over your daily stake limit.",
+  on_break: "You're taking a break from staking. It ends on its own.",
   bad_amount: "Enter a whole number of coins.",
   duplicate_payout: "This bet was already paid.",
   kicked_off: "A match in your slip has already started.",
