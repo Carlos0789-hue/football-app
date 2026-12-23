@@ -59,11 +59,31 @@ describe("fair play", () => {
     expect(after.stats).toEqual(before.stats);
     expect(after.bars[SHOOTING]).toBe(0);
   });
-  it("only the first five bets of a day count, including void and cashed out ones", () => {
-    const five = Array.from({ length: 5 }, (_, i) => bet(0, "lost", 2, { placedAt: MONDAY + i }));
-    expect(cardStats("winger", [...five, bet(0, "won", 9, { placedAt: MONDAY + 10 })], during).score).toBe(START_SCORE);
-    const voids = five.map((e) => ({ ...e, result: "none" as const }));
-    expect(cardStats("winger", [...voids, bet(0, "won", 9, { placedAt: MONDAY + 10 })], during).score).toBe(START_SCORE);
+  it("only the first three bets of a day count, including void and cashed out ones", () => {
+    const three = [0, 1, 2].map((i) => bet(0, "lost", 2, { placedAt: MONDAY + i }));
+    const late = bet(0, "won", 9, { placedAt: MONDAY + 10 });
+    expect(cardStats("winger", [...three, late], during).score).toBe(START_SCORE);
+    const voids = three.map((e) => ({ ...e, result: "none" as const }));
+    expect(cardStats("winger", [...voids, late], during).score).toBe(START_SCORE);
+  });
+  it("gives a member who bets more than the free limit the same card", () => {
+    const free = Array.from({ length: 90 }, (_, i) => bet(Math.floor(i / 3), i % 4 ? "won" : "lost", 2.5, { placedAt: MONDAY + Math.floor(i / 3) * DAY + i }));
+    const extra = Array.from({ length: 60 }, (_, i) => bet(i % 30, "won", 5, { placedAt: MONDAY + (i % 30) * DAY + 1_000 + i }));
+    const now = MONDAY + 40 * DAY;
+    expect(cardStats("winger", [...free, ...extra], now)).toEqual(cardStats("winger", free, now));
+  });
+  it("counts friend bets separately, three a day", () => {
+    const bets = [0, 1, 2].map((i) => bet(0, "won", 2.5, { placedAt: MONDAY + i }));
+    const friend = (i: number) => bet(0, "won", 2, { kind: "friend", opponent: `f${i}`, placedAt: MONDAY + 10 + i });
+    const three = cardStats("winger", [...bets, friend(0), friend(1), friend(2)], during);
+    expect(three.stats[PASSING]).toBe(52);
+    expect(cardStats("winger", [...bets, friend(0), friend(1), friend(2), friend(3)], during)).toEqual(three);
+  });
+  it("starts a new day at midnight in Madrid", () => {
+    const at = (h: number, m: number) => bet(0, "won", 2.5, { placedAt: Date.UTC(2027, 0, 4, h, m) });
+    const before = [at(22, 0), at(22, 20), at(22, 40)];
+    expect(cardStats("winger", [...before, at(22, 50)], during)).toEqual(cardStats("winger", before, during));
+    expect(cardStats("winger", [...before, at(23, 10)], during).score).toBeGreaterThan(cardStats("winger", before, during).score);
   });
   it("counts one win per friend per day", () => {
     const win = (i: number, opponent: string) => bet(0, "won", 2, { kind: "friend", opponent, placedAt: MONDAY + i });
