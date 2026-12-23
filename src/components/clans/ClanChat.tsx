@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteClanMessage, loadClanChat, reportClanMessage, sendClanMessage, shareBet, type ClanMessage, type ClanView } from "@/app/actions/clans";
 import { setMuted } from "@/app/actions/social";
@@ -199,17 +200,22 @@ function SharedBet({ bet, mine, onPick }: { bet: NonNullable<ClanMessage["bet"]>
         ))}
       </button>
       {!mine && open.length > 0 && (
-        <button
-          type="button"
-          disabled={copied}
-          onClick={() => {
-            open.filter((l) => !inSlip(l.selectionId)).forEach(toggle);
-            setCopied(true);
-          }}
-          className="pressable mt-3 h-9 w-full rounded-full border border-hairline-strong text-caption font-semibold disabled:opacity-60"
-        >
-          {copied ? "On your slip" : "Add to my slip"}
-        </button>
+        copied ? (
+          <Link href="/matches" className="pressable mt-3 grid h-9 w-full place-items-center rounded-full bg-text text-caption font-semibold text-bg">
+            On your slip. Open matches
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              open.filter((l) => !inSlip(l.selectionId)).forEach(toggle);
+              setCopied(true);
+            }}
+            className="pressable mt-3 h-9 w-full rounded-full border border-hairline-strong text-caption font-semibold"
+          >
+            Add to my slip
+          </button>
+        )
       )}
     </div>
   );
