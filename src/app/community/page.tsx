@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ClansPanel } from "@/components/clans/ClansPanel";
 import { Header } from "@/components/Header";
-import { Icon } from "@/components/icons";
 import { FriendsPanel } from "@/components/social/FriendsPanel";
 
 export const metadata = { title: "Community" };
@@ -24,7 +24,7 @@ async function Body({ searchParams }: { searchParams: PageProps<"/community">["s
   return (
     <>
       <Tabs tab={tab} />
-      <div className="mt-5">{tab === "friends" ? <FriendsPanel /> : <ClansSegment />}</div>
+      <div className="mt-5">{tab === "friends" ? <FriendsPanel /> : <ClansPanel />}</div>
     </>
   );
 }
@@ -38,21 +38,5 @@ function Tabs({ tab }: { tab: "friends" | "clans" }) {
         </Link>
       ))}
     </div>
-  );
-}
-
-/** Placeholder until the clans feature lands: this segment is replaced by the clans build. */
-function ClansSegment() {
-  return (
-    <Link href="/clans" className="pressable flex items-center gap-4 rounded-[var(--radius-md)] border border-hairline p-4">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-hairline-strong text-text-secondary">
-        <Icon name="users" size={20} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="text-body font-semibold">Clans</p>
-        <p className="text-caption text-text-secondary">Team up with up to 30 players, chat, and win Clan Wars together.</p>
-      </div>
-      <Icon name="chevronRight" size={18} className="text-text-tertiary" />
-    </Link>
   );
 }
