@@ -93,7 +93,7 @@ function Performance({ card }: { card: MyCard }) {
         ))}
       </ul>
       <p className="mt-3 text-caption text-text-secondary">
-        Fill a bar to raise that stat by 1. A lost bet empties part of the bar but never lowers the stat. Your world rank can still move when others pass you. Stake size makes no difference, and only your first {COUNTED_PER_DAY} bets a day count.
+        Fill a bar to raise that stat by 1. A lost bet empties part of the bar but never lowers the stat. Your world rank can still move when others pass you. Stake size makes no difference, and only your first {COUNTED_PER_DAY} bets and first {COUNTED_PER_DAY} friend bets a day count.
       </p>
     </div>
   );

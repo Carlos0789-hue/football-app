@@ -27,14 +27,20 @@ export type StyleId = (typeof STYLES)[number]["id"];
 const START = 50;
 const START_BOOST = 12;
 const MAX = 99;
-/** Only the first bets of a day count, so betting more never helps. */
-export const COUNTED_PER_DAY = 5;
+/**
+ * Only the first bets of a day count. This is the free daily bet limit, so the extra
+ * bets of a Futero Club member can never lift their card. Friend bets don't use up
+ * the daily limit, so they get the same allowance of their own.
+ */
+export const COUNTED_PER_DAY = 2;
 /** Shorter odds than this are close to certain and don't build a winning streak. */
 const STREAK_MIN_ODDS = 1.3;
 const LOSS = 15;
 const WEEK_MIN_BETS = 3;
 
 const DAY = 86_400_000;
+/** The daily bet limit resets at midnight in Madrid, so the card has to as well. */
+const madridDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit", day: "2-digit" });
 /** 5 January 1970 was a Monday, so weeks run Monday to Sunday (UTC). */
 const WEEK_OFFSET = 4 * DAY;
 
@@ -71,14 +77,15 @@ function effort(value: number): number {
 }
 
 function counted(events: CardEvent[]): CardEvent[] {
-  const perDay = new Map<number, number>();
+  const perDay = new Map<string, number>();
   const friendWins = new Set<string>();
   return [...events]
     .sort((a, b) => a.placedAt - b.placedAt)
     .filter((e) => {
-      const day = Math.floor(e.placedAt / DAY);
-      const n = (perDay.get(day) ?? 0) + 1;
-      perDay.set(day, n);
+      const day = madridDay.format(e.placedAt);
+      const slot = `${day}:${e.kind}`;
+      const n = (perDay.get(slot) ?? 0) + 1;
+      perDay.set(slot, n);
       if (n > COUNTED_PER_DAY || e.result === "none") return false;
       if (e.kind === "friend" && e.result === "won") {
         // One win per friend per day, so two friends can't trade wins all day.
