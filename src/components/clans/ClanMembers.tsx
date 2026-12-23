@@ -6,10 +6,11 @@ import { answerRequest, deleteClan, inviteToClan, leaveClan, removeMember, setNo
 import { inputClass } from "@/components/AuthForm";
 import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/social/FriendsPanel";
+import { bestBettor } from "@/lib/clans/lineup";
 import { isLeader, NOTICE_MAX, ROLE_NAMES } from "@/lib/clans/rules";
 import { ClanForm } from "./ClanForm";
 import { Sheet } from "./Sheet";
-import { ConfirmButton, ErrorLine, lineButton, SectionLabel, smallLine, smallSolid, solidButton } from "./ui";
+import { CaptainMark, ConfirmButton, CrownMark, ErrorLine, lineButton, SectionLabel, smallLine, smallSolid, solidButton } from "./ui";
 
 type Result = { ok: boolean; error?: string };
 const RANK = { owner: 0, coleader: 1, member: 2 };
@@ -23,6 +24,7 @@ export function ClanMembers({ clan, onChange }: { clan: ClanView; onChange: () =
   const [busy, setBusy] = useState(false);
   const leader = isLeader(clan.role);
   const owner = clan.role === "owner";
+  const best = bestBettor(clan.members);
   const members = [...clan.members].sort((a, b) => RANK[a.role] - RANK[b.role] || b.won - a.won || a.username.localeCompare(b.username));
 
   /** Runs an action, then refreshes the clan. Returns whether it worked. */
@@ -124,6 +126,8 @@ export function ClanMembers({ clan, onChange }: { clan: ClanView; onChange: () =
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-body font-semibold">
                   <span className="truncate">{m.username}</span>
+                  {m.role === "owner" && <CaptainMark />}
+                  {m === best && <CrownMark />}
                   {m.club && <span className="shrink-0 rounded-full border border-hairline-strong px-1.5 text-[10px] leading-4 font-semibold text-text-secondary">Club</span>}
                 </span>
                 <span className="tabular text-caption text-text-secondary">

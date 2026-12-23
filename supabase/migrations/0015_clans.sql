@@ -512,6 +512,28 @@ begin
   where l.clan_id = p_clan and l.week = p_week and l.user_id = o.user_id and l.slot <> o.slot;
 end $$;
 
+-- The crown goes to first place in a week's line-up (highest betting form). Once
+-- the week is over it is kept in the trophy cabinet, if the clan had at least five
+-- in its line-up and the winner won a bet that week. Safe to call again.
+create or replace function public.award_clan_crowns(p_clan uuid) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_today date := (now() at time zone 'Europe/Madrid')::date;
+begin
+  if to_regclass('public.trophies') is null then return; end if;
+  insert into trophies (user_id, trophy, season)
+  select l.user_id, 'clan-crown', to_char(l.week, 'IYYY-"W"IW')
+  from clan_lineups l
+  where l.clan_id = p_clan and l.slot = 1 and l.form is not null and l.week + 7 <= v_today and l.week > v_today - 60
+    and (select count(*) from clan_lineups o where o.clan_id = l.clan_id and o.week = l.week) >= 5
+    and exists (select 1 from bets b where b.user_id = l.user_id and b.status = 'won'
+      and b.settled_at >= l.week::timestamp at time zone 'Europe/Madrid'
+      and b.settled_at < (l.week + 7)::timestamp at time zone 'Europe/Madrid')
+  on conflict do nothing;
+exception when check_violation then
+  -- An older trophies table that doesn't know weekly trophies yet: the next visit tries again.
+  null;
+end $$;
+
 -- Everything the clan team screen shows: each member with card, world place and this month's bets.
 create or replace function public.clan_team(p_clan uuid, p_week date)
 returns table (user_id uuid, username text, role text, joined_at timestamptz, club boolean, slot smallint, form integer,
@@ -816,7 +838,7 @@ declare f text;
 begin
   foreach f in array array['app_setting', 'has_club', 'set_beta_club', 'clan_role', 'clan_news', 'clan_owner_left', 'clan_add_member',
     'create_clan', 'edit_clan', 'set_clan_notice', 'join_clan', 'invite_to_clan', 'answer_clan_request', 'leave_clan', 'remove_clan_member',
-    'set_clan_role', 'post_clan_message', 'delete_clan_message', 'report_clan_message', 'betting_form', 'sync_clan_lineup', 'clan_team',
+    'set_clan_role', 'post_clan_message', 'delete_clan_message', 'report_clan_message', 'betting_form', 'sync_clan_lineup', 'award_clan_crowns', 'clan_team',
     'sync_clan_goal', 'join_clan_pot', 'start_clan_pot', 'settle_clan_pot', 'cancel_clan_pot', 'delete_clan', 'enter_clan_war',
     'save_war_picks', 'lock_clan_war', 'finish_clan_war', 'clan_leaderboard'] loop
     execute format('revoke all on function public.%I from public, anon, authenticated', f);

@@ -8,6 +8,14 @@ const HOME_LINE: Record<StyleId, number> = { winger: 0, playmaker: 1, defender: 
 const NEXT: Record<StyleId, number[]> = { winger: [0, 1, 2, 3], playmaker: [1, 0, 2, 3], defender: [2, 3, 1, 0] };
 
 /**
+ * The best bettor of the week: first in the line-up, which the database orders by
+ * betting form on Monday, so the crown stays put all week. Nobody until someone has form.
+ */
+export function bestBettor<T extends { slot: number | null; form: number | null }>(members: T[]): T | null {
+  return members.find((m) => m.slot === 1 && m.form !== null) ?? null;
+}
+
+/**
  * Places the starters on the pitch. The best bettor chooses first and gets the
  * line that fits their card's style; later players fill what is left. Positions
  * only decide where a card stands, never how much it counts.

@@ -196,6 +196,8 @@ export async function loadClan(clanId: string): Promise<ClanView | null> {
   await settleClans(admin, [clanId], now).catch((e) => console.error("settleClans", e));
   const synced = await admin.rpc("sync_clan_lineup", { p_clan: clanId, p_week: week });
   if (synced.error) throw new Error(synced.error.message);
+  const crowns = await admin.rpc("award_clan_crowns", { p_clan: clanId });
+  if (crowns.error) console.error("award_clan_crowns", crowns.error.message);
   const goal = rows<{ done: number; target: number }>(await admin.rpc("sync_clan_goal", { p_clan: clanId, p_week: week }))[0];
 
   const [team, totals, invites, club] = await Promise.all([

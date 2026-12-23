@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { FinalResult } from "../engine/rules";
 import { CREST_COLOURS, crestAllowed, SHAPES, SYMBOLS } from "./crest";
-import { formation } from "./lineup";
+import { bestBettor, formation } from "./lineup";
 import { potShare } from "./pot";
 import { addDays, checkClanName, checkLine, clanLevel, weekOf } from "./rules";
 import { housePicks, pickOdds, pickPoints, warBoard, warLock, warSlate, warWeek, WAR_MATCHES } from "./war";
@@ -53,6 +53,18 @@ describe("formation", () => {
   it("leaves open places empty and never seats a twelfth player", () => {
     expect(formation([p("defender", 1), p(null, 2)]).flat().filter(Boolean)).toHaveLength(2);
     expect(formation(Array.from({ length: 14 }, (_, i) => p("defender", i))).flat().filter(Boolean)).toHaveLength(11);
+  });
+});
+
+describe("best bettor", () => {
+  const m = (slot: number | null, form: number | null) => ({ slot, form });
+  it("is first in the line-up, also when someone in better form joins midweek", () => {
+    const top = m(1, 120);
+    expect(bestBettor([m(2, 95), m(3, 130), top])).toBe(top);
+  });
+  it("stays empty without form or a line-up", () => {
+    expect(bestBettor([m(1, null), m(2, null)])).toBeNull();
+    expect(bestBettor([m(null, 150)])).toBeNull();
   });
 });
 

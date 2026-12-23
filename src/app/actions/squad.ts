@@ -590,26 +590,51 @@ export interface TeamRow {
   me: boolean;
 }
 
-export type TeamScope = "world" | "country" | "friends";
+export type TeamScope = "world" | "country" | "friends" | "clan";
 export type TeamPeriod = "week" | "season";
+
+export interface TeamWinner {
+  gameweek: number;
+  /** More than one when the top teams are level. */
+  usernames: string[];
+  points: number;
+}
+
+/** Who won the last finished gameweek among these players. */
+async function lastWinner(admin: Admin, usernames: string[], now: number): Promise<TeamWinner | null> {
+  const last = lockedGameweeks(now).findLast((g) => isOver(g, now));
+  if (!last) return null;
+  const { data, error } = await admin.rpc("squad_leaderboard", { p_from: last.number, p_to: last.number, p_usernames: usernames, p_limit: 1 });
+  if (error) throw error;
+  const top = (data ?? []) as { username: string; points: number }[];
+  return top.length && Number(top[0].points) > 0 ? { gameweek: last.number, usernames: top.map((t) => t.username), points: Number(top[0].points) } : null;
+}
 
 /** The team leaderboard: points from the latest gameweek, or the whole monthly season. */
 export async function teamLeaderboard(
   scope: TeamScope,
   period: TeamPeriod,
-): Promise<{ rows: TeamRow[]; gameweek: number | null; month: number; needsCountry: boolean; signedIn: boolean }> {
+  clanId?: string,
+): Promise<{ rows: TeamRow[]; gameweek: number | null; month: number; needsCountry: boolean; signedIn: boolean; winner: TeamWinner | null }> {
   const user = await currentUser();
   const admin = createAdminClient();
   const now = Date.now();
   await refreshScores(admin, now);
   const latest = lockedGameweeks(now).at(-1)?.number ?? null;
   const season = seasonGameweeks(now);
-  const base = { rows: [], gameweek: latest, month: season.month, needsCountry: false, signedIn: !!user };
+  const base = { rows: [], gameweek: latest, month: season.month, needsCountry: false, signedIn: !!user, winner: null };
   if (!latest) return base;
 
   let country: string | null = null;
   let usernames: string[] | null = null;
-  if (scope !== "world") {
+  let winner: TeamWinner | null = null;
+  if (scope === "clan") {
+    if (!clanId || !/^[0-9a-f-]{36}$/.test(clanId)) return base;
+    const { data, error } = await admin.from("clan_members").select("profiles!inner(username)").eq("clan_id", clanId);
+    if (error) throw error;
+    usernames = ((data ?? []) as unknown as { profiles: { username: string } }[]).map((m) => m.profiles.username);
+    winner = await lastWinner(admin, usernames, now);
+  } else if (scope !== "world") {
     if (!user) return base;
     const { data, error } = await admin.from("profiles").select("username, country").eq("id", user.id).maybeSingle();
     if (error) throw error;
@@ -640,6 +665,7 @@ export async function teamLeaderboard(
   type Row = { place: number; user_id: string; username: string; country: string | null; team: string | null; jersey: string | null; colour: string | null; points: number };
   return {
     ...base,
+    winner,
     rows: ((data ?? []) as Row[]).map((r) => ({
       place: Number(r.place),
       userId: r.user_id,
