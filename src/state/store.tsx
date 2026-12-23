@@ -9,7 +9,7 @@ import { legFor } from "@/lib/data/legs";
 import { marketsFor } from "@/lib/data/odds";
 import { isFinished, simulateResult } from "@/lib/data/simulate";
 import { createClient } from "@/lib/supabase/client";
-import { DAILY_BETS_FREE } from "@/lib/limits";
+import { DAILY_BETS_FREE, DAILY_WIN_CAP } from "@/lib/limits";
 import { dayKey } from "@/lib/data/legs";
 import { cashOut as serverCashOut, loadAccount, placeBet as serverPlaceBet, type AccountBet, type ServerBetError } from "@/app/actions/bets";
 
@@ -61,6 +61,9 @@ interface Store {
   /** Bets placed today and today's limit. */
   betsToday: number;
   betLimit: number;
+  /** Coins won today from bets, and the daily cap. */
+  wonToday: number;
+  winCap: number;
   slip: SlipLeg[];
   bets: BetView[];
   inSlip: (selectionId: string) => boolean;
@@ -121,7 +124,7 @@ function practiceView(b: PracticeBet, now: number): BetView {
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [mode, setMode] = useState<Mode>("loading");
   const [practice, setPractice] = useState<Practice>({ entries: [], bets: [] });
-  const [account, setAccount] = useState<{ balance: number; bets: AccountBet[]; betsToday: number; betLimit: number }>({ balance: 0, bets: [], betsToday: 0, betLimit: DAILY_BETS_FREE });
+  const [account, setAccount] = useState<{ balance: number; bets: AccountBet[]; betsToday: number; betLimit: number; wonToday: number; winCap: number }>({ balance: 0, bets: [], betsToday: 0, betLimit: DAILY_BETS_FREE, wonToday: 0, winCap: DAILY_WIN_CAP });
   const [slip, setSlip] = useState<SlipLeg[]>([]);
   const loaded = useRef(false);
   // A clock for cash-out windows, ticking every 30 seconds.
@@ -149,7 +152,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const r = await loadAccount();
       if (r.signedIn) {
-        setAccount({ balance: r.balance, bets: r.bets, betsToday: r.betsToday, betLimit: r.betLimit });
+        setAccount({ balance: r.balance, bets: r.bets, betsToday: r.betsToday, betLimit: r.betLimit, wonToday: r.wonToday, winCap: r.winCap });
         setMode("account");
         return;
       }
@@ -257,6 +260,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       balance: mode === "account" ? account.balance : ledgerBalance(practice.entries),
       betsToday: mode === "account" ? account.betsToday : practice.bets.filter((b) => dayKey(b.placedAt) === dayKey(now)).length,
       betLimit: mode === "account" ? account.betLimit : DAILY_BETS_FREE,
+      wonToday: mode === "account" ? account.wonToday : 0,
+      winCap: mode === "account" ? account.winCap : DAILY_WIN_CAP,
       slip,
       bets,
       inSlip: (id) => slip.some((l) => l.selectionId === id),
