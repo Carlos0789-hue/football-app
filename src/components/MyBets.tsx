@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { coins, odds } from "@/lib/format";
 import { useStore, type BetView } from "@/state/store";
 import { Challenges } from "./Challenges";
@@ -10,6 +10,11 @@ import { LocalTime } from "./LocalTime";
 export function MyBets() {
   const { bets, ready } = useStore();
   const [tab, setTab] = useState<"open" | "settled" | "friends">("open");
+  useEffect(() => {
+    // Deep link from Home: /bets?tab=friends
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (new URLSearchParams(window.location.search).get("tab") === "friends") setTab("friends");
+  }, []);
   const list = bets.filter((b) => (tab === "open" ? b.status === "open" : b.status !== "open"));
   return (
     <div className="mx-auto max-w-[560px] px-5 pt-4">

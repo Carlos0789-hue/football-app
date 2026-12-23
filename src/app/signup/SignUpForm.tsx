@@ -23,12 +23,15 @@ export function SignUpForm() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [thisYear, setThisYear] = useState<number | null>(null);
+  const [invitedBy, setInvitedBy] = useState<string | null>(null);
 
   // A device that entered an under-18 birth date stays blocked.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (localStorage.getItem(BLOCK_KEY)) setStage("blocked");
     setThisYear(new Date().getFullYear());
+    const ref = new URLSearchParams(window.location.search).get("ref");
+    if (ref && USERNAME.test(ref.toLowerCase())) setInvitedBy(ref.toLowerCase());
   }, []);
 
   async function submit(e: React.FormEvent) {
@@ -60,7 +63,7 @@ export function SignUpForm() {
         password,
         options: {
           emailRedirectTo: `${window.location.origin}/auth/callback`,
-          data: { username: uname, display_name: uname, birth_date: toIso(birth) },
+          data: { username: uname, display_name: uname, birth_date: toIso(birth), ...(invitedBy ? { invited_by: invitedBy } : {}) },
         },
       });
       if (signUpError) {
@@ -97,6 +100,7 @@ export function SignUpForm() {
 
   return (
     <form onSubmit={submit} className="space-y-4" noValidate>
+      {invitedBy && <p className="rounded-[var(--radius-sm)] border border-hairline px-3.5 py-2.5 text-caption text-text-secondary">Invited by <span className="font-semibold text-text">@{invitedBy}</span></p>}
       <Field label="Email">
         <input className={inputClass} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </Field>

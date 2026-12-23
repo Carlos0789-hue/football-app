@@ -11,17 +11,44 @@ interface MyProfile {
   display_name: string;
   xp: number;
   daily_stake_limit: number;
+  country: string | null;
   created_at: string;
 }
+
+// Countries offered for the country leaderboard (blocked launch countries left out).
+const COUNTRIES = "AR AT AU BE BG BR CA CH CL CO CZ DE DK EE ES FI FR GB GR HR HU IE IN IS IT JP KR LT LU LV MA MT MX NG NL NO NZ PE PL PT RO RS SE SI SK TR UA US UY ZA".split(" ");
+const INVITE_REWARD = 200;
+const INVITE_CAP = 20;
 
 export function ProfileView() {
   const router = useRouter();
   const [profile, setProfile] = useState<MyProfile | null | undefined>(undefined);
+  const [invited, setInvited] = useState(0);
+  const [origin, setOrigin] = useState("");
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- origin is only known in the browser
+    setOrigin(window.location.origin);
     supabase.rpc("my_profile").then(({ data }) => setProfile((data as MyProfile[] | null)?.[0] ?? null));
+    supabase
+      .from("invite_rewards")
+      .select("invitee", { count: "exact", head: true })
+      .then(({ count }) => setInvited(count ?? 0));
   }, []);
+
+  async function setCountry(country: string) {
+    if (!profile) return;
+    const value = country || null;
+    setProfile({ ...profile, country: value });
+    const supabase = createClient();
+    const { data } = await supabase.auth.getUser();
+    if (data.user) await supabase.from("profiles").update({ country: value }).eq("id", data.user.id);
+  }
+
+  const names = typeof Intl !== "undefined" && "DisplayNames" in Intl ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+  const countryList = COUNTRIES.map((c) => ({ code: c, name: names?.of(c) ?? c })).sort((a, b) => a.name.localeCompare(b.name));
 
   if (profile === undefined) return <div className="h-40" />;
   if (profile === null)
@@ -52,7 +79,43 @@ export function ProfileView() {
           <dt className="text-text-secondary">Daily stake limit</dt>
           <dd className="tabular font-semibold">{coins(profile.daily_stake_limit)} coins</dd>
         </div>
+        <div className="flex items-center justify-between py-2.5">
+          <label htmlFor="country" className="text-text-secondary">Country</label>
+          <select id="country" value={profile.country ?? ""} onChange={(e) => setCountry(e.target.value)} className="h-9 max-w-[60%] rounded-[var(--radius-sm)] border border-hairline bg-transparent px-2 text-body font-semibold">
+            <option value="">Not set</option>
+            {countryList.map((c) => (
+              <option key={c.code} value={c.code}>{c.name}</option>
+            ))}
+          </select>
+        </div>
       </dl>
+
+      <section className="mt-8">
+        <h2 className="text-title font-semibold">Invite friends</h2>
+        <p className="mt-1 text-caption text-text-secondary">
+          You get {INVITE_REWARD} coins for each friend who joins with your link and settles 5 bets in their first week. Up to {INVITE_CAP} friends.
+        </p>
+        <div className="mt-3 flex items-center gap-2">
+          <code className="min-w-0 flex-1 truncate rounded-[var(--radius-sm)] border border-hairline px-3 py-2.5 text-caption">{origin}/signup?ref={profile.username}</code>
+          <button
+            type="button"
+            onClick={async () => {
+              const url = `${origin}/signup?ref=${profile.username}`;
+              if (navigator.share) await navigator.share({ title: "Join me on Futero", url }).catch(() => {});
+              else {
+                await navigator.clipboard.writeText(url);
+                setCopied(true);
+                setTimeout(() => setCopied(false), 1800);
+              }
+            }}
+            className="pressable h-10 shrink-0 rounded-full bg-text px-4 text-caption font-semibold text-bg"
+          >
+            {copied ? "Copied" : "Share"}
+          </button>
+        </div>
+        <p className="tabular mt-2 text-micro text-text-tertiary">{invited} of {INVITE_CAP} rewarded</p>
+      </section>
+
       <button
         type="button"
         onClick={async () => {
