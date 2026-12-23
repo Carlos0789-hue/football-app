@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requestTime } from "@/lib/now";
 import { Suspense } from "react";
+import { CardStrip } from "@/components/card/CardStrip";
 import { BigMatch } from "@/components/BigMatch";
 import { Header, Wordmark } from "@/components/Header";
 import { Icon } from "@/components/icons";
@@ -14,6 +15,7 @@ export default function Home() {
     <>
       <Header title={<Wordmark />} />
       <div className="mx-auto max-w-[560px] space-y-8 px-5 pt-5">
+        <CardStrip />
         <Progress />
         <Suspense fallback={<div className="h-[300px] rounded-[var(--radius-lg)] bg-surface" />}>
           <Featured />
