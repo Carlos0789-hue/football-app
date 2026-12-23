@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { simulateResult } from "../data/simulate";
 import { coinPrice, levelNeeded, releaseValue, START_BUDGET, WEEKLY_COIN_CAP } from "./config";
-import { gameweek, gameweeks, isOver, lockedGameweeks, openGameweek, seasonGameweeks } from "./gameweeks";
+import { gameweek, gameweeks, gameweeksOfSeason, isOver, lockedGameweeks, openGameweek, seasonGameweeks } from "./gameweeks";
 import { cardById, changeFormation, checkLineup, chemistry, EMPTY_LINEUP, FORMATIONS, placeCard, removeCard, scoreLineup, slots, swapCard, type Formation, type Lineup } from "./lineup";
 import { gameweekPerformances, matchPerformances, matchPoints, type Performance } from "./performance";
 import { allFootballers, clubFootballers, footballerById, tierOf } from "./players";
@@ -48,6 +48,9 @@ describe("gameweeks", () => {
     expect(seasonGameweeks(0).from).toBe(1);
     const feb = seasonGameweeks(Date.UTC(2027, 1, 20));
     expect(feb.from).toBe(seasonGameweeks(Date.UTC(2027, 0, 20)).to + 1);
+    const list = gameweeksOfSeason("2027-02")!.map((g) => g.number);
+    expect([list[0], list.at(-1)]).toEqual([feb.from, feb.to]);
+    expect(gameweeksOfSeason("2026-12")).toBeNull();
   });
 });
 

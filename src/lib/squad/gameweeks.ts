@@ -1,5 +1,6 @@
 import { allFixtures, SCHEDULE_START, type Fixture } from "../data/fixtures";
 import { isFinished } from "../data/simulate";
+import { seasonOf } from "../season/pass";
 
 /**
  * Gameweeks run Friday to Thursday (UTC). Line-ups lock when a gameweek's first
@@ -42,11 +43,15 @@ export const lockedGameweeks = (now: number) => gameweeks().filter((g) => g.dead
 
 export const isOver = (g: Gameweek, now: number) => g.fixtures.every((f) => isFinished(f, now));
 
-const monthOf = (ms: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid", year: "numeric", month: "2-digit" }).format(ms);
-
 /** The leaderboard season: every gameweek that starts in the same month as the latest one. */
 export function seasonGameweeks(now: number): { from: number; to: number; month: number } {
   const current = lockedGameweeks(now).at(-1) ?? gameweeks()[0];
-  const same = gameweeks().filter((g) => monthOf(g.deadline) === monthOf(current.deadline));
+  const same = gameweeks().filter((g) => seasonOf(g.deadline) === seasonOf(current.deadline));
   return { from: same[0].number, to: same.at(-1)!.number, month: current.deadline };
+}
+
+/** Every gameweek that starts in a season (YYYY-MM, Madrid time), or null if none does. */
+export function gameweeksOfSeason(season: string): Gameweek[] | null {
+  const list = gameweeks().filter((g) => seasonOf(g.deadline) === season);
+  return list.length ? list : null;
 }

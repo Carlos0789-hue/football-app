@@ -1,6 +1,8 @@
 "use server";
 
 import { clubReward, freeReward, previousSeason, seasonOf, TIERS, tierFor, XP_PER_TIER } from "@/lib/season/pass";
+import { gameweeksOfSeason, isOver } from "@/lib/squad/gameweeks";
+import { refreshScores } from "@/lib/squad/settle";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -13,10 +15,41 @@ async function currentUser() {
   }
 }
 
-/** Closes last month's season once (hands out season trophies). Safe to call often. */
+/** Postgres and the API report a table that hasn't been created yet with these codes. */
+const MISSING_TABLE = ["42P01", "PGRST205"];
+
+/**
+ * Closes last month's season once (hands out season trophies). Safe to call often.
+ * A season closes only once, so it waits until the month's last gameweek is over
+ * and scored; otherwise the team trophy would go to the wrong player.
+ */
 export async function closeLastSeason(): Promise<void> {
   try {
-    await createAdminClient().rpc("close_season", { p_season: previousSeason(seasonOf(Date.now())) });
+    const admin = createAdminClient();
+    const now = Date.now();
+    const season = previousSeason(seasonOf(now));
+    const closed = await admin.from("seasons").select("id").eq("id", season).maybeSingle();
+    if (closed.error || closed.data) return;
+
+    const weeks = gameweeksOfSeason(season);
+    let range: { p_team_from: number; p_team_to: number } | undefined;
+    if (weeks) {
+      if (!weeks.every((g) => isOver(g, now))) return;
+      const from = weeks[0].number;
+      const to = weeks[weeks.length - 1].number;
+      const scored = () => admin.from("squad_gameweeks").select("gameweek").eq("final", true).gte("gameweek", from).lte("gameweek", to);
+      let done = await scored();
+      if (!done.error && done.data.length < weeks.length) {
+        await refreshScores(admin, now);
+        done = await scored();
+      }
+      if (done.error) {
+        // Without team mode in the database, the betting trophies still go out.
+        if (!MISSING_TABLE.includes(done.error.code)) return;
+      } else if (done.data.length < weeks.length) return;
+      else range = { p_team_from: from, p_team_to: to };
+    }
+    await admin.rpc("close_season", { p_season: season, ...range });
   } catch {
     // Not configured yet; the next visit tries again.
   }
