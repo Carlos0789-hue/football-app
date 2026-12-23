@@ -93,7 +93,7 @@ export function Cabinet({ username }: { username?: string }) {
         </Message>
       );
     if (result.state === "unknown_user") return <Message title="No player with that name" text="Check the username and try again." />;
-    if (result.state === "not_friends") return <Message title="This cabinet is for friends" text={`Take on @${username} in a friend bet to see their trophies.`} href="/matches" action="Browse matches" />;
+    if (result.state === "not_friends") return <Message title="This cabinet is for friends" text={`Add @${username} as a friend to see their trophies.`} href="/community" action="Add a friend" />;
   }
 
   const data = !signedOut && typeof result === "object" && result.state === "ok" ? result.cabinet : null;

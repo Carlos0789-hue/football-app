@@ -47,16 +47,10 @@ async function readAll<T>(page: (from: number, to: number) => PromiseLike<{ data
   }
 }
 
-/** Friends are players who have taken on a friend bet with each other. */
 async function areFriends(admin: Admin, a: string, b: string): Promise<boolean> {
-  const { data, error } = await admin
-    .from("friend_bets")
-    .select("id")
-    .or(`and(challenger.eq.${a},opponent.eq.${b}),and(challenger.eq.${b},opponent.eq.${a})`)
-    .in("status", ["accepted", "settled"])
-    .limit(1);
+  const { data, error } = await admin.rpc("are_friends", { p_a: a, p_b: b });
   if (error) throw error;
-  return (data ?? []).length > 0;
+  return data === true;
 }
 
 interface BetRow {
