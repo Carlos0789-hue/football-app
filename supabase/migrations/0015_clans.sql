@@ -470,8 +470,8 @@ end $$;
 -- Clan team -------------------------------------------------------------------
 
 -- A player's betting form before a moment: what 100 coins returned on average over
--- the last 28 days, whatever was really staked. The first 5 bets of a day count, a
--- win counts up to odds of 6.00, and 8 average bets are mixed in so that one lucky
+-- the last 28 days, whatever was really staked. Only the first 2 bets of a
+-- day count, so the extra bets of Club members are no advantage. A win counts up to odds of 6.00, and 8 average bets are mixed in so that one lucky
 -- bet can't make someone the best.
 create or replace function public.betting_form(p_user uuid, p_until timestamptz) returns integer
 language sql security definer set search_path = public stable as $$
@@ -483,7 +483,7 @@ language sql security definer set search_path = public stable as $$
   )
   select case when count(*) > 0 then
     round(100 * (sum(case when status = 'won' then least(total_odds, 6) else 0 end) + 8 * 0.93) / (count(*) + 8))::integer end
-  from b where n <= 5;
+  from b where n <= 2;
 $$;
 
 -- Sets the week's line-up the first time it is needed and keeps it for the week.
@@ -811,6 +811,7 @@ begin
 end $$;
 
 -- Clan leaderboard, worldwide or for one country: war trophies, plus the members' bets this month.
+-- As in the player ranking, only a player's first 2 bets of a day count.
 create or replace function public.clan_leaderboard(p_country char(2) default null, p_by text default 'trophies', p_limit integer default 100)
 returns table (place bigint, clan_id uuid, name text, shape text, symbol text, colour text, country char(2), xp integer,
   trophies integer, members bigint, placed bigint, won bigint)
@@ -821,8 +822,12 @@ language sql security definer set search_path = public stable as $$
     join (select cm.clan_id, count(*) as members from clan_members cm group by cm.clan_id) m on m.clan_id = c.id
     left join (
       select cm.clan_id, count(*) as placed, count(*) filter (where bets.status = 'won') as won
-      from clan_members cm join bets on bets.user_id = cm.user_id
-      where bets.status in ('won', 'lost', 'void', 'cashed_out')
+      from clan_members cm join (
+        select user_id, status, settled_at,
+               row_number() over (partition by user_id, (placed_at at time zone 'Europe/Madrid')::date order by placed_at, id) as n
+        from bets where placed_at > now() - interval '90 days'
+      ) bets on bets.user_id = cm.user_id
+      where bets.n <= 2 and bets.status in ('won', 'lost', 'void', 'cashed_out')
         and bets.settled_at >= greatest(cm.joined_at, date_trunc('month', now() at time zone 'Europe/Madrid') at time zone 'Europe/Madrid')
       group by cm.clan_id
     ) b on b.clan_id = c.id
