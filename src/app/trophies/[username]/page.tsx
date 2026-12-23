@@ -11,8 +11,8 @@ export default function FriendTrophiesPage(props: PageProps<"/trophies/[username
     <>
       <Header
         title={
-          <Link href="/bets" className="inline-flex items-center gap-1 text-body font-medium text-text-secondary hover:text-text">
-            <Icon name="chevronLeft" size={18} /> My Bets
+          <Link href="/" className="inline-flex items-center gap-1 text-body font-medium text-text-secondary hover:text-text">
+            <Icon name="chevronLeft" size={18} /> Home
           </Link>
         }
       />

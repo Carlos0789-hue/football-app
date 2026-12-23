@@ -171,7 +171,11 @@ export async function loadAccount(): Promise<{ signedIn: false } | { signedIn: t
     });
     settledAny = true;
   }
-  if (settledAny) rows = await fetchBets();
+  if (settledAny) {
+    rows = await fetchBets();
+    // An invited player becoming active pays their inviter once (database checks the rules).
+    await admin.rpc("check_invite_reward", { p_invitee: user.id });
+  }
 
   const { data: wallet } = await admin.from("wallets").select("balance").eq("user_id", user.id).maybeSingle();
 
