@@ -5,6 +5,7 @@ import type { ClanMember, ClanView } from "@/app/actions/clans";
 import { PlayerCard } from "@/components/card/PlayerCard";
 import { Avatar } from "@/components/social/FriendsPanel";
 import { bestBettor, formation } from "@/lib/clans/lineup";
+import { DAILY_BETS_FREE } from "@/lib/limits";
 import { STARTERS } from "@/lib/clans/rules";
 import { TeamLeaderboard } from "@/components/squad/TeamLeaderboard";
 import { CaptainMark, CrownMark, SectionLabel } from "./ui";
@@ -48,7 +49,7 @@ function Eleven({ clan }: { clan: ClanView }) {
         ))}
       </div>
       <p className="mt-5 text-caption text-text-secondary">
-        The line-up is set every Monday from betting form: what 100 coins returned on average over the last 28 days. Only your first 2 bets a day count, and how much you stake makes no difference. The starters play the Clan War duels.
+        The line-up is set every Monday from betting form: what 100 coins returned on average over the last 28 days. Only your first {DAILY_BETS_FREE} bets a day count, and how much you stake makes no difference. The starters play the Clan War duels.
       </p>
       <ul className="mt-3 space-y-2 text-caption text-text-secondary">
         <li className="flex items-center gap-2"><CrownMark /> Best bettor this week{best ? `: ${best.username}` : ", once someone has form"}</li>
