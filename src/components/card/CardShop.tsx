@@ -27,7 +27,8 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
   const [error, setError] = useState<string | null>(null);
 
   const worn = card[slot];
-  const items = SHOP[slot];
+  // A cup's jersey only shows once the player has it; the cup itself offers it.
+  const items = SHOP[slot].filter((i) => !i.cup || card.owned.includes(`${slot}:${i.id}`));
   const chosen = items.find((i) => i.id === (trying ?? worn)) ?? items[0];
   const offer = offerFor(slot, chosen, card.owned, card.reached);
   const wearing = chosen.id === worn;
@@ -39,7 +40,7 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
     if (o.kind === "buy") return `${coins(o.price)} coins`;
     if (o.kind === "locked") return lockText(o);
     if (o.kind === "gems") return "Gem shop";
-    return item.price > 0 || item.rank !== undefined || item.level !== undefined || item.tasks !== undefined || item.gems ? "Yours" : "Free";
+    return item.price > 0 || item.rank !== undefined || item.level !== undefined || item.tasks !== undefined || item.gems || item.cup ? "Yours" : "Free";
   };
   const action = wearing
     ? `You're wearing ${chosen.name}`

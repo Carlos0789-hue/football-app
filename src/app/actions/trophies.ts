@@ -21,7 +21,7 @@ export interface OnceItem {
 
 export interface SeasonItem {
   id: SeasonId;
-  /** When it was won, newest first: a season "2027-01" or a clan week "2027-W01". */
+  /** When it was won, newest first: a season "2027-01" or a clan week "2027-W01". For cups, the cup's name. */
   seasons: string[];
 }
 
@@ -137,8 +137,8 @@ export async function loadCabinet(username?: string): Promise<CabinetResult> {
 
   const [{ bets, friendWins, tasks }, saved] = await Promise.all([
     readResults(admin, owner.id),
-    readAll<{ trophy: string; season: string; won_at: string }>((from, to) =>
-      admin.from("trophies").select("trophy, season, won_at").eq("user_id", owner.id).order("trophy").order("season", { ascending: false }).range(from, to),
+    readAll<{ trophy: string; season: string; won_at: string; label?: string | null }>((from, to) =>
+      admin.from("trophies").select("*").eq("user_id", owner.id).order("trophy").order("season", { ascending: false }).range(from, to),
     ),
   ]);
   const savedAt = new Map(saved.filter((s) => !s.season).map((s) => [s.trophy, Date.parse(s.won_at)]));
@@ -166,7 +166,7 @@ export async function loadCabinet(username?: string): Promise<CabinetResult> {
         progress: mine ? progress[t.id].value : null,
         fresh: mine && fresh.includes(t.id),
       })),
-      seasons: SEASON_TROPHIES.map((t) => ({ id: t.id, seasons: saved.filter((s) => s.trophy === t.id).map((s) => s.season) })),
+      seasons: SEASON_TROPHIES.map((t) => ({ id: t.id, seasons: saved.filter((s) => s.trophy === t.id).map((s) => s.label ?? s.season) })),
     },
   };
 }
