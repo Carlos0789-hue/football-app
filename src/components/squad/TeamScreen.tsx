@@ -9,6 +9,7 @@ import { useStore } from "@/state/store";
 import { Pitch } from "./Pitch";
 import { ReadyMade } from "./ReadyMade";
 import { SquadView } from "./SquadView";
+import { TeamJersey } from "./TeamJersey";
 
 type State = { is: "loading" } | { is: "failed" } | SquadState;
 
@@ -36,7 +37,11 @@ export function TeamScreen() {
   }, []);
 
   if (state.is === "ready") return <SquadView squad={state.squad} reload={reload} />;
-  if (state.is === "new") return <Start teamName={state.team.name} onDone={reload} />;
+  if (state.is === "new") return (
+      <TeamJersey value={state.team.jersey}>
+        <Start teamName={state.team.name} onDone={reload} />
+      </TeamJersey>
+    );
   if (state.is === "loading") return <div className="mt-5 h-[460px] animate-pulse rounded-[var(--radius-lg)] bg-surface" role="status" aria-label="Loading your team" />;
   if (state.is === "failed")
     return (

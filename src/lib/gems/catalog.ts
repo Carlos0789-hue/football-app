@@ -84,22 +84,15 @@ export type EditionStyle = (typeof EDITION_STYLES)[number]["id"];
 
 export interface EditionLook {
   style: EditionStyle;
-  /** Two colours that belong to the promo. */
-  tones: readonly [string, string];
+  /** Index in EDITION_LIGHTS: the promo's colours. */
+  tone: number;
 }
 
-const TONES: readonly (readonly [string, string])[] = [
-  ["#8fc7e8", "#3d6fa8"],
-  ["#e58a6b", "#8c3b4a"],
-  ["#a8c59a", "#4a7a5c"],
-  ["#a99be0", "#4b3f8f"],
-  ["#e9e4d8", "#8a8f9c"],
-  ["#9bd3a6", "#d9809b"],
-  ["#a9b4c4", "#4f5b6e"],
-  ["#f0a35e", "#a34a2e"],
-  ["#7fb0e6", "#c4576a"],
-  ["#d6d9e0", "#7a5fa0"],
-];
+/** One colour set per promo, by its light. The artwork is public/cards/edition-<style>-<tone>.webp. */
+export const EDITION_LIGHTS = ["#8fc7e8", "#e58a6b", "#a8c59a", "#a99be0", "#e9e4d8", "#d9809b", "#a9b4c4", "#f0a35e", "#7fb0e6", "#b79ad6"] as const;
+
+/** The card a footballer gets with an edition. */
+export const editionDesign = (e: EditionLook) => ({ art: `edition-${e.style}-${e.tone}`, light: EDITION_LIGHTS[e.tone] });
 
 /** Everything a promo edition is, worked out from its id and its place in the promo. */
 export function editionItems(p: Promo, footballer: (playerId: string) => string): GemItem[] {
@@ -111,7 +104,7 @@ export function editionItems(p: Promo, footballer: (playerId: string) => string)
 
 export function editionLook(p: Promo, editionId: string): EditionLook | null {
   const i = p.editions.findIndex((e) => e.id === editionId);
-  return i < 0 ? null : { style: EDITION_STYLES[i].id, tones: TONES[(p.number - 1) % TONES.length] };
+  return i < 0 ? null : { style: EDITION_STYLES[i].id, tone: (p.number - 1) % EDITION_LIGHTS.length };
 }
 
 export const gemItem = (key: string) => GEM_ITEMS.find((i) => i.key === key);

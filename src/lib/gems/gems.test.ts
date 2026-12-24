@@ -1,9 +1,10 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { SHOP } from "../card/shop";
 import { cardById } from "../squad/lineup";
 import { promo } from "../squad/promos";
 import { EMOTE_PACKS, EMOTES, emoteById, packFor } from "../social/emotes";
-import { GEM_ITEMS, idOf } from "./catalog";
+import { EDITION_LIGHTS, EDITION_STYLES, editionDesign, GEM_ITEMS, idOf } from "./catalog";
 import { dayNumber, daysUntil, onSaleToday, RARE_FROM, REGULAR_A_DAY, shopChangesAt, todaysShop } from "./daily";
 import { editionById, editionsOnSale } from "./editions";
 
@@ -47,6 +48,14 @@ describe("the gem catalogue", () => {
       expect(Number.isInteger(i.price) && i.price >= 200).toBe(true);
       expect(["effect", "frame", "name", "kit", "celebration", "emotes"]).toContain(i.kind);
     }
+  });
+
+  it("has a large and a small card for every edition style in every promo colour", () => {
+    for (const { id } of EDITION_STYLES)
+      for (let tone = 0; tone < EDITION_LIGHTS.length; tone++) {
+        const { art } = editionDesign({ style: id, tone });
+        expect(existsSync(`public/cards/${art}.webp`) && existsSync(`public/cards/${art}-small.webp`)).toBe(true);
+      }
   });
 
   it("sells exactly the kit items the card shop leaves to it", () => {

@@ -9,12 +9,9 @@ import { Icon } from "@/components/icons";
 import { flag } from "./Footballer";
 import { Pitch } from "./Pitch";
 import { Sheet } from "./Sheet";
+import { TeamJersey } from "./TeamJersey";
 
 type Board = Awaited<ReturnType<typeof teamLeaderboard>>;
-
-function Kit({ row }: { row: TeamRow }) {
-  return <Jersey id={row.jersey} small />;
-}
 
 /** Ranks teams by the points their eleven scored, not by coins. With `clanId`, only that clan's members, week by week. */
 export function TeamLeaderboard({ clanId }: { clanId?: string }) {
@@ -93,7 +90,7 @@ export function TeamLeaderboard({ clanId }: { clanId?: string }) {
               <button type="button" onClick={() => void show(r)} className={`flex items-center gap-3 py-2.5 text-left ${r.me ? "-mx-3 w-[calc(100%+1.5rem)] rounded-[var(--radius-sm)] bg-surface-raised px-3" : "w-full"}`}>
                 <span className={`tabular w-7 text-body font-bold ${r.place <= 3 ? "text-gold" : "text-text-secondary"}`}>{r.place}</span>
                 <span className="w-9 shrink-0">
-                  <Kit row={r} />
+                  <Jersey id={r.jersey} small />
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-body font-semibold">{r.team ?? r.username}</span>
@@ -131,7 +128,9 @@ export function TeamLeaderboard({ clanId }: { clanId?: string }) {
               Gameweek {board?.gameweek}: <span className="text-title font-semibold text-text">{open.squad.score.points}</span> pts
             </p>
           </div>
-          <Pitch lineup={open.squad.lineup} cards={open.squad.cards} score={open.squad.score} />
+          <TeamJersey value={open.row.jersey}>
+            <Pitch lineup={open.squad.lineup} cards={open.squad.cards} score={open.squad.score} />
+          </TeamJersey>
         </Sheet>
       )}
     </div>

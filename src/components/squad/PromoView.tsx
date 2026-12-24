@@ -31,7 +31,7 @@ export function PromoView({ promo, open, done }: { promo: MySquad["promo"]; open
     <section>
       <h3 className="font-display text-display font-extrabold text-gold">{promo.name}</h3>
       <p className="mt-1 text-caption text-text-secondary">
-        Three special cards until <LocalTime ms={promo.until} format="dayTime" />. You can only earn them. They pay double coins and stay yours.
+        Three special cards until <LocalTime ms={promo.until} format="dayTime" />. You can only earn them, and they stay yours. In your team, they multiply the coins from their points.
       </p>
       {error && <p className="mt-3 text-caption text-loss" role="alert">{error}</p>}
       <ul className="mt-3 divide-y divide-hairline">

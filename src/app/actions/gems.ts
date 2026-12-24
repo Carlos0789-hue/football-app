@@ -3,6 +3,9 @@
 import { editionById, editionsOnSale } from "@/lib/gems/editions";
 import { onSaleToday } from "@/lib/gems/daily";
 import { gemItem, idOf, isLookSlot, type EditionLook, type GemItem, type LookSlot, SPEND_LIMITS } from "@/lib/gems/catalog";
+import type { FootballerFace } from "@/components/card/FootballerCard";
+import { CLUBS } from "@/lib/data/clubs";
+import { tierOf } from "@/lib/squad/players";
 import { cardById } from "@/lib/squad/lineup";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -10,7 +13,7 @@ import { createClient } from "@/lib/supabase/server";
 export interface EditionOffer {
   item: GemItem;
   look: EditionLook;
-  footballer: { playerId: string; name: string; clubId: string; rating: number };
+  footballer: { playerId: string } & Omit<FootballerFace, "jersey">;
   /** The footballer is in the player's team right now. */
   inTeam: boolean;
 }
@@ -76,7 +79,7 @@ function promotion(team: Set<string>): Promotion | null {
     offers: sale.items.flatMap((item) => {
       const e = editionById(idOf(item.key));
       const f = e && cardById(e.playerId);
-      return e && f ? [{ item, look: e.look, footballer: { playerId: e.playerId, name: f.name, clubId: f.clubId, rating: f.rating }, inTeam: team.has(e.playerId) }] : [];
+      return e && f ? [{ item, look: e.look, footballer: { playerId: e.playerId, tier: tierOf(f.rating), rating: f.rating, position: f.position, name: f.shortName, shirtNumber: f.shirtNumber, club: CLUBS[f.clubId].code }, inTeam: team.has(e.playerId) }] : [];
     }),
   };
 }
@@ -129,6 +132,14 @@ export async function wearLook(slot: LookSlot, id: string | null): Promise<GemRe
   if (!isLookSlot(slot) || (id !== null && !gemItem(`${slot}:${id}`))) return { ok: false, error: FAILED };
   const { error } = await createAdminClient().rpc("wear_look", { p_user: user.id, p_slot: slot, p_id: id });
   return error ? fail(error) : { ok: true, value: null };
+}
+
+/** The jerseys the signed-in player bought, for the team's jersey picker. */
+export async function myJerseys(): Promise<string[]> {
+  const user = await currentUser();
+  if (!user) return [];
+  const { data } = await createAdminClient().from("gem_items").select("item").eq("user_id", user.id).like("item", "jersey:%");
+  return ((data ?? []) as { item: string }[]).map((i) => idOf(i.item));
 }
 
 /** The emote packs the signed-in player owns. */

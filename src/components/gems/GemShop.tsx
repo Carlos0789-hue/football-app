@@ -5,20 +5,18 @@ import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { loadCardSummary, wearItem, type CardSummary } from "@/app/actions/card";
 import { buyGemItem, loadGemShop, loadPromoEditions, setCelebrationsHidden, setSpendLimit, wearLook, type EditionOffer, type GemShopData, type Promotion } from "@/app/actions/gems";
+import { FootballerCard } from "@/components/card/FootballerCard";
 import { PlayerCard, type CardFace } from "@/components/card/PlayerCard";
 import { Jersey } from "@/components/card/Jersey";
 import { LOGO_PATHS } from "@/components/card/logos";
-import { Kit } from "@/components/Kit";
 import { LocalTime } from "@/components/LocalTime";
-import { CLUBS } from "@/lib/data/clubs";
 import { daysUntil, shopChangesAt, todaysShop } from "@/lib/gems/daily";
-import { euros, GEM_ITEMS, idOf, isLookSlot, SPEND_LIMITS, type GemItem, type GemKind } from "@/lib/gems/catalog";
+import { editionDesign, euros, GEM_ITEMS, idOf, isLookSlot, SPEND_LIMITS, type GemItem, type GemKind } from "@/lib/gems/catalog";
 import { EMOTE_PACKS, type EmotePack } from "@/lib/social/emotes";
 import { ClanBundles } from "@/components/clans/ClanBundles";
 import { useStore } from "@/state/store";
 import { GemCard } from "./GemCard";
 import { CelebrationScene } from "./CelebrationScene";
-import { EditionArt } from "./EditionArt";
 import { Frame } from "./Frame";
 import { GemMark, GemPrice } from "./GemMark";
 import { setLook } from "./looks";
@@ -212,7 +210,7 @@ export function GemShop() {
                 <GemCard full face={face} effect={idOf(item.key)} serial={owns(item.key) ? shop?.owned[item.key] : undefined} />
               </div>
             )}
-            {kind === "edition" && offer && <EditionStage offer={offer} />}
+            {kind === "edition" && offer && <EditionStage offer={offer} jersey={face.jersey} />}
             {kind === "frame" && (
               <Frame frame={idOf(item.key)}>
                 <Initial name={name} className="h-32 w-32 text-[52px]" />
@@ -355,17 +353,10 @@ function Initial({ name, className }: { name: string; className: string }) {
   return <span className={`grid place-items-center rounded-full border border-hairline-strong bg-surface-raised font-display font-bold uppercase ${className}`}>{name.charAt(0)}</span>;
 }
 
-function EditionStage({ offer }: { offer: EditionOffer }) {
+function EditionStage({ offer, jersey }: { offer: EditionOffer; jersey: string }) {
   return (
-    <div className="flex flex-col items-center">
-      <span className="relative grid h-[196px] w-[172px] place-items-center rounded-[var(--radius-lg)]">
-        <EditionArt look={offer.look} />
-        <span className="relative">
-          <Kit club={CLUBS[offer.footballer.clubId]} size={112} />
-        </span>
-        <span className="tabular absolute top-3 left-4 font-display text-display font-extrabold">{offer.footballer.rating}</span>
-      </span>
-      <span className="mt-2 text-body font-semibold">{offer.footballer.name}</span>
+    <div className="relative w-[204px] overflow-hidden">
+      <FootballerCard face={{ ...offer.footballer, jersey }} design={editionDesign(offer.look)} />
     </div>
   );
 }
@@ -391,12 +382,7 @@ function Thumb({ item, face, name, offer }: { item: GemItem; face: CardFace; nam
   if (item.kind === "celebration") return <span className="gem-still relative block h-[76px] w-[62px] overflow-hidden rounded-[var(--radius-sm)]"><CelebrationScene id={id} winner={name} line="" small /></span>;
   if (item.kind === "emotes") return <span className="text-[30px] leading-9">{EMOTE_PACKS[item.key as EmotePack].slice(0, 2).map((e) => e.glyph).join("")}</span>;
   if (item.kind === "edition")
-    return offer ? (
-      <span className="relative grid h-[72px] w-16 place-items-center rounded-[var(--radius-sm)]">
-        <EditionArt look={offer.look} still />
-        <span className="relative"><Kit club={CLUBS[offer.footballer.clubId]} size={42} /></span>
-      </span>
-    ) : null;
+    return offer ? <span className="w-[60px]"><FootballerCard small face={{ ...offer.footballer, jersey: face.jersey }} design={editionDesign(offer.look)} /></span> : null;
   return item.key.startsWith("jersey:") ? (
     <span className="w-[72px]"><Jersey id={id} number={face.shirtNumber} /></span>
   ) : (
