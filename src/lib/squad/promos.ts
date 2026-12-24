@@ -1,12 +1,15 @@
 import { rng } from "../data/simulate";
+import { HARDEST_COINS, SPECIAL_COINS } from "./config";
 import { gameweek, openGameweek } from "./gameweeks";
 import { allFootballers, type Footballer } from "./players";
 
 /**
- * A promo lasts two gameweeks and brings six special cards. Every card is named
- * and shown up front: no packs, nothing random for the player. Cards are earned
- * with a challenge or bought with earned coins. Gem cards come after the beta
- * and will never earn extra coins.
+ * A promo lasts two gameweeks. It brings three special cards and three gem
+ * editions, all named and shown up front: no packs, nothing random for the player.
+ *
+ * Special cards are stronger and can only be earned with a challenge, never
+ * bought, because they earn coins. Gem editions only change how a footballer the
+ * player already owns looks: same rating, points and coins as the normal card.
  */
 export interface PromoChallenge {
   id: "win_bets" | "win_odds" | "friend_wins" | "team_points" | "chemistry" | "leagues";
@@ -14,14 +17,20 @@ export interface PromoChallenge {
   target: number;
 }
 
-export type PromoWay = { kind: "challenge"; challenge: PromoChallenge } | { kind: "coins"; price: number } | { kind: "gems" };
-
 export interface PromoCard {
   /** Card id: "p3~arsenal-14". */
   id: string;
   playerId: string;
   rating: number;
-  way: PromoWay;
+  challenge: PromoChallenge;
+  /** Multiplies the coins from this card's points. */
+  multiplier: number;
+}
+
+export interface GemEdition {
+  /** Edition id: "e3~arsenal-14". It is a look, not a card: cardById doesn't know it. */
+  id: string;
+  playerId: string;
 }
 
 export interface Promo {
@@ -33,11 +42,11 @@ export interface Promo {
   /** Gameweeks that finish while the promo runs. */
   gameweeks: number[];
   cards: PromoCard[];
+  editions: GemEdition[];
 }
 
 const THEMES = ["Cold Nights", "Derby Season", "Underdogs", "Night Shift", "Record Breakers", "Spring Chase", "Iron Defence", "Late Winners", "Title Race", "Final Whistle"];
 const BETTING: PromoChallenge[] = [
-  { id: "win_bets", title: "Win 5 bets", target: 5 },
   { id: "win_odds", title: "Win a bet at odds of 3.00+", target: 1 },
   { id: "friend_wins", title: "Win 2 friend bets", target: 2 },
 ];
@@ -46,8 +55,9 @@ const TEAM: PromoChallenge[] = [
   { id: "team_points", title: "Score 50 points in a gameweek", target: 50 },
   { id: "leagues", title: "Field players from all 5 leagues", target: 5 },
 ];
+/** For the strongest card. Hard, but possible with the free number of bets a day. */
+const HARDEST: PromoChallenge = { id: "win_bets", title: "Win 12 bets", target: 12 };
 const BOOST = 3;
-const PREMIUM = 1.5;
 
 const cache = new Map<number, Promo>();
 
@@ -64,8 +74,8 @@ export function promo(n: number): Promo | undefined {
     used.add(p.clubId);
     return p;
   };
-  const card = (p: Footballer, way: PromoWay): PromoCard => ({ id: `p${n}~${p.id}`, playerId: p.id, rating: Math.min(99, p.rating + BOOST), way });
-  const buyable = (p: Footballer) => card(p, { kind: "coins", price: Math.round((p.price * PREMIUM) / 100) * 100 });
+  const card = (p: Footballer, challenge: PromoChallenge, multiplier = SPECIAL_COINS): PromoCard => ({ id: `p${n}~${p.id}`, playerId: p.id, rating: Math.min(99, p.rating + BOOST), challenge, multiplier });
+  const edition = (p: Footballer): GemEdition => ({ id: `e${n}~${p.id}`, playerId: p.id });
   const made: Promo = {
     number: n,
     name: THEMES[(n - 1) % THEMES.length],
@@ -73,13 +83,12 @@ export function promo(n: number): Promo | undefined {
     until: last.deadline,
     gameweeks: [n * 2 - 2, n * 2 - 1].filter((g) => g > 0),
     cards: [
-      card(pick(81, 85), { kind: "challenge", challenge: BETTING[(n - 1) % BETTING.length] }),
-      card(pick(76, 80), { kind: "challenge", challenge: TEAM[(n - 1) % TEAM.length] }),
-      buyable(pick(74, 77)),
-      buyable(pick(78, 81)),
-      buyable(pick(84, 87)),
-      card(pick(89, 92), { kind: "gems" }),
+      card(pick(84, 87), HARDEST, HARDEST_COINS),
+      card(pick(81, 83), BETTING[(n - 1) % BETTING.length]),
+      card(pick(78, 80), TEAM[(n - 1) % TEAM.length]),
     ],
+    // One for every kind of team: a star, a strong player and an affordable one.
+    editions: [edition(pick(88, 92)), edition(pick(80, 84)), edition(pick(70, 75))],
   };
   cache.set(n, made);
   return made;

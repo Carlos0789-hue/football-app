@@ -10,7 +10,7 @@ create table if not exists public.game_settings (
 alter table public.game_settings enable row level security;
 drop policy if exists "settings are public" on public.game_settings;
 create policy "settings are public" on public.game_settings for select using (true);
-insert into public.game_settings (key, value) values ('daily_bets_free', 3), ('daily_bets_club', 8)
+insert into public.game_settings (key, value) values ('daily_bets_free', 3), ('daily_bets_club', 5)
   on conflict do nothing;
 
 -- Bets placed today and today's limit for a player.

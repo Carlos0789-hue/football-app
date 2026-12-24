@@ -4,7 +4,7 @@ import { loadAccount } from "@/app/actions/bets";
 import { loadChallenges } from "@/app/actions/friends";
 import { checkDetails, checkTeamName, type CardDetails } from "@/lib/card/details";
 import { standing, type Standing } from "@/lib/card/ranks";
-import { offerFor, SHOP, type Slot } from "@/lib/card/shop";
+import { JERSEYS, offerFor, SHOP, type Slot } from "@/lib/card/shop";
 import { cardStats, START_SCORE, startStats, STYLES, type CardEvent, type StyleId } from "@/lib/card/stats";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -12,7 +12,6 @@ import { createClient } from "@/lib/supabase/server";
 export interface Look {
   jersey: string;
   logo: string;
-  colour: string;
 }
 
 export interface Team extends Look {
@@ -59,7 +58,7 @@ interface CardRow {
 async function readCard(admin: Admin, userId: string) {
   const [card, teams] = await Promise.all([
     admin.from("player_cards").select("style, shirt_name, shirt_number, stats, score, active_team").eq("user_id", userId).maybeSingle(),
-    admin.from("teams").select("id, name, jersey, logo, colour").eq("owner", userId).order("created_at").order("id"),
+    admin.from("teams").select("id, name, jersey, logo").eq("owner", userId).order("created_at").order("id"),
   ]);
   if (card.error) throw card.error;
   if (teams.error) throw teams.error;
@@ -164,7 +163,6 @@ export async function loadCard(): Promise<{ signedIn: false } | { signedIn: true
       teamName: team.name,
       jersey: team.jersey,
       logo: team.logo,
-      colour: team.colour,
       stats: now.stats,
       bars: now.bars,
       standing: place,
@@ -192,20 +190,20 @@ export async function loadCardSummary(): Promise<{ signedIn: false } | { signedI
       teamName: team.name,
       jersey: team.jersey,
       logo: team.logo,
-      colour: team.colour,
       standing: await readStanding(admin, user.id, Number(row.score)),
     },
   };
 }
 
-export async function createCard(style: StyleId, input: CardDetails): Promise<CardResult> {
+export async function createCard(style: StyleId, input: CardDetails, jersey: string): Promise<CardResult> {
   const user = await currentUser();
   if (!user) return { ok: false, error: SIGNED_OUT };
   if (!STYLES.some((s) => s.id === style)) return { ok: false, error: "Choose a starting style." };
   const checked = checkDetails(input);
   if (!checked.ok) return checked;
   const { shirtName, shirtNumber, teamName } = checked.details;
-  const { error } = await createAdminClient().rpc("create_player_card", {
+  const admin = createAdminClient();
+  const { error } = await admin.rpc("create_player_card", {
     p_user: user.id,
     p_style: style,
     p_name: shirtName,
@@ -215,7 +213,9 @@ export async function createCard(style: StyleId, input: CardDetails): Promise<Ca
     p_score: START_SCORE,
   });
   // A second tap finds the card already there, which is what the player wanted.
-  if (error && !error.message.includes("card_exists")) return { ok: false, error: FAILED };
+  if (error) return error.message.includes("card_exists") ? { ok: true } : { ok: false, error: FAILED };
+  // The card is made either way; the jersey can still be changed in the shop.
+  if (JERSEYS.some((j) => j.id === jersey && j.price === 0 && !j.later && j.rank === undefined)) await admin.rpc("wear_card_item", { p_user: user.id, p_slot: "jersey", p_item: jersey, p_price: 0 });
   return { ok: true };
 }
 

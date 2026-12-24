@@ -13,11 +13,21 @@ export const RELEASE_BEST = 70;
 export const RELEASE_LEAST = 50;
 export const RELEASE_STEP = 5;
 
-/** Coins per team point, and the most a team can earn in one gameweek. */
+/** Coins per team point, and the most a team can earn in one gameweek before special cards. */
 export const COINS_PER_POINT = 10;
 export const WEEKLY_COIN_CAP = 1_500;
-/** Special cards earn double coins. Team points are never doubled, so the leaderboard stays fair. */
+/**
+ * Special cards multiply the coins from their own points: x2, or x3 for the hardest
+ * one of a promo (Carl, Dec 24). Team points stay the same, so the leaderboard is fair.
+ * Only earned cards have a multiplier, never anything bought with gems.
+ */
 export const SPECIAL_COINS = 2;
+export const HARDEST_COINS = 3;
+/**
+ * The most the multipliers can add in one gameweek, on top of WEEKLY_COIN_CAP, so the
+ * bonus is always felt. The database refuses more than both together (migration 0021).
+ */
+export const SPECIAL_BONUS_CAP = 1_500;
 
 /** Full chemistry (33) adds this share to a team's points. */
 export const CHEMISTRY_BONUS = 0.1;

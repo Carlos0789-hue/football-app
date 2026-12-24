@@ -1,7 +1,7 @@
 -- Futero: clans. Clan chat, roles, the clan team made of members' own cards, the
 -- clan pot, weekly Clan Wars and the clan leaderboard, plus a stand-in for the
 -- Futero Club membership while the beta takes no payments.
--- Needs steps 1 to 5, 9 and 10 (mutes are shared with friend chat). Safe to run more than once.
+-- Needs steps 1 to 5, 9, 10 and 13 (mutes are shared with friend chat). Safe to run more than once.
 -- Only the website's server (service role) can change anything here.
 
 alter type public.ledger_kind add value if not exists 'clan_reward';

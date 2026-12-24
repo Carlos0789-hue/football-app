@@ -82,7 +82,7 @@ function Seat({ m, best }: { m: ClanMember; best: boolean }) {
         {m.card ? (
           <PlayerCard face={{ ...m.card, stats: undefined }} />
         ) : (
-          <div className="grid aspect-[5/7] place-items-center rounded-[var(--radius-sm)] border border-hairline-strong"><Avatar name={m.username} size={36} /></div>
+          <div className="grid aspect-[3/4] place-items-center rounded-[var(--radius-sm)] border border-hairline-strong"><Avatar name={m.username} size={36} /></div>
         )}
       </div>
       <p className={`mt-1 truncate text-micro ${m.me ? "font-bold" : "font-medium"}`}>{m.username}</p>
@@ -92,5 +92,5 @@ function Seat({ m, best }: { m: ClanMember; best: boolean }) {
 }
 
 function Empty() {
-  return <div className="aspect-[5/7] rounded-[var(--radius-sm)] border border-dashed border-hairline-strong" aria-label="Free place" />;
+  return <div className="aspect-[3/4] rounded-[var(--radius-sm)] border border-dashed border-hairline-strong" aria-label="Free place" />;
 }

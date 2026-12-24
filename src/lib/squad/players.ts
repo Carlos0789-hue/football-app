@@ -18,6 +18,7 @@ export interface Footballer {
   name: string;
   /** Short name for the pitch. */
   shortName: string;
+  shirtNumber: number;
   position: Position;
   clubId: string;
   leagueId: string;
@@ -151,6 +152,7 @@ function build(): Footballer[] {
             id: `${club.id}-${n}`,
             name: `${first} ${last}`,
             shortName: last,
+            shirtNumber: n,
             position,
             clubId: club.id,
             leagueId,

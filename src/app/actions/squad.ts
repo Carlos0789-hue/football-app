@@ -22,7 +22,7 @@ import {
 } from "@/lib/squad/lineup";
 import { gameweekPerformances, matchPerformances, matchPoints } from "@/lib/squad/performance";
 import { tierOf, type Position, type Tier } from "@/lib/squad/players";
-import { currentPromo, promo, type Promo, type PromoWay } from "@/lib/squad/promos";
+import { currentPromo, promo, type Promo, type PromoChallenge } from "@/lib/squad/promos";
 import { quickPick } from "@/lib/squad/quick-pick";
 import { refreshScores, toLineup, type Admin, type LineupRow } from "@/lib/squad/settle";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -34,6 +34,7 @@ export interface CardView {
   playerId: string;
   name: string;
   shortName: string;
+  shirtNumber: number;
   position: Position;
   clubId: string;
   leagueId: string;
@@ -46,6 +47,8 @@ export interface CardView {
   /** Price change after the last gameweek, in percent. */
   change: number;
   special: string | null;
+  /** Multiplies the coins from this card's points: 1 for normal cards. */
+  multiplier: number;
 }
 
 export interface OwnedCard extends CardView {
@@ -55,8 +58,16 @@ export interface OwnedCard extends CardView {
 
 export interface PromoCardView {
   card: CardView;
-  way: PromoWay;
+  challenge: PromoChallenge;
   progress: number;
+  owned: boolean;
+}
+
+/** A gem edition: a new look for a footballer, with the normal card's points. */
+export interface EditionView {
+  id: string;
+  card: CardView;
+  /** The player owns the footballer, so the look could be used. */
   owned: boolean;
 }
 
@@ -82,7 +93,7 @@ export interface GameweekResult {
 }
 
 export interface MySquad {
-  team: { name: string; jersey: string; logo: string; colour: string };
+  team: { name: string; jersey: string; logo: string };
   level: number;
   budget: number;
   coins: number;
@@ -92,7 +103,7 @@ export interface MySquad {
   cards: OwnedCard[];
   /** Newest first. */
   results: GameweekResult[];
-  promo: { name: string; until: number; cards: PromoCardView[] } | null;
+  promo: { name: string; until: number; cards: PromoCardView[]; editions: EditionView[] } | null;
   battles: Battle[];
 }
 
@@ -139,16 +150,16 @@ function today(c: Card) {
 }
 
 function view(c: Card): CardView {
-  const { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, special } = c;
+  const { cardId, playerId, name, shortName, shirtNumber, position, clubId, leagueId, nation, age, special, multiplier } = c;
   const t = today(c);
-  return { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, ...t, tier: tierOf(t.rating), special };
+  return { cardId, playerId, name, shortName, shirtNumber, position, clubId, leagueId, nation, age, ...t, tier: tierOf(t.rating), special, multiplier };
 }
 
 async function readTeam(admin: Admin, userId: string): Promise<MySquad["team"] | null> {
   const card = await admin.from("player_cards").select("active_team").eq("user_id", userId).maybeSingle();
   if (card.error) throw card.error;
   if (!card.data?.active_team) return null;
-  const team = await admin.from("teams").select("name, jersey, logo, colour").eq("id", card.data.active_team).maybeSingle();
+  const team = await admin.from("teams").select("name, jersey, logo").eq("id", card.data.active_team).maybeSingle();
   if (team.error) throw team.error;
   return team.data as MySquad["team"] | null;
 }
@@ -311,10 +322,11 @@ export async function loadSquad(): Promise<SquadState> {
             until: running.until,
             cards: running.cards.map((c) => ({
               card: view(cardById(c.id)!),
-              way: c.way,
-              progress: c.way.kind === "challenge" ? Math.min(c.way.challenge.target, progress[c.way.challenge.id] ?? 0) : 0,
+              challenge: c.challenge,
+              progress: Math.min(c.challenge.target, progress[c.challenge.id] ?? 0),
               owned: have.has(c.id),
             })),
+            editions: running.editions.map((e) => ({ id: e.id, card: view(cardById(e.playerId)!), owned: have.has(e.playerId) })),
           }
         : null,
       battles,
@@ -380,7 +392,7 @@ export async function fillSquad(n: number): Promise<SquadResult> {
   return saved.error ? fail(saved.error) : { ok: true };
 }
 
-/** Buys a footballer, or a promo card sold for coins. Price, level and promo dates are checked here. */
+/** Buys a footballer from the market. Special cards are never sold. Price and level are checked here. */
 export async function buyCard(cardId: string, slot?: number): Promise<SquadResult> {
   const user = await currentUser();
   if (!user) return { ok: false, error: SIGNED_OUT };
@@ -389,21 +401,15 @@ export async function buyCard(cardId: string, slot?: number): Promise<SquadResul
   if (!open) return { ok: false, error: CLOSED };
   const card = cardById(cardId);
   if (!card) return { ok: false, error: FAILED };
-  const { rating, price: marketPrice } = today(card);
-  let price = marketPrice;
-  if (card.special) {
-    const offer = currentPromo(now)?.cards.find((c) => c.id === cardId);
-    if (!offer) return { ok: false, error: "This promo has ended." };
-    if (offer.way.kind !== "coins") return { ok: false, error: "This card isn't for sale." };
-    price = offer.way.price;
-  }
+  if (card.special) return { ok: false, error: "Special cards can only be earned." };
+  const { rating, price } = today(card);
   const admin = createAdminClient();
   const need = levelNeeded(rating);
   if (need > 1 && (await readLevel(admin, user.id)) < need) return { ok: false, error: `You need level ${need} to buy this footballer.` };
   const { error } = await admin.rpc("squad_buy", {
     p_user: user.id,
     p_gameweek: open.number,
-    p_cards: [{ card: cardId, price, star: rating >= STAR_RATING, sellable: !card.special }],
+    p_cards: [{ card: cardId, price, star: rating >= STAR_RATING, sellable: true }],
     p_max: MAX_OWNED,
   });
   if (error) return fail(error);
@@ -467,11 +473,10 @@ export async function claimPromoCard(cardId: string): Promise<SquadResult> {
   const running = currentPromo(now);
   const offer = running?.cards.find((c) => c.id === cardId);
   if (!open || !running || !offer) return { ok: false, error: "This promo has ended." };
-  if (offer.way.kind !== "challenge") return { ok: false, error: FAILED };
   const admin = createAdminClient();
   const lineup = await readLineup(admin, user.id, open.number);
   const progress = await promoProgress(admin, user.id, running, lineup);
-  if ((progress[offer.way.challenge.id] ?? 0) < offer.way.challenge.target) return { ok: false, error: "This challenge isn't finished yet." };
+  if ((progress[offer.challenge.id] ?? 0) < offer.challenge.target) return { ok: false, error: "This challenge isn't finished yet." };
   const { error } = await admin.rpc("squad_earn", { p_user: user.id, p_gameweek: open.number, p_card: cardId, p_max: MAX_OWNED });
   if (error) return fail(error);
   const placed = placeCard(lineup, cardId);
@@ -585,7 +590,6 @@ export interface TeamRow {
   country: string | null;
   team: string | null;
   jersey: string;
-  colour: string;
   points: number;
   me: boolean;
 }
@@ -662,7 +666,7 @@ export async function teamLeaderboard(
     p_limit: 100,
   });
   if (error) throw error;
-  type Row = { place: number; user_id: string; username: string; country: string | null; team: string | null; jersey: string | null; colour: string | null; points: number };
+  type Row = { place: number; user_id: string; username: string; country: string | null; team: string | null; jersey: string | null; points: number };
   return {
     ...base,
     winner,
@@ -673,7 +677,6 @@ export async function teamLeaderboard(
       country: r.country,
       team: r.team,
       jersey: r.jersey ?? "plain",
-      colour: r.colour ?? "black",
       points: Number(r.points),
       me: r.user_id === user?.id,
     })),

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { simulateResult } from "../data/simulate";
-import { coinPrice, levelNeeded, releaseValue, START_BUDGET, WEEKLY_COIN_CAP } from "./config";
+import { coinPrice, levelNeeded, releaseValue, SPECIAL_BONUS_CAP, START_BUDGET, WEEKLY_COIN_CAP } from "./config";
 import { gameweek, gameweeks, gameweeksOfSeason, isOver, lockedGameweeks, openGameweek, seasonGameweeks } from "./gameweeks";
 import { cardById, changeFormation, checkLineup, chemistry, EMPTY_LINEUP, FORMATIONS, placeCard, removeCard, scoreLineup, slots, swapCard, type Formation, type Lineup } from "./lineup";
 import { gameweekPerformances, matchPerformances, matchPoints, type Performance } from "./performance";
@@ -156,16 +156,21 @@ describe("scoring", () => {
     const noKeepers = [lineup.starters[0], ...lineup.bench.filter((id) => cardById(id)!.position === "GK")];
     expect(scoreLineup(lineup, all({}, noKeepers), true).cards.some((c) => c.sub)).toBe(false);
   });
-  it("pays double coins for special cards, never more points, and stops at the weekly cap", () => {
-    const special = promo(1)!.cards[0];
-    const pos = cardById(special.id)!.position;
+  it("multiplies coins for special cards, never points, and stops at the weekly caps", () => {
     const alone = (id: string): Lineup => placeCard(EMPTY_LINEUP, id);
-    const played = new Map([[special.playerId, [perf({})]]]);
-    const normal = scoreLineup(alone(special.playerId), played, true);
-    const doubled = scoreLineup(alone(special.id), played, true);
-    expect(slots("4-3-3")).toContain(pos);
-    expect(doubled.points).toBe(normal.points);
-    expect(doubled.coins).toBe(normal.coins * 2);
+    expect(promo(1)!.cards.map((c) => cardById(c.id)!.multiplier)).toEqual([3, 2, 2]);
+    for (const special of promo(1)!.cards) {
+      expect(slots("4-3-3")).toContain(cardById(special.id)!.position);
+      const score = (id: string, p: Partial<Performance>) => scoreLineup(alone(id), new Map([[special.playerId, [perf(p)]]]), true);
+      const normal = score(special.playerId, {});
+      const boosted = score(special.id, {});
+      expect(boosted.points).toBe(normal.points);
+      expect(boosted.coins).toBe(normal.coins * special.multiplier);
+      expect(boosted.bonusCoins).toBe(boosted.coins - normal.coins);
+      // Each part has its own limit, so the bonus is felt even in a record week.
+      expect(score(special.id, { goals: 90 }).coins).toBe(WEEKLY_COIN_CAP + SPECIAL_BONUS_CAP);
+      expect(score(special.id, { minutes: 10, red: true }).coins).toBe(0);
+    }
     expect(scoreLineup(lineup, all({ goals: 5 }), true).coins).toBe(WEEKLY_COIN_CAP);
     expect(scoreLineup(lineup, all({ minutes: 10, red: true }), true).coins).toBe(0);
     expect(scoreLineup(EMPTY_LINEUP, all({}), true).points).toBe(0);
@@ -182,11 +187,13 @@ describe("scoring", () => {
 });
 
 describe("promos", () => {
-  it("run for two gameweeks with six named cards", () => {
+  it("run for two gameweeks with three earned cards and three gem editions", () => {
     for (let n = 1; n <= 10; n++) {
       const p = promo(n)!;
-      expect(new Set(p.cards.map((c) => c.playerId)).size).toBe(6);
-      expect(p.cards.map((c) => c.way.kind).sort()).toEqual(["challenge", "challenge", "coins", "coins", "coins", "gems"]);
+      expect(new Set([...p.cards, ...p.editions].map((c) => c.playerId)).size).toBe(6);
+      expect(new Set(p.cards.map((c) => c.challenge.id)).size).toBe(3);
+      // An edition is only a look: it can never be fielded or bought as a card.
+      for (const e of p.editions) expect(cardById(e.id)).toBeUndefined();
       expect(p.until).toBe(gameweek(n * 2)!.deadline);
       expect(cardById(p.cards[0].id)?.special).toBe(p.name);
     }

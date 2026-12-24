@@ -1,4 +1,4 @@
-import { BENCH_SIZE, CHEMISTRY_BONUS, COINS_PER_POINT, SPECIAL_COINS, WEEKLY_COIN_CAP } from "./config";
+import { BENCH_SIZE, CHEMISTRY_BONUS, COINS_PER_POINT, SPECIAL_BONUS_CAP, WEEKLY_COIN_CAP } from "./config";
 import { matchPoints, type Performance } from "./performance";
 import { footballerById, type Footballer, type Position } from "./players";
 import { promo } from "./promos";
@@ -21,12 +21,14 @@ export function slots(f: Formation): Position[] {
   return ["GK", ...Array<Position>(d).fill("DEF"), ...Array<Position>(m).fill("MID"), ...Array<Position>(a).fill("FWD")];
 }
 
-/** A footballer's card. Special cards have a higher rating and earn double coins. */
+/** A footballer's card. Special cards have a higher rating and multiply their coins. */
 export interface Card extends Footballer {
   cardId: string;
   playerId: string;
   /** The promo a special card came from. */
   special: string | null;
+  /** Multiplies the coins from this card's points: 1 for normal cards. */
+  multiplier: number;
 }
 
 /** Card ids are a footballer's id, or "p3~id" for the special card of promo 3. */
@@ -34,10 +36,10 @@ export function cardById(cardId: string): Card | undefined {
   const [tag, playerId] = cardId.includes("~") ? cardId.split("~") : [null, cardId];
   const p = footballerById(playerId);
   if (!p) return undefined;
-  if (!tag) return { ...p, cardId, playerId, special: null };
+  if (!tag) return { ...p, cardId, playerId, special: null, multiplier: 1 };
   const from = promo(Number(tag.slice(1)));
   const special = from?.cards.find((c) => c.id === cardId);
-  return from && special && { ...p, rating: special.rating, cardId, playerId, special: from.name };
+  return from && special && { ...p, rating: special.rating, cardId, playerId, special: from.name, multiplier: special.multiplier };
 }
 
 export interface Lineup {
@@ -155,6 +157,8 @@ export interface TeamScore {
   chemistry: number;
   chemistryPoints: number;
   coins: number;
+  /** Part of `coins` that came from special cards' multipliers. */
+  bonusCoins: number;
   cards: CardScore[];
 }
 
@@ -192,7 +196,7 @@ export function scoreLineup(l: Lineup, performances: Map<string, Performance[]>,
   const boost = 1 + (chem.total / 33) * CHEMISTRY_BONUS;
 
   let plain = 0;
-  let coins = 0;
+  let extra = 0;
   const line = (cardId: string, sub?: CardScore["sub"]): CardScore => {
     const position = cardById(cardId)?.position ?? "MID";
     const list = perfs(cardId);
@@ -213,14 +217,18 @@ export function scoreLineup(l: Lineup, performances: Map<string, Performance[]>,
   ];
   for (const c of cards) {
     plain += c.points;
-    coins += c.points * COINS_PER_POINT * (cardById(c.cardId)?.special ? SPECIAL_COINS : 1);
+    // A bad match costs a special card no more than a normal one.
+    extra += Math.max(0, c.points) * ((cardById(c.cardId)?.multiplier ?? 1) - 1);
   }
+  const toCoins = (p: number, cap: number) => Math.max(0, Math.min(cap, Math.round(p * COINS_PER_POINT * boost)));
+  const bonusCoins = toCoins(extra, SPECIAL_BONUS_CAP);
   const points = plain > 0 ? Math.round(plain * boost) : plain;
   return {
     points,
     chemistry: chem.total,
     chemistryPoints: points - plain,
-    coins: Math.max(0, Math.min(WEEKLY_COIN_CAP, Math.round(coins * boost))),
+    coins: toCoins(plain, WEEKLY_COIN_CAP) + bonusCoins,
+    bonusCoins,
     cards,
   };
 }

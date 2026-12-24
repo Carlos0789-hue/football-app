@@ -24,6 +24,10 @@ export interface Competition {
   homeAdvantage: number;
   /** Knockout competitions mark every knockout tie as a Big Match. */
   knockout?: boolean;
+  /** National-team competition (World Cup, Euros, Nations League, qualifiers, friendlies). */
+  national?: boolean;
+  /** Days with a match in this competition get the higher daily win cap ("big nights"). */
+  bigNight?: boolean;
 }
 
 export const COMPETITIONS: Competition[] = [
@@ -32,15 +36,16 @@ export const COMPETITIONS: Competition[] = [
   { id: "bundesliga", name: "Bundesliga", country: "DE", level: "elite", baseGoals: 1.58, homeAdvantage: 1.15 },
   { id: "seriea", name: "Serie A", country: "IT", level: "elite", baseGoals: 1.38, homeAdvantage: 1.15 },
   { id: "ligue1", name: "Ligue 1", country: "FR", level: "elite", baseGoals: 1.4, homeAdvantage: 1.15 },
-  { id: "ucl", name: "Champions League", country: "EU", level: "elite", baseGoals: 1.5, homeAdvantage: 1.12, knockout: true },
+  { id: "ucl", name: "Champions League", country: "EU", level: "elite", baseGoals: 1.5, homeAdvantage: 1.12, knockout: true, bigNight: true },
 ];
 
 /**
  * Hype tier of a match, which sets the maximum win per bet.
- * Big: Champions League knockouts, derbies and classics, and games between two top-4-strength sides.
+ * Big: national-team games, Champions League knockouts, derbies and classics, and games between two top-4-strength sides.
  * Top: any other game in the top 5 leagues or the Champions League.
  */
 export function matchTier(comp: Competition, home: Club, away: Club, opts: { knockout?: boolean } = {}): MatchTier {
+  if (comp.national) return "big";
   if (comp.knockout && opts.knockout) return "big";
   if (home.rivals?.includes(away.id) || away.rivals?.includes(home.id)) return "big";
   if (home.attack >= 1.35 && away.attack >= 1.35) return "big";
