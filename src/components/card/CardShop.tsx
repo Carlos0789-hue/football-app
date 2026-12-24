@@ -3,14 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { wearItem, type MyCard } from "@/app/actions/card";
-import { RANKS } from "@/lib/card/ranks";
-import { offerFor, SHOP, type ShopItem, type Slot } from "@/lib/card/shop";
+import { lockHint, lockText, offerFor, SHOP, type ShopItem, type Slot } from "@/lib/card/shop";
 import { coins } from "@/lib/format";
 import { GemMark } from "@/components/gems/GemMark";
 import { Icon } from "@/components/icons";
 import { useStore } from "@/state/store";
 import { faceOf } from "./CardView";
-import { Jersey } from "./Jersey";
+import { LockedJersey } from "./LockedJersey";
 import { LOGO_PATHS } from "./logos";
 import { PlayerCard } from "./PlayerCard";
 
@@ -29,24 +28,24 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
   const worn = card[slot];
   const items = SHOP[slot];
   const chosen = items.find((i) => i.id === (trying ?? worn)) ?? items[0];
-  const offer = offerFor(slot, chosen, card.owned, card.standing.rank);
+  const offer = offerFor(slot, chosen, card.owned, card.reached);
   const wearing = chosen.id === worn;
   const short = offer.kind === "buy" ? offer.price - card.balance : 0;
 
   const status = (item: ShopItem) => {
     if (item.id === worn) return "Wearing";
-    const o = offerFor(slot, item, card.owned, card.standing.rank);
+    const o = offerFor(slot, item, card.owned, card.reached);
     if (o.kind === "buy") return `${coins(o.price)} coins`;
-    if (o.kind === "locked") return `${RANKS[o.rank].name} rank`;
+    if (o.kind === "locked") return lockText(o);
     if (o.kind === "gems") return "Gem shop";
-    return item.price > 0 || item.rank !== undefined || item.gems ? "Yours" : "Free";
+    return item.price > 0 || item.rank !== undefined || item.level !== undefined || item.tasks !== undefined || item.gems ? "Yours" : "Free";
   };
   const action = wearing
     ? `You're wearing ${chosen.name}`
     : offer.kind === "gems"
       ? "See it in the gem shop"
       : offer.kind === "locked"
-        ? `Earned at ${RANKS[offer.rank].name} rank`
+        ? lockHint(offer)
         : short > 0
           ? `You need ${coins(short)} more coins`
           : offer.kind === "buy"
@@ -109,7 +108,7 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
                     <path d={LOGO_PATHS[item.id]} fill="currentColor" fillRule="evenodd" />
                   </svg>
                 ) : (
-                  <Jersey id={item.id} number={card.shirtNumber} />
+                  <LockedJersey id={item.id} number={card.shirtNumber} locked={offerFor(slot, item, card.owned, card.reached).kind === "locked"} />
                 )}
               </span>
               <span className="text-caption font-semibold">{item.name}</span>

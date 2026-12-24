@@ -134,14 +134,6 @@ export async function wearLook(slot: LookSlot, id: string | null): Promise<GemRe
   return error ? fail(error) : { ok: true, value: null };
 }
 
-/** The jerseys the signed-in player bought, for the team's jersey picker. */
-export async function myJerseys(): Promise<string[]> {
-  const user = await currentUser();
-  if (!user) return [];
-  const { data } = await createAdminClient().from("gem_items").select("item").eq("user_id", user.id).like("item", "jersey:%");
-  return ((data ?? []) as { item: string }[]).map((i) => idOf(i.item));
-}
-
 /** The emote packs the signed-in player owns. */
 export async function myEmotePacks(): Promise<string[]> {
   const user = await currentUser();

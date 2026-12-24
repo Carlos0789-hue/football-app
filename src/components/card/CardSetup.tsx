@@ -4,16 +4,15 @@ import { useState, type FormEvent } from "react";
 import { createCard } from "@/app/actions/card";
 import { PrimaryButton } from "@/components/AuthForm";
 import { checkDetails } from "@/lib/card/details";
-import { JERSEYS } from "@/lib/card/shop";
+import { JERSEYS, lockText, offerFor } from "@/lib/card/shop";
 import { startStats, STYLES, type StyleId } from "@/lib/card/stats";
 import { DetailFields, toDetails, type DetailInput } from "./DetailFields";
-import { Jersey } from "./Jersey";
+import { LockedJersey } from "./LockedJersey";
 import { PlayerCard } from "./PlayerCard";
 
 /** First-time setup: starting style, shirt name, number and team name. */
 export function CardSetup({ onDone }: { onDone: () => Promise<void> }) {
   const [style, setStyle] = useState<StyleId>("winger");
-  const [jersey, setJersey] = useState(JERSEYS[0].id);
   const [input, setInput] = useState<DetailInput>({ shirtName: "", shirtNumber: "10", teamName: "" });
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -26,7 +25,7 @@ export function CardSetup({ onDone }: { onDone: () => Promise<void> }) {
     setError(null);
     setBusy(true);
     try {
-      const r = await createCard(style, details, jersey);
+      const r = await createCard(style, details);
       if (r.ok) await onDone();
       else setError(r.error);
     } catch {
@@ -40,7 +39,7 @@ export function CardSetup({ onDone }: { onDone: () => Promise<void> }) {
     <form onSubmit={submit} className="animate-rise pt-4" noValidate>
       <div className="mx-auto w-[210px]">
         <PlayerCard
-          face={{ rank: 0, number: 54, shirtName: input.shirtName.trim() || "Your name", shirtNumber: Number(input.shirtNumber) || 10, jersey, logo: "futero", stats: startStats(style) }}
+          face={{ rank: 0, number: 54, shirtName: input.shirtName.trim() || "Your name", shirtNumber: Number(input.shirtNumber) || 10, jersey: "black", logo: "futero", stats: startStats(style) }}
         />
       </div>
       <fieldset className="mt-4">
@@ -59,18 +58,23 @@ export function CardSetup({ onDone }: { onDone: () => Promise<void> }) {
         </div>
         <p className="mt-1 text-caption text-text-secondary">You can&apos;t change your style later. Everything else you can.</p>
       </fieldset>
-      <fieldset className="mt-6">
-        <legend className="text-title font-semibold">Choose your jersey</legend>
-        <div className="mt-2 grid grid-cols-6 gap-1.5">
-          {JERSEYS.map((j) => (
-            <label key={j.id} className={`cursor-pointer rounded-[var(--radius-sm)] p-1 has-focus-visible:outline-2 ${jersey === j.id ? "bg-surface-raised ring-2 ring-text ring-inset" : "bg-surface"}`}>
-              <input type="radio" name="jersey" checked={jersey === j.id} onChange={() => setJersey(j.id)} className="sr-only" />
-              <span className="sr-only">{j.name}</span>
-              <Jersey id={j.id} small />
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <section className="mt-6">
+        <h2 className="text-title font-semibold">You start in black</h2>
+        <p className="mt-0.5 text-caption text-text-secondary">Earn the other jerseys by playing.</p>
+        <ul className="mt-3 grid grid-cols-5 gap-2">
+          {JERSEYS.map((j) => {
+            const offer = offerFor("jersey", j, [], { rank: 0, level: 1, tasks: 0 });
+            if (offer.kind !== "locked") return null;
+            return (
+              <li key={j.id} className="text-center">
+                <LockedJersey id={j.id} small locked />
+                <span className="sr-only">{j.name}: </span>
+                <span className="mt-1 block text-micro text-text-secondary">{offer.by === "tasks" ? `${offer.need} tasks` : lockText(offer)}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
       <div className="mt-6 space-y-4">
         <DetailFields
           value={input}

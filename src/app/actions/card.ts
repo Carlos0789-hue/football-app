@@ -4,8 +4,9 @@ import { loadAccount } from "@/app/actions/bets";
 import { loadChallenges } from "@/app/actions/friends";
 import { checkDetails, checkTeamName, type CardDetails } from "@/lib/card/details";
 import { standing, type Standing } from "@/lib/card/ranks";
-import { JERSEYS, offerFor, SHOP, type Slot } from "@/lib/card/shop";
+import { JERSEYS, offerFor, SHOP, type Offer, type Reached, type Slot } from "@/lib/card/shop";
 import { cardStats, START_SCORE, startStats, STYLES, type CardEvent, type StyleId } from "@/lib/card/stats";
+import { levelFor } from "@/lib/progress/levels";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -28,6 +29,8 @@ export interface MyCard extends CardDetails, Look {
   teams: Team[];
   activeTeam: string;
   owned: string[];
+  /** Rank, level and finished tasks, which unlock items. */
+  reached: Reached;
   balance: number;
 }
 
@@ -75,6 +78,18 @@ async function readStanding(admin: Admin, userId: string, score: number): Promis
   if (error) throw error;
   const s = (data as { place: number; total: number }[])[0];
   return standing(Number(s.place), Number(s.total), score > START_SCORE);
+}
+
+/** Rank, level and finished daily tasks: what a player's shop items depend on. */
+async function readReached(admin: Admin, userId: string, rank: number): Promise<Reached> {
+  const [profile, tasks] = await Promise.all([
+    admin.from("profiles").select("xp, xp_bonus").eq("id", userId).maybeSingle(),
+    admin.from("task_claims").select("task", { count: "exact", head: true }).eq("user_id", userId),
+  ]);
+  if (profile.error) throw profile.error;
+  if (tasks.error) throw tasks.error;
+  const p = profile.data as { xp: number; xp_bonus: number } | null;
+  return { rank, level: levelFor((p?.xp ?? 0) + (p?.xp_bonus ?? 0)).level, tasks: tasks.count ?? 0 };
 }
 
 const PAGE = 1_000;
@@ -168,6 +183,7 @@ export async function loadCard(): Promise<{ signedIn: false } | { signedIn: true
       standing: place,
       teams,
       activeTeam: team.id,
+      reached: await readReached(admin, user.id, place.rank),
       owned: (items.data ?? []).map((i: { item: string }) => i.item),
       balance: account.signedIn ? account.balance : 0,
     },
@@ -195,7 +211,7 @@ export async function loadCardSummary(): Promise<{ signedIn: false } | { signedI
   };
 }
 
-export async function createCard(style: StyleId, input: CardDetails, jersey: string): Promise<CardResult> {
+export async function createCard(style: StyleId, input: CardDetails): Promise<CardResult> {
   const user = await currentUser();
   if (!user) return { ok: false, error: SIGNED_OUT };
   if (!STYLES.some((s) => s.id === style)) return { ok: false, error: "Choose a starting style." };
@@ -214,8 +230,6 @@ export async function createCard(style: StyleId, input: CardDetails, jersey: str
   });
   // A second tap finds the card already there, which is what the player wanted.
   if (error) return error.message.includes("card_exists") ? { ok: true } : { ok: false, error: FAILED };
-  // The card is made either way; the jersey can still be changed in the shop.
-  if (JERSEYS.some((j) => j.id === jersey && j.price === 0 && !j.gems && j.rank === undefined)) await admin.rpc("wear_card_item", { p_user: user.id, p_slot: "jersey", p_item: jersey, p_price: 0 });
   return { ok: true };
 }
 
@@ -257,9 +271,23 @@ export async function wearItem(slot: Slot, itemId: string): Promise<CardResult> 
   const [found, items] = await Promise.all([readCard(admin, user.id), admin.from("card_items").select("item").eq("user_id", user.id)]);
   if (!found || items.error) return { ok: false, error: FAILED };
   const { rank } = await readStanding(admin, user.id, Number(found.row.score));
-  const offer = offerFor(slot, item, (items.data ?? []).map((i: { item: string }) => i.item), rank);
+  const offer = offerFor(slot, item, (items.data ?? []).map((i: { item: string }) => i.item), await readReached(admin, user.id, rank));
   if (offer.kind === "gems" || offer.kind === "locked") return { ok: false, error: "You can't wear this yet." };
   const { error } = await admin.rpc("wear_card_item", { p_user: user.id, p_slot: slot, p_item: item.id, p_price: offer.kind === "buy" ? offer.price : 0 });
   if (error) return { ok: false, error: error.message.includes("insufficient_funds") ? "You don't have enough coins." : FAILED };
   return { ok: true };
+}
+
+/** Every jersey with what the player can do with it, for the team's jersey picker. */
+export async function loadJerseys(): Promise<{ id: string; offer: Offer }[]> {
+  const user = await currentUser();
+  if (!user) return [];
+  const admin = createAdminClient();
+  const [found, items] = await Promise.all([readCard(admin, user.id), admin.from("card_items").select("item").eq("user_id", user.id)]);
+  if (items.error) throw items.error;
+  if (!found) return [];
+  const { rank } = await readStanding(admin, user.id, Number(found.row.score));
+  const reached = await readReached(admin, user.id, rank);
+  const owned = (items.data ?? []).map((i: { item: string }) => i.item);
+  return JERSEYS.map((j) => ({ id: j.id, offer: offerFor("jersey", j, owned, reached) }));
 }
