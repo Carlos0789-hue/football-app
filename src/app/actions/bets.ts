@@ -9,10 +9,11 @@ import { legFor } from "@/lib/data/legs";
 import { marketsFor } from "@/lib/data/odds";
 import { isFinished, simulateResult } from "@/lib/data/simulate";
 import { priceSlip, type Pick, type SlipError } from "@/lib/betting/price-slip";
+import { DAILY_BETS_FREE, DAILY_WIN_CAP } from "@/lib/limits";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
-export type ServerBetError = SlipError | "not_signed_in" | "insufficient_funds" | "daily_limit" | "on_break" | "server_error";
+export type ServerBetError = SlipError | "not_signed_in" | "insufficient_funds" | "daily_limit" | "on_break" | "bet_limit" | "server_error";
 
 export interface AccountLeg {
   matchId: string;
@@ -45,7 +46,7 @@ async function currentUser() {
   return data.user;
 }
 
-const KNOWN_ERRORS = ["insufficient_funds", "daily_limit", "on_break", "kicked_off"] as const;
+const KNOWN_ERRORS = ["insufficient_funds", "daily_limit", "on_break", "bet_limit", "kicked_off"] as const;
 
 export async function placeBet(picks: Pick[], stake: number): Promise<{ ok: true; id: string } | { ok: false; error: ServerBetError }> {
   const user = await currentUser();
@@ -121,7 +122,7 @@ function preMatchProb(leg: Leg): number {
  * The signed-in player's balance and bets. Settles any open bet whose matches
  * have finished first, so results show up the moment a player looks.
  */
-export async function loadAccount(): Promise<{ signedIn: false } | { signedIn: true; balance: number; bets: AccountBet[] }> {
+export async function loadAccount(): Promise<{ signedIn: false } | { signedIn: true; balance: number; bets: AccountBet[]; betsToday: number; betLimit: number; wonToday: number; winCap: number }> {
   const user = await currentUser();
   if (!user) return { signedIn: false };
   const admin = createAdminClient();
@@ -213,7 +214,21 @@ export async function loadAccount(): Promise<{ signedIn: false } | { signedIn: t
     };
   });
 
-  return { signedIn: true, balance: wallet?.balance ?? 0, bets };
+  const [{ data: allowance }, { data: wins }] = await Promise.all([
+    admin.rpc("bet_allowance", { p_user: user.id }),
+    admin.rpc("win_allowance", { p_user: user.id }),
+  ]);
+  const a = (allowance as { used: number; bet_limit: number }[] | null)?.[0];
+  const w = (wins as { won_today: number; win_cap: number }[] | null)?.[0];
+  return {
+    signedIn: true,
+    balance: wallet?.balance ?? 0,
+    bets,
+    betsToday: a?.used ?? 0,
+    betLimit: a?.bet_limit ?? DAILY_BETS_FREE,
+    wonToday: w?.won_today ?? 0,
+    winCap: w?.win_cap ?? DAILY_WIN_CAP,
+  };
 }
 
 /** Cash out an open bet before kick-off at the value the server works out now. */
