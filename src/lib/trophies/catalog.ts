@@ -37,7 +37,7 @@ export const SEASON_TROPHIES = [
 ] as const;
 
 /** Left out of the cabinet until someone wins it. Take each out of here when it goes live. */
-export const NOT_SHOWN_YET: readonly string[] = ["clan-crown"];
+export const NOT_SHOWN_YET: readonly string[] = [];
 
 export type CareerId = (typeof CAREER_TROPHIES)[number]["id"];
 export type TaskTrophyId = (typeof TASK_TROPHIES)[number]["id"];
