@@ -10,7 +10,6 @@ import { Jersey } from "@/components/card/Jersey";
 import { LOGO_PATHS } from "@/components/card/logos";
 import { Kit } from "@/components/Kit";
 import { LocalTime } from "@/components/LocalTime";
-import { COLOURS } from "@/lib/card/shop";
 import { CLUBS } from "@/lib/data/clubs";
 import { daysUntil, shopChangesAt, todaysShop } from "@/lib/gems/daily";
 import { euros, GEM_ITEMS, idOf, isLookSlot, SPEND_LIMITS, type GemItem, type GemKind } from "@/lib/gems/catalog";
@@ -37,10 +36,10 @@ const AISLES: { kind: Aisle; label: string }[] = [
   { kind: "kit", label: "Kit" },
 ];
 
-const EXAMPLE: CardFace = { rank: 6, number: 85, shirtName: "You", shirtNumber: 10, jersey: "plain", logo: "futero", colour: "black" };
+const EXAMPLE: CardFace = { rank: 6, number: 85, shirtName: "You", shirtNumber: 10, jersey: "black", logo: "futero" };
 
 const faceFrom = (c: CardSummary | null): CardFace =>
-  c ? { rank: c.standing.rank, number: c.standing.number, shirtName: c.shirtName, shirtNumber: c.shirtNumber, jersey: c.jersey, logo: c.logo, colour: c.colour } : EXAMPLE;
+  c ? { rank: c.standing.rank, number: c.standing.number, shirtName: c.shirtName, shirtNumber: c.shirtNumber, jersey: c.jersey, logo: c.logo } : EXAMPLE;
 
 export function GemShop() {
   const { mode } = useStore();
@@ -396,9 +395,8 @@ function Thumb({ item, face, name, offer }: { item: GemItem; face: CardFace; nam
         <span className="relative"><Kit club={CLUBS[offer.footballer.clubId]} size={42} /></span>
       </span>
     ) : null;
-  const colour = COLOURS.find((c) => c.id === face.colour) ?? COLOURS[0];
   return item.key.startsWith("jersey:") ? (
-    <span className="w-[72px]"><Jersey main={colour.main} trim={colour.trim ?? "#c9ced6"} ink={colour.ink} pattern={id} number={face.shirtNumber} /></span>
+    <span className="w-[72px]"><Jersey id={id} number={face.shirtNumber} /></span>
   ) : (
     <svg viewBox="0 0 24 24" className="w-12" aria-hidden><path d={LOGO_PATHS[id]} fill="currentColor" fillRule="evenodd" /></svg>
   );

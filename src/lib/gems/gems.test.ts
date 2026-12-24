@@ -51,7 +51,7 @@ describe("the gem catalogue", () => {
 
   it("sells exactly the kit items the card shop leaves to it", () => {
     const kit = GEM_ITEMS.filter((i) => i.kind === "kit").map((i) => i.key).sort();
-    const left = (["jersey", "logo", "colour"] as const).flatMap((s) => SHOP[s].filter((i) => i.gems).map((i) => `${s}:${i.id}`));
+    const left = (["jersey", "logo"] as const).flatMap((s) => SHOP[s].filter((i) => i.gems).map((i) => `${s}:${i.id}`));
     expect(kit).toEqual(left.sort());
   });
 

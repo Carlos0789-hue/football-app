@@ -5,7 +5,6 @@ import { buyCard, fillSquad, releaseCard, saveLineup, type CardView, type MySqua
 import { CoinMark, Icon } from "@/components/icons";
 import { Jersey } from "@/components/card/Jersey";
 import { LocalTime } from "@/components/LocalTime";
-import { COLOURS } from "@/lib/card/shop";
 import { coins } from "@/lib/format";
 import { BENCH_SIZE, levelNeeded, MAX_OWNED, START_BUDGET } from "@/lib/squad/config";
 import { changeFormation, chemistry, FORMATIONS, placeCard, slots, swapCard, type Formation, type Lineup } from "@/lib/squad/lineup";
@@ -59,7 +58,6 @@ export function SquadView({ squad, reload }: { squad: MySquad; reload: () => Pro
   const places = slots(lineup.formation);
   const missing = lineup.starters.filter((id) => !id).length;
   const money = squad.budget + Math.max(0, squad.coins);
-  const colour = COLOURS.find((c) => c.id === squad.team.colour) ?? COLOURS[0];
 
   const show = (next: Open) => {
     setError(null);
@@ -109,7 +107,7 @@ export function SquadView({ squad, reload }: { squad: MySquad; reload: () => Pro
     <div className="pt-4">
       <div className="flex items-center gap-3">
         <span className="w-12 shrink-0">
-          <Jersey main={colour.main} trim={colour.trim ?? "#c9ced6"} ink={colour.ink} pattern={squad.team.jersey} />
+          <Jersey id={squad.team.jersey} small />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-title font-semibold">{squad.team.name}</h2>

@@ -7,7 +7,7 @@ import type { ClanView } from "@/app/actions/clans";
 import { Jersey } from "@/components/card/Jersey";
 import { GemMark, GemPrice } from "@/components/gems/GemMark";
 import { Icon } from "@/components/icons";
-import { COLOURS } from "@/lib/card/shop";
+import { CLAN_COLOURS, clanJerseyId } from "@/lib/card/shop";
 import { BANNERS, CHIPS, CLAN_JERSEYS, STAGES, type ClanItem } from "@/lib/clans/ground";
 import { isLeader } from "@/lib/clans/rules";
 import { euros } from "@/lib/gems/catalog";
@@ -53,7 +53,6 @@ function GroundSheet({ clan, ground, onChange, onClose }: { clan: ClanView; grou
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const leader = isLeader(clan.role);
-  const colour = COLOURS.find((c) => c.id === ground.colour) ?? COLOURS[0];
 
   async function run(work: () => Promise<{ ok: true; value: unknown } | { ok: false; error: string }>, done?: (value: unknown) => string) {
     setBusy(true);
@@ -147,13 +146,13 @@ function GroundSheet({ clan, ground, onChange, onClose }: { clan: ClanView; grou
               <p className="text-caption text-text-secondary">Every member&apos;s card wears it in the clan team.</p>
               {ground.jersey && leader && (
                 <div className="mt-2 flex gap-2" role="group" aria-label="Jersey colour">
-                  {COLOURS.map((c) => (
-                    <button key={c.id} type="button" disabled={busy} aria-label={c.name} aria-pressed={c.id === ground.colour} onClick={() => void dress({ colour: c.id })} className={`h-10 w-10 rounded-full border ${c.id === ground.colour ? "border-text ring-2 ring-text ring-offset-2 ring-offset-surface" : "border-hairline-strong"}`} style={{ background: `linear-gradient(135deg, ${c.main} 60%, ${c.trim ?? "#c9ced6"} 60%)` }} />
+                  {CLAN_COLOURS.map((c) => (
+                    <button key={c.id} type="button" disabled={busy} aria-label={c.name} aria-pressed={c.id === ground.colour} onClick={() => void dress({ colour: c.id })} className={`h-10 w-10 rounded-full border ${c.id === ground.colour ? "border-text ring-2 ring-text ring-offset-2 ring-offset-surface" : "border-hairline-strong"}`} style={{ background: `linear-gradient(135deg, ${c.main} 60%, ${c.trim} 60%)` }} />
                   ))}
                 </div>
               )}
               <ul className="divide-y divide-hairline">
-                {CLAN_JERSEYS.map((j) => row(j, <span className="w-12"><Jersey main={colour.main} trim={colour.trim ?? "#c9ced6"} ink={colour.ink} pattern={id(j)} /></span>))}
+                {CLAN_JERSEYS.map((j) => row(j, <span className="w-12"><Jersey id={clanJerseyId(id(j), ground.colour)} small /></span>))}
               </ul>
             </section>
           </div>

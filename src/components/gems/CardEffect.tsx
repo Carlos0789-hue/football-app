@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CARD_CLIP } from "@/components/card/CardFrame";
 import "./gems.css";
 
 /** Repeatable pseudo-random numbers, so server and browser draw the same picture. */
@@ -13,9 +14,6 @@ export function spread(seed: number, count: number): number[] {
 /** Two decimals: enough for a drawing, and the same text on server and browser. */
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-/** The outside of the card's frame. */
-const OUTLINE = "polygon(21.5% 4.6%, 95.6% 4.6%, 95.6% 80.4%, 77.6% 96.6%, 4.4% 96.6%, 4.4% 19.6%)";
-
 /**
  * Lies over any player card and never changes the card itself. Everything is
  * drawn on a 100 by 140 grid that stretches with the card.
@@ -26,10 +24,10 @@ export function CardEffect({ effect, serial, still = false, children }: { effect
     <div className="@container relative w-full">
       {children}
       {Art && (
-        <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${still ? "gem-still" : ""}`} style={{ clipPath: OUTLINE }}>
+        <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${still ? "gem-still" : ""}`} style={{ clipPath: CARD_CLIP }}>
           <Art />
           {serial != null && (
-            <span className="tabular absolute top-[52cqw] right-[7.6cqw] text-[3.8cqw] leading-none font-semibold tracking-[0.12em] text-white/85 [writing-mode:vertical-rl]">No. {serial}</span>
+            <span className="tabular absolute top-[80cqw] right-[16.5cqw] text-[3.8cqw] leading-none font-semibold tracking-[0.12em] text-white/85 [writing-mode:vertical-rl]">No. {serial}</span>
           )}
         </div>
       )}

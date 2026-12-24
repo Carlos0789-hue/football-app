@@ -6,7 +6,6 @@ import { rivalSquad, teamLeaderboard, type TeamPeriod, type TeamRow, type TeamSc
 import { Jersey } from "@/components/card/Jersey";
 import { PlayerName } from "@/components/gems/Player";
 import { Icon } from "@/components/icons";
-import { COLOURS } from "@/lib/card/shop";
 import { flag } from "./Footballer";
 import { Pitch } from "./Pitch";
 import { Sheet } from "./Sheet";
@@ -14,8 +13,7 @@ import { Sheet } from "./Sheet";
 type Board = Awaited<ReturnType<typeof teamLeaderboard>>;
 
 function Kit({ row }: { row: TeamRow }) {
-  const c = COLOURS.find((x) => x.id === row.colour) ?? COLOURS[0];
-  return <Jersey main={c.main} trim={c.trim ?? "#c9ced6"} ink={c.ink} pattern={row.jersey} />;
+  return <Jersey id={row.jersey} small />;
 }
 
 /** Ranks teams by the points their eleven scored, not by coins. With `clanId`, only that clan's members, week by week. */

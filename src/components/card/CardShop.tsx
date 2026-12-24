@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { wearItem, type MyCard } from "@/app/actions/card";
 import { RANKS } from "@/lib/card/ranks";
-import { COLOURS, offerFor, SHOP, type ShopItem, type Slot } from "@/lib/card/shop";
+import { offerFor, SHOP, type ShopItem, type Slot } from "@/lib/card/shop";
 import { coins } from "@/lib/format";
 import { GemMark } from "@/components/gems/GemMark";
 import { Icon } from "@/components/icons";
@@ -17,7 +17,6 @@ import { PlayerCard } from "./PlayerCard";
 const AISLES: { slot: Slot; label: string }[] = [
   { slot: "jersey", label: "Jerseys" },
   { slot: "logo", label: "Logos" },
-  { slot: "colour", label: "Colours" },
 ];
 
 export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise<void> }) {
@@ -70,14 +69,12 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
     }
   }
 
-  const colour = COLOURS.find((c) => c.id === card.colour) ?? COLOURS[0];
-  const light = RANKS[card.standing.rank].light;
   return (
     <div className="animate-rise pt-4">
       <div className="mx-auto w-[190px]">
         <PlayerCard face={{ ...faceOf(card), [slot]: chosen.id }} />
       </div>
-      <div className="mt-3 grid grid-cols-3 gap-2">
+      <div className="mt-3 grid grid-cols-2 gap-2">
         {AISLES.map((a) => (
           <button
             key={a.slot}
@@ -95,9 +92,7 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
         ))}
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2.5">
-        {items.map((item) => {
-          const c = slot === "colour" ? (COLOURS.find((x) => x.id === item.id) ?? COLOURS[0]) : colour;
-          return (
+        {items.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -114,14 +109,13 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
                     <path d={LOGO_PATHS[item.id]} fill="currentColor" fillRule="evenodd" />
                   </svg>
                 ) : (
-                  <Jersey main={c.main} trim={c.trim ?? light} ink={c.ink} pattern={slot === "jersey" ? item.id : card.jersey} number={card.shirtNumber} />
+                  <Jersey id={item.id} number={card.shirtNumber} />
                 )}
               </span>
               <span className="text-caption font-semibold">{item.name}</span>
               <span className="tabular text-micro text-text-secondary">{status(item)}</span>
             </button>
-          );
-        })}
+        ))}
       </div>
       {error && <p className="mt-3 text-caption text-loss" role="alert">{error}</p>}
       {offer.kind === "gems" ? (

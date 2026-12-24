@@ -54,7 +54,14 @@ export const GEM_ITEMS: GemItem[] = [
   item("name", "name:cherry", "Cherry", 200, "Dark red into blossom."),
   item("name", "name:sand", "Sand", 200, "Warm, pale and calm."),
 
-  item("kit", "jersey:shards", "Shards jersey", 400, "A jersey for your card and your team."),
+  item("kit", "jersey:contour", "Contour jersey", 600, "Drawn like a hiking map."),
+  item("kit", "jersey:dazzle", "Dazzle jersey", 600, "Sharp zigzags, black on white."),
+  item("kit", "jersey:petals", "Petals jersey", 700, "Blossom gathering at the hem."),
+  item("kit", "jersey:tide", "Tide jersey", 700, "Layers of deep water."),
+  item("kit", "jersey:carbon", "Carbon jersey", 700, "Woven carbon with red sides."),
+  item("kit", "jersey:dusk", "Dusk jersey", 800, "The last light of the evening."),
+  item("kit", "jersey:glacier", "Glacier jersey", 800, "Cracked ice under fresh snow."),
+  item("kit", "jersey:ember", "Ember jersey", 1000, "Glowing cracks in black stone."),
   item("kit", "logo:hex", "Hex logo", 200, "A logo for your card."),
 
   item("celebration", "celebration:tape", "Ticker tape", 300, "Paper rains down from the stands."),

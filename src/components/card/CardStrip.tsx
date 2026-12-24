@@ -37,8 +37,8 @@ export function CardStrip() {
           <PlayerCard
             face={
               card
-                ? { rank: card.standing.rank, number: card.standing.number, shirtName: card.shirtName, shirtNumber: card.shirtNumber, jersey: card.jersey, logo: card.logo, colour: card.colour }
-                : { rank: 0, number: 54, shirtName: "You", shirtNumber: 10, jersey: "plain", logo: "futero", colour: "black" }
+                ? { rank: card.standing.rank, number: card.standing.number, shirtName: card.shirtName, shirtNumber: card.shirtNumber, jersey: card.jersey, logo: card.logo }
+                : { rank: 0, number: 54, shirtName: "You", shirtNumber: 10, jersey: "black", logo: "futero" }
             }
           />
         </MyCardEffect>

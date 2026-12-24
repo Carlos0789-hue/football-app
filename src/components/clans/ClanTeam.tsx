@@ -13,7 +13,7 @@ import { CaptainMark, CrownMark, SectionLabel } from "./ui";
 const LINE_NAMES = ["Attack", "Midfield", "Defence", "Goal"];
 
 /** The jersey the clan bought for everybody; it goes over each member's own. */
-type ClanJersey = { jersey: string; colour: string };
+type ClanJersey = { jersey: string };
 
 /** Two views: the clan team, and the weekly competition between the members' own football teams. */
 export function ClanTeam({ clan, jersey }: { clan: ClanView; jersey?: ClanJersey }) {

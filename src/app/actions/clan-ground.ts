@@ -3,7 +3,7 @@
 import { clanError } from "@/lib/clans/errors";
 import { clanItem, MIN_CHIP } from "@/lib/clans/ground";
 import { call, currentUser, isId, rows, type Done } from "@/lib/clans/server";
-import { COLOURS } from "@/lib/card/shop";
+import { CLAN_COLOURS } from "@/lib/card/shop";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface GroundItem {
@@ -71,6 +71,6 @@ export async function takeBack(clanId: string, key: string): Promise<Done<number
 }
 
 export async function dressClan(clanId: string, look: { banner: string | null; jersey: string | null; colour: string }): Promise<Done> {
-  if (!isId(clanId) || !COLOURS.some((c) => c.id === look.colour)) return { ok: false, error: clanError("") };
+  if (!isId(clanId) || !CLAN_COLOURS.some((c) => c.id === look.colour)) return { ok: false, error: clanError("") };
   return call("clan_dress", { p_clan: clanId, p_banner: look.banner, p_jersey: look.jersey, p_colour: look.colour });
 }

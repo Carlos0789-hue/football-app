@@ -179,7 +179,6 @@ interface TeamRow {
   total: number;
   jersey: string | null;
   logo: string | null;
-  colour: string | null;
   placed: number;
   won: number;
 }
@@ -221,7 +220,7 @@ export async function loadClan(clanId: string): Promise<ClanView | null> {
       style: t.style,
       card: place && {
         rank: place.rank, number: place.number, shirtName: t.shirt_name, shirtNumber: t.shirt_number,
-        jersey: t.jersey ?? "plain", logo: t.logo ?? "futero", colour: t.colour ?? "black", stats: t.stats,
+        jersey: t.jersey ?? "black", logo: t.logo ?? "futero", stats: t.stats,
       },
       placed: Number(t.placed),
       won: Number(t.won),

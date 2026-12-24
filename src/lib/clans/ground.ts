@@ -23,7 +23,7 @@ export const BANNERS: ClanItem[] = [
   item("banner", "rays", "Rays", 1_800),
   item("banner", "waves", "Waves", 1_800),
 ];
-/** The patterns of the card shop, worn by everybody in the clan team. */
+/** Patterns in the clan's own colour, worn by everybody in the clan team. */
 export const CLAN_JERSEYS: ClanItem[] = [
   item("jersey", "plain", "Classic", 1_000),
   item("jersey", "hoops", "Hoops", 1_500),

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { dropInvite, joinClan, loadClan, type ClanView } from "@/app/actions/clans";
 import { loadClanGround, type ClanGround as Ground } from "@/app/actions/clan-ground";
 import { Icon } from "@/components/icons";
+import { clanJerseyId } from "@/lib/card/shop";
 import { CLAN_SIZE } from "@/lib/clans/rules";
 import { useStore } from "@/state/store";
 import { ClanChat } from "./ClanChat";
@@ -93,7 +94,7 @@ export function ClanScreen({ id }: { id: string }) {
       )}
 
       {shown === "Chat" && <ClanChat clan={clan} onNews={load} />}
-      {shown === "Team" && <ClanTeam clan={clan} jersey={ground?.jersey ? { jersey: ground.jersey, colour: ground.colour } : undefined} />}
+      {shown === "Team" && <ClanTeam clan={clan} jersey={ground?.jersey ? { jersey: clanJerseyId(ground.jersey, ground.colour) } : undefined} />}
       {shown === "War" && <ClanWar clanId={clan.id} />}
       {shown === "Pot" && <ClanPot clanId={clan.id} />}
       {shown === "Members" && <ClanMembers clan={clan} onChange={load} />}
