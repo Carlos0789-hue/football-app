@@ -1,0 +1,160 @@
+import { describe, expect, it } from "vitest";
+import { checkDetails } from "./details";
+import { lastPlace, RANKS, standing } from "./ranks";
+import { jerseyOf, offerFor, SHOP } from "./shop";
+import { cardStats, START_SCORE, startStats, type CardEvent } from "./stats";
+
+const DAY = 86_400_000;
+/** Monday 4 January 2027, 12:00 UTC. */
+const MONDAY = Date.UTC(2027, 0, 4, 12);
+const [PACE, DRIBBLING, PASSING, SHOOTING, DEFENDING, PHYSICAL] = [0, 1, 2, 3, 4, 5];
+
+const bet = (day: number, result: CardEvent["result"], odds: number, more: Partial<CardEvent> = {}): CardEvent => ({
+  kind: "bet",
+  result,
+  placedAt: MONDAY + day * DAY,
+  at: MONDAY + day * DAY + 3_600_000,
+  odds,
+  legs: 1,
+  ...more,
+});
+const during = MONDAY + 2 * DAY;
+
+describe("starting style", () => {
+  it("lifts the two chosen stats and gives everyone the same total", () => {
+    expect(startStats("winger")).toEqual([62, 62, 50, 50, 50, 50]);
+    expect(startStats("playmaker")).toEqual([50, 50, 62, 62, 50, 50]);
+    expect(startStats("defender")).toEqual([50, 50, 50, 50, 62, 62]);
+    for (const s of ["winger", "playmaker", "defender"] as const) expect(cardStats(s, [], during).score).toBe(START_SCORE);
+  });
+});
+
+describe("results raise the matching stat", () => {
+  it("long odds raise shooting", () => {
+    const r = cardStats("winger", [bet(0, "won", 4.5)], during);
+    expect(r.stats[SHOOTING]).toBe(51);
+    expect(r.bars[SHOOTING]).toBe(40);
+    expect(r.bars[PACE]).toBe(25);
+    expect(r.stats[DEFENDING]).toBe(50);
+  });
+  it("short odds raise defending, combos dribbling, friends passing", () => {
+    expect(cardStats("winger", [bet(0, "won", 1.6)], during).bars[DEFENDING]).toBe(36);
+    expect(cardStats("winger", [bet(0, "won", 6, { legs: 3 })], during).stats[DRIBBLING]).toBe(64);
+    expect(cardStats("winger", [bet(0, "won", 2, { kind: "friend", opponent: "a" })], during).bars[PASSING]).toBe(80);
+  });
+  it("a profitable week raises physical once it has ended", () => {
+    const week = [bet(0, "won", 2.5), bet(1, "lost", 2), bet(2, "won", 2)];
+    expect(cardStats("winger", week, MONDAY + 3 * DAY).stats[PHYSICAL]).toBe(50);
+    expect(cardStats("winger", week, MONDAY + 7 * DAY).stats[PHYSICAL]).toBe(51);
+    expect(cardStats("winger", [bet(0, "lost", 2.5), bet(1, "lost", 2), bet(2, "won", 2)], MONDAY + 7 * DAY).stats[PHYSICAL]).toBe(50);
+  });
+});
+
+describe("fair play", () => {
+  it("a loss empties part of a bar but never takes a point", () => {
+    const up = [bet(0, "won", 3.5)];
+    const before = cardStats("winger", up, during);
+    expect(before.stats[SHOOTING]).toBe(51);
+    const after = cardStats("winger", [...up, ...Array.from({ length: 4 }, () => bet(1, "lost", 3))], during);
+    expect(after.stats).toEqual(before.stats);
+    expect(after.bars[SHOOTING]).toBe(0);
+  });
+  it("only the first three bets of a day count, including void and cashed out ones", () => {
+    const three = [0, 1, 2].map((i) => bet(0, "lost", 2, { placedAt: MONDAY + i }));
+    const late = bet(0, "won", 9, { placedAt: MONDAY + 10 });
+    expect(cardStats("winger", [...three, late], during).score).toBe(START_SCORE);
+    const voids = three.map((e) => ({ ...e, result: "none" as const }));
+    expect(cardStats("winger", [...voids, late], during).score).toBe(START_SCORE);
+  });
+  it("gives a member who bets more than the free limit the same card", () => {
+    const free = Array.from({ length: 90 }, (_, i) => bet(Math.floor(i / 3), i % 4 ? "won" : "lost", 2.5, { placedAt: MONDAY + Math.floor(i / 3) * DAY + i }));
+    const extra = Array.from({ length: 60 }, (_, i) => bet(i % 30, "won", 5, { placedAt: MONDAY + (i % 30) * DAY + 1_000 + i }));
+    const now = MONDAY + 40 * DAY;
+    expect(cardStats("winger", [...free, ...extra], now)).toEqual(cardStats("winger", free, now));
+  });
+  it("counts friend bets separately, three a day", () => {
+    const bets = [0, 1, 2].map((i) => bet(0, "won", 2.5, { placedAt: MONDAY + i }));
+    const friend = (i: number) => bet(0, "won", 2, { kind: "friend", opponent: `f${i}`, placedAt: MONDAY + 10 + i });
+    const three = cardStats("winger", [...bets, friend(0), friend(1), friend(2)], during);
+    expect(three.stats[PASSING]).toBe(52);
+    expect(cardStats("winger", [...bets, friend(0), friend(1), friend(2), friend(3)], during)).toEqual(three);
+  });
+  it("starts a new day at midnight in Madrid", () => {
+    const at = (h: number, m: number) => bet(0, "won", 2.5, { placedAt: Date.UTC(2027, 0, 4, h, m) });
+    const before = [at(22, 0), at(22, 20), at(22, 40)];
+    expect(cardStats("winger", [...before, at(22, 50)], during)).toEqual(cardStats("winger", before, during));
+    expect(cardStats("winger", [...before, at(23, 10)], during).score).toBeGreaterThan(cardStats("winger", before, during).score);
+  });
+  it("counts one win per friend per day", () => {
+    const win = (i: number, opponent: string) => bet(0, "won", 2, { kind: "friend", opponent, placedAt: MONDAY + i });
+    const one = cardStats("winger", [win(0, "a")], during);
+    expect(cardStats("winger", [win(0, "a"), win(1, "a")], during)).toEqual(one);
+    expect(cardStats("winger", [win(0, "a"), win(1, "b")], during).score).toBeGreaterThan(one.score);
+  });
+  it("near-certain odds barely help and build no streak", () => {
+    const r = cardStats("winger", [bet(0, "won", 1.05)], during);
+    expect(r.bars[PACE]).toBe(0);
+    expect(r.bars[DEFENDING]).toBeLessThanOrEqual(3);
+  });
+  it("gives the same card whatever order the bets arrive in, and never passes 99", () => {
+    const many = Array.from({ length: 4_000 }, (_, i) => bet(Math.floor(i / 5), i % 4 ? "won" : "lost", 1.4 + (i % 7), { placedAt: MONDAY + Math.floor(i / 5) * DAY + i, legs: 1 + (i % 3) }));
+    const r = cardStats("defender", many, MONDAY + 900 * DAY);
+    expect(cardStats("defender", [...many].reverse(), MONDAY + 900 * DAY)).toEqual(r);
+    expect(Math.max(...r.stats)).toBeLessThanOrEqual(99);
+  });
+});
+
+describe("ranks", () => {
+  it("shares the ladder out by place, at any size", () => {
+    const names = (total: number, places: number[]) => places.map((p) => RANKS[standing(p, total, true).rank].name);
+    expect(names(100_000, [1, 1_000, 1_001, 4_000, 8_000, 45_000, 80_000, 80_001])).toEqual(["Global Elite", "Global Elite", "Champion", "Champion", "Master", "Skilled", "Amateur", "Starter"]);
+    expect(names(50, [1, 2, 3, 4, 50])).toEqual(["Global Elite", "Champion", "Master", "Master", "Starter"]);
+  });
+  it("keeps a player who hasn't earned anything at Starter", () => {
+    expect(standing(1, 1, false)).toMatchObject({ rank: 0, number: 54 });
+  });
+  it("shows a number inside the rank's own range that rises with the place", () => {
+    for (const total of [1, 7, 50, 1_234]) {
+      let last = 100;
+      for (let p = 1; p <= total; p++) {
+        const s = standing(p, total, true);
+        expect(s.number).toBeGreaterThanOrEqual(RANKS[s.rank].number);
+        expect(s.number).toBeLessThan(RANKS[s.rank + 1]?.number ?? 100);
+        expect(s.number).toBeLessThanOrEqual(last);
+        last = s.number;
+      }
+    }
+  });
+  it("has no rounding slips at the edges", () => {
+    expect(lastPlace(7, 50)).toBe(4);
+    expect(lastPlace(6, 50)).toBe(7);
+  });
+});
+
+describe("setup and shop", () => {
+  it("tidies names and rejects bad ones", () => {
+    expect(checkDetails({ shirtName: "  Müller ", shirtNumber: 7, teamName: "Los  Reyes 7" })).toEqual({ ok: true, details: { shirtName: "Müller", shirtNumber: 7, teamName: "Los Reyes 7" } });
+    for (const bad of [
+      { shirtName: "", shirtNumber: 7, teamName: "Reyes" },
+      { shirtName: "<b>x</b>", shirtNumber: 7, teamName: "Reyes" },
+      { shirtName: "Carl", shirtNumber: 0, teamName: "Reyes" },
+      { shirtName: "Carl", shirtNumber: NaN, teamName: "Reyes" },
+      { shirtName: "Carl", shirtNumber: 7, teamName: "ab" },
+    ])
+      expect(checkDetails(bad).ok).toBe(false);
+  });
+  it("sells, gives and locks items by the rules", () => {
+    const item = (id: string) => [...SHOP.jersey, ...SHOP.logo].find((i) => i.id === id)!;
+    expect(offerFor("logo", item("star"), [], 0)).toEqual({ kind: "buy", price: 200 });
+    expect(offerFor("logo", item("star"), ["logo:star"], 0)).toEqual({ kind: "wear" });
+    expect(offerFor("logo", item("wing"), [], 6)).toEqual({ kind: "locked", rank: 7 });
+    expect(offerFor("logo", item("wing"), [], 7)).toEqual({ kind: "wear" });
+    expect(offerFor("logo", item("wing"), ["logo:wing"], 0)).toEqual({ kind: "wear" });
+    expect(offerFor("logo", item("hex"), [], 9)).toEqual({ kind: "later" });
+  });
+  it("offers every jersey for free and falls back to black", () => {
+    for (const j of SHOP.jersey) expect(offerFor("jersey", j, [], 0)).toEqual({ kind: "wear" });
+    expect(jerseyOf("navy").id).toBe("navy");
+    expect(jerseyOf("plain").id).toBe("black");
+  });
+});
