@@ -46,6 +46,8 @@ export interface CardView {
   /** Price change after the last gameweek, in percent. */
   change: number;
   special: string | null;
+  /** Multiplies the coins from this card's points: 1 for normal cards. */
+  multiplier: number;
 }
 
 export interface OwnedCard extends CardView {
@@ -147,9 +149,9 @@ function today(c: Card) {
 }
 
 function view(c: Card): CardView {
-  const { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, special } = c;
+  const { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, special, multiplier } = c;
   const t = today(c);
-  return { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, ...t, tier: tierOf(t.rating), special };
+  return { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, ...t, tier: tierOf(t.rating), special, multiplier };
 }
 
 async function readTeam(admin: Admin, userId: string): Promise<MySquad["team"] | null> {

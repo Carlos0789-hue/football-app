@@ -16,6 +16,16 @@ export function Rating({ card, className = "" }: { card: Pick<CardView, "rating"
   return <span className={`tabular font-display font-extrabold ${TIER_TEXT[card.tier]} ${className}`}>{card.rating}</span>;
 }
 
+/** How many times the coins a special card earns. Sits on the corner of its shirt. */
+export function Multiplier({ card }: { card: Pick<CardView, "multiplier"> }) {
+  if (card.multiplier <= 1) return null;
+  return (
+    <span className="tabular absolute -bottom-1 -left-1.5 rounded-full bg-gold px-1.5 text-[10px] leading-4 font-bold text-bg" aria-label={`${card.multiplier} times the coins`}>
+      {card.multiplier}×
+    </span>
+  );
+}
+
 export function Price({ value, className = "" }: { value: number; className?: string }) {
   return (
     <span className={`tabular inline-flex items-center gap-1 font-semibold ${className}`}>
@@ -56,6 +66,7 @@ export function Tile({
     <span className={`flex w-full flex-col items-center ${dim ? "opacity-45" : ""}`}>
       <span className={`relative grid h-[52px] w-[50px] place-items-center rounded-[var(--radius-sm)] ${card.special ? "bg-gold-soft ring-1 ring-gold" : "bg-bg/70"}`}>
         <Kit club={CLUBS[card.clubId]} size={34} />
+        <Multiplier card={card} />
         <Rating card={card} className="absolute top-0.5 left-1 text-micro" />
         {captain && <span className="absolute -top-1.5 -right-1.5 grid h-[18px] w-[18px] place-items-center rounded-full bg-text text-[10px] leading-none font-bold text-bg" aria-label="Captain">C</span>}
         {mark && <span className={`absolute -right-1.5 -bottom-1 rounded-full px-1 text-[9px] font-bold ${mark === "on" ? "bg-win text-bg" : "bg-loss text-bg"}`}>{mark === "on" ? "IN" : "OUT"}</span>}
@@ -92,8 +103,9 @@ export function EmptyTile({ label }: { label: string }) {
 export function Row({ card, detail, children }: { card: CardView; detail?: ReactNode; children?: ReactNode }) {
   return (
     <span className="flex w-full items-center gap-3 py-2.5 text-left">
-      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] ${card.special ? "bg-gold-soft ring-1 ring-gold" : "bg-surface-raised"}`}>
+      <span className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-sm)] ${card.special ? "bg-gold-soft ring-1 ring-gold" : "bg-surface-raised"}`}>
         <Kit club={CLUBS[card.clubId]} size={28} />
+        <Multiplier card={card} />
       </span>
       <Rating card={card} className="w-6 shrink-0 text-title" />
       <span className="min-w-0 flex-1">

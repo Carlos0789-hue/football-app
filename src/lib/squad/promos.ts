@@ -1,4 +1,5 @@
 import { rng } from "../data/simulate";
+import { HARDEST_COINS, SPECIAL_COINS } from "./config";
 import { gameweek, openGameweek } from "./gameweeks";
 import { allFootballers, type Footballer } from "./players";
 
@@ -22,6 +23,8 @@ export interface PromoCard {
   playerId: string;
   rating: number;
   challenge: PromoChallenge;
+  /** Multiplies the coins from this card's points. */
+  multiplier: number;
 }
 
 export interface GemEdition {
@@ -71,7 +74,7 @@ export function promo(n: number): Promo | undefined {
     used.add(p.clubId);
     return p;
   };
-  const card = (p: Footballer, challenge: PromoChallenge): PromoCard => ({ id: `p${n}~${p.id}`, playerId: p.id, rating: Math.min(99, p.rating + BOOST), challenge });
+  const card = (p: Footballer, challenge: PromoChallenge, multiplier = SPECIAL_COINS): PromoCard => ({ id: `p${n}~${p.id}`, playerId: p.id, rating: Math.min(99, p.rating + BOOST), challenge, multiplier });
   const edition = (p: Footballer): GemEdition => ({ id: `e${n}~${p.id}`, playerId: p.id });
   const made: Promo = {
     number: n,
@@ -80,7 +83,7 @@ export function promo(n: number): Promo | undefined {
     until: last.deadline,
     gameweeks: [n * 2 - 2, n * 2 - 1].filter((g) => g > 0),
     cards: [
-      card(pick(84, 87), HARDEST),
+      card(pick(84, 87), HARDEST, HARDEST_COINS),
       card(pick(81, 83), BETTING[(n - 1) % BETTING.length]),
       card(pick(78, 80), TEAM[(n - 1) % TEAM.length]),
     ],

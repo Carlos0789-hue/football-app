@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { cardViews, type CardView, type GameweekResult } from "@/app/actions/squad";
 import { Icon } from "@/components/icons";
+import { coins } from "@/lib/format";
 import { Price } from "./Footballer";
 import { Pitch } from "./Pitch";
 import { Sheet } from "./Sheet";
@@ -57,6 +58,12 @@ export function Results({ results, known }: { results: GameweekResult[]; known: 
               <span className="text-heading font-semibold text-text">{open.result.score.points}</span> pts{open.result.score.chemistryPoints > 0 && `, ${open.result.score.chemistryPoints} from chemistry`}
             </p>
           </div>
+          {open.result.score.coins > 0 && (
+            <p className="tabular -mt-2 mb-4 text-caption text-text-secondary">
+              <Price value={open.result.score.coins} /> {open.result.final ? "earned" : "so far"}
+              {open.result.score.bonusCoins > 0 && <span className="text-gold">, {coins(open.result.score.bonusCoins)} of them from special cards</span>}
+            </p>
+          )}
           <Pitch lineup={open.result.lineup} cards={open.cards} score={open.result.score} />
         </Sheet>
       )}
