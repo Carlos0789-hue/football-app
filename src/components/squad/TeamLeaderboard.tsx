@@ -12,17 +12,17 @@ import { TeamJersey } from "./TeamJersey";
 
 type Board = Awaited<ReturnType<typeof teamLeaderboard>>;
 
-/** Ranks teams by the points their eleven scored, not by coins. */
-export function TeamLeaderboard() {
-  const [scope, setScope] = useState<TeamScope>("world");
-  const [period, setPeriod] = useState<TeamPeriod>("season");
+/** Ranks teams by the points their eleven scored, not by coins. With `clanId`, only that clan's members, week by week. */
+export function TeamLeaderboard({ clanId }: { clanId?: string }) {
+  const [scope, setScope] = useState<TeamScope>(clanId ? "clan" : "world");
+  const [period, setPeriod] = useState<TeamPeriod>(clanId ? "week" : "season");
   const [board, setBoard] = useState<Board | null>(null);
   const [failed, setFailed] = useState(false);
   const [open, setOpen] = useState<{ row: TeamRow; squad: NonNullable<Awaited<ReturnType<typeof rivalSquad>>> } | null>(null);
 
   useEffect(() => {
     let gone = false;
-    teamLeaderboard(scope, period)
+    teamLeaderboard(scope, period, clanId)
       .then((b) => {
         if (gone) return;
         setBoard(b);
@@ -32,7 +32,7 @@ export function TeamLeaderboard() {
     return () => {
       gone = true;
     };
-  }, [scope, period]);
+  }, [scope, period, clanId]);
 
   const pick = <T,>(set: (v: T) => void, v: T) => {
     setBoard(null);
@@ -48,16 +48,16 @@ export function TeamLeaderboard() {
   const month = board ? new Date(board.month).toLocaleDateString("en-GB", { month: "long" }) : "";
 
   return (
-    <div className="mx-auto max-w-[560px] px-5 pt-4">
-      <div role="tablist" className="grid grid-cols-3 rounded-full bg-surface p-1 text-caption font-semibold">
+    <div className={clanId ? "" : "mx-auto max-w-[560px] px-5 pt-4"}>
+      {!clanId && <div role="tablist" className="grid grid-cols-3 rounded-full bg-surface p-1 text-caption font-semibold">
         {(["world", "country", "friends"] as const).map((t) => (
           <button key={t} role="tab" type="button" aria-selected={scope === t} onClick={() => scope !== t && pick(setScope, t)} className={`h-9 rounded-full capitalize transition-colors ${scope === t ? "bg-text text-bg" : "text-text-secondary"}`}>
             {t}
           </button>
         ))}
-      </div>
+      </div>}
       <div className="mt-3 flex justify-center gap-5 text-caption font-semibold">
-        {(["season", "week"] as const).map((p) => (
+        {(clanId ? (["week", "season"] as const) : (["season", "week"] as const)).map((p) => (
           <button key={p} type="button" aria-pressed={period === p} onClick={() => period !== p && pick(setPeriod, p)} className={`h-9 border-b-2 ${period === p ? "border-text" : "border-transparent text-text-secondary"}`}>
             {p === "season" ? (month ? `${month} season` : "This season") : board?.gameweek ? `Gameweek ${board.gameweek}` : "This gameweek"}
           </button>
@@ -102,6 +102,21 @@ export function TeamLeaderboard() {
             </li>
           ))}
         </ol>
+      )}
+
+      {clanId && board && !failed && (
+        <div className="mt-5 space-y-2 text-caption text-text-secondary">
+          {board.winner && (
+            <p className="flex items-center gap-2">
+              <span className="text-gold"><Icon name="trophy" size={16} /></span>
+              <span>Gameweek {board.winner.gameweek} winner: <b className="text-text">{board.winner.usernames.join(" and ")}</b>, {board.winner.points} points</span>
+            </p>
+          )}
+          <p>
+            Every member&apos;s own football team, ranked by points. Members without a team aren&apos;t in the table.{" "}
+            <Link href="/team" className="font-semibold text-text underline underline-offset-4">Your team</Link>
+          </p>
+        </div>
       )}
 
       {open && (

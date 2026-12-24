@@ -30,6 +30,8 @@ export function BetSlip() {
   useEffect(() => setOpen(false), [path]);
 
   if (path.startsWith("/legal")) return null;
+  // Chats and clan pages have their own bar at the bottom; the slip would cover the message field.
+  if (path.startsWith("/community/clans/") || path.startsWith("/community/chat/")) return null;
 
   if (done && open) {
     return (

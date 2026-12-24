@@ -9,6 +9,7 @@ import { rivalsFrom } from "@/lib/social/rivals";
 import { closeLastSeason } from "@/app/actions/season";
 import { daysLeft } from "@/lib/season/pass";
 import { useStore } from "@/state/store";
+import { ClanRanking } from "./clans/ClanRanking";
 import { Icon } from "./icons";
 
 interface Row {
@@ -21,7 +22,7 @@ interface Row {
   profit: number;
 }
 
-type Tab = "world" | "country" | "friends";
+type Tab = "world" | "country" | "friends" | "clans";
 
 function flag(cc: string | null) {
   if (!cc || cc.length !== 2) return "";
@@ -54,6 +55,7 @@ export function LeaderboardView() {
   }, [mode]);
 
   useEffect(() => {
+    if (tab === "clans") return;
     let supabase;
     try {
       supabase = createClient();
@@ -80,13 +82,13 @@ export function LeaderboardView() {
       });
   }, [tab, me, rivals]);
 
-  const top = rows?.slice(0, 3) ?? [];
-  const rest = rows?.slice(3) ?? [];
+  const top = tab === "clans" ? [] : (rows?.slice(0, 3) ?? []);
+  const rest = tab === "clans" ? [] : (rows?.slice(3) ?? []);
 
   return (
     <div className="mx-auto max-w-[560px] px-5 pt-4">
-      <div role="tablist" className="grid grid-cols-3 rounded-full bg-surface p-1 text-caption font-semibold">
-        {(["world", "country", "friends"] as const).map((t) => (
+      <div role="tablist" className="grid grid-cols-4 rounded-full bg-surface p-1 text-caption font-semibold">
+        {(["world", "country", "friends", "clans"] as const).map((t) => (
           <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-9 rounded-full capitalize transition-colors ${tab === t ? "bg-text text-bg" : "text-text-secondary"}`}>
             {t}
           </button>
@@ -96,11 +98,14 @@ export function LeaderboardView() {
         <span className="inline-flex items-center gap-2 font-semibold"><Icon name="swords" size={15} className="text-gold" /> Ranked Duels</span>
         <span className="inline-flex items-center gap-0.5 text-text-secondary">Leagues and trophies <Icon name="chevronRight" size={14} /></span>
       </Link>
-      <p className="mt-3 text-center text-micro text-text-tertiary">{month} · ranked by coins won from betting · 3 bets to qualify</p>
+      {tab !== "clans" && (
+        <p className="mt-3 text-center text-micro text-text-tertiary">{month} · ranked by coins won from betting · 3 bets to qualify</p>
+      )}
 
-      {rows === null && <div className="h-60" />}
+      {tab === "clans" && <ClanRanking />}
+      {tab !== "clans" && rows === null && <div className="h-60" />}
 
-      {rows !== null && rows.length === 0 && (
+      {tab !== "clans" && rows !== null && rows.length === 0 && (
         <div className="py-16 text-center">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-gold/40 text-gold">
             <Icon name="trophy" size={26} />

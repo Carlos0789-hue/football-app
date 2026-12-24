@@ -6,7 +6,9 @@ import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { Icon } from "@/components/icons";
 import { levelFor } from "@/lib/progress/levels";
+import { ClubCard } from "@/components/clans/ClubCard";
 import { PlayLimits } from "@/components/PlayLimits";
+import { COUNTRIES } from "@/lib/countries";
 
 interface MyProfile {
   username: string;
@@ -17,8 +19,6 @@ interface MyProfile {
   created_at: string;
 }
 
-// Countries offered for the country leaderboard (blocked launch countries left out).
-const COUNTRIES = "AR AT AU BE BG BR CA CH CL CO CZ DE DK EE ES FI FR GB GR HR HU IE IN IS IT JP KR LT LU LV MA MT MX NG NL NO NZ PE PL PT RO RS SE SI SK TR UA US UY ZA".split(" ");
 const INVITE_REWARD = 200;
 const INVITE_CAP = 20;
 
@@ -98,6 +98,8 @@ export function ProfileView() {
           </select>
         </div>
       </dl>
+
+      <ClubCard />
 
       <PlayLimits />
 

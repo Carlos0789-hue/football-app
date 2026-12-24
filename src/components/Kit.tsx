@@ -1,7 +1,7 @@
 import type { Club } from "@/lib/data/competitions";
 
 /** A plain shirt in club colours. Deliberately generic: no crest, no real kit design. */
-export function Kit({ club, size = 32 }: { club: Club; size?: number }) {
+export function Kit({ club, size = 32 }: { club: Pick<Club, "name" | "colors">; size?: number }) {
   const [main, trim] = club.colors;
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" role="img" aria-label={club.name}>
