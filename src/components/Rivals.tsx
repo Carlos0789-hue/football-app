@@ -33,7 +33,8 @@ export function Rivals() {
         <ul className="no-scrollbar -mx-5 flex gap-5 overflow-x-auto px-5">
           {rivals.slice(0, 12).map((r) => (
             <li key={r.username} className="shrink-0">
-              <Link href="/bets?tab=friends" className="pressable flex w-16 flex-col items-center gap-1.5 text-center">
+              {/* Once you have played each other, a rival opens on their trophy cabinet. */}
+              <Link href={r.won + r.lost + r.drawn > 0 ? `/trophies/${r.username}` : "/bets?tab=friends"} className="pressable flex w-16 flex-col items-center gap-1.5 text-center">
                 <span className={`grid h-14 w-14 place-items-center rounded-full border-2 font-display text-title font-bold uppercase ${r.won > r.lost ? "border-win" : r.won < r.lost ? "border-loss" : "border-hairline-strong"}`}>
                   {r.username.charAt(0)}
                 </span>
