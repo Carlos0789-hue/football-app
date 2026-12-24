@@ -86,6 +86,12 @@ function Plinth({ p, w = 44 }: { p: Paint; w?: number }) {
   );
 }
 
+/** A rendered trophy among the drawn ones. */
+function Rendered({ name, p }: { name: "public" | "clan"; p: Paint }) {
+  const won = p.line === TONES.won.line;
+  return <image href={`/cups/trophy-${name}.webp`} x="-2" y="0" width="104" height="121" style={won ? undefined : { filter: "grayscale(1) brightness(0.42)" }} />;
+}
+
 const ink = (p: Paint, width = 1.4) => ({ fill: "none", stroke: p.line, strokeWidth: width, strokeLinecap: "round" as const, strokeLinejoin: "round" as const });
 const handle = (p: Paint, width = 4) => ({ fill: "none", stroke: p.flat, strokeWidth: width, strokeLinecap: "round" as const });
 
@@ -288,6 +294,9 @@ const ART: Record<TrophyId, (p: Paint) => ReactNode> = {
       <Plinth p={p} w={52} />
     </>
   ),
+  // The two cups are renders, see public/cups. Unwon ones are only a dark shape.
+  "public-cup": (p) => <Rendered name="public" p={p} />,
+  "clan-cup": (p) => <Rendered name="clan" p={p} />,
   // A crown
   "clan-crown": (p) => (
     <>

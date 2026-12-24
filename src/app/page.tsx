@@ -3,6 +3,7 @@ import { requestTime } from "@/lib/now";
 import { Suspense } from "react";
 import { CardStrip } from "@/components/card/CardStrip";
 import { ClanStrip } from "@/components/clans/ClanStrip";
+import { CupStrip } from "@/components/cups/CupStrip";
 import { BigMatch } from "@/components/BigMatch";
 import { Header, Wordmark } from "@/components/Header";
 import { Icon } from "@/components/icons";
@@ -21,6 +22,7 @@ export default function Home() {
         <Suspense fallback={<div className="h-[300px] rounded-[var(--radius-lg)] bg-surface" />}>
           <Featured />
         </Suspense>
+        <CupStrip />
         <ClanStrip />
         <Rivals />
         <Link href="/duels" className="pressable flex items-center gap-4 rounded-[var(--radius-md)] border border-hairline p-4">

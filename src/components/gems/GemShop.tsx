@@ -9,6 +9,8 @@ import { FootballerCard } from "@/components/card/FootballerCard";
 import { PlayerCard, type CardFace } from "@/components/card/PlayerCard";
 import { Jersey } from "@/components/card/Jersey";
 import { LOGO_PATHS } from "@/components/card/logos";
+import { Icon } from "@/components/icons";
+import { cupOnSale, TICKET_PRICE } from "@/lib/cups/cups";
 import { LocalTime } from "@/components/LocalTime";
 import { daysUntil, shopChangesAt, todaysShop } from "@/lib/gems/daily";
 import { editionDesign, euros, GEM_ITEMS, idOf, isLookSlot, SPEND_LIMITS, type GemItem, type GemKind } from "@/lib/gems/catalog";
@@ -96,6 +98,7 @@ export function GemShop() {
   const offer = kind === "edition" ? promo?.offers.find((o) => o.item.key === item.key) : undefined;
   const wait = item && now && kind !== "edition" ? daysUntil(item.key, now) : 0;
 
+  const cup = now ? cupOnSale(now) : undefined;
   const face = faceFrom(card);
   const name = shop?.username ?? "yourname";
   const owns = (key: string) => !!shop && key in shop.owned;
@@ -178,6 +181,19 @@ export function GemShop() {
           </p>
         )}
       </div>
+
+      {cup && (
+        <Link href="/cups" className="pressable relative mt-3 flex min-h-[92px] items-center overflow-hidden rounded-[var(--radius-md)] bg-surface">
+          {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size artwork */}
+          <img src={`/cups/${cup.id}-small.webp`} alt="" className="absolute inset-y-0 right-0 h-full w-2/5 object-cover object-[50%_35%]" />
+          <span className="absolute inset-y-0 right-0 w-2/5 bg-gradient-to-r from-surface to-transparent to-60%" />
+          <span className="relative min-w-0 flex-1 p-4">
+            <span className="block font-display text-title font-bold">{cup.name}</span>
+            <span className="tabular block text-caption">Ticket and jersey, <GemPrice value={TICKET_PRICE} size={11} /> ({euros(TICKET_PRICE)})</span>
+          </span>
+          <Icon name="chevronRight" size={18} className="relative mr-4 shrink-0" />
+        </Link>
+      )}
 
       <div role="tablist" aria-label="Gem shop" className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
         {AISLES.map((a) => (
