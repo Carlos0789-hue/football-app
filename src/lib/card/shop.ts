@@ -11,6 +11,10 @@ export interface ShopItem {
   price: number;
   /** Earned by reaching this rank instead of being bought. */
   rank?: number;
+  /** Earned by reaching this player level. */
+  level?: number;
+  /** Earned by finishing this many daily tasks in total. */
+  tasks?: number;
   /** Sold in the gem shop (src/lib/gems/catalog.ts), not for coins. */
   gems?: true;
 }
@@ -25,16 +29,16 @@ export interface JerseyDesign extends ShopItem {
 }
 
 /**
- * The jerseys. Each has two pictures in public/jerseys: <id>.webp (640 px wide)
+ * The jerseys. Everyone starts in black and earns the others. Each has two pictures in public/jerseys: <id>.webp (640 px wide)
  * and <id>-small.webp (160 px), without name and number, which are drawn on top.
  */
 export const JERSEYS: JerseyDesign[] = [
   { id: "black", name: "Black", price: 0, ink: "#f3f3f5" },
-  { id: "white", name: "White", price: 0, ink: "#17171a" },
-  { id: "navy", name: "Navy", price: 0, ink: "#f3f3f5" },
-  { id: "green", name: "Green", price: 0, ink: "#f3f3f5" },
-  { id: "burgundy", name: "Burgundy", price: 0, ink: "#f3f3f5" },
-  { id: "purple", name: "Purple", price: 0, ink: "#f3f3f5" },
+  { id: "white", name: "White", price: 0, level: 3, ink: "#17171a" },
+  { id: "navy", name: "Navy", price: 0, level: 5, ink: "#f3f3f5" },
+  { id: "green", name: "Green", price: 0, tasks: 15, ink: "#f3f3f5" },
+  { id: "burgundy", name: "Burgundy", price: 0, level: 8, ink: "#f3f3f5" },
+  { id: "purple", name: "Purple", price: 0, level: 12, ink: "#f3f3f5" },
   { id: "glacier", name: "Glacier", price: 0, gems: true, ink: "#16303f" },
   { id: "ember", name: "Ember", price: 0, gems: true, ink: "#fff3ea" },
   { id: "contour", name: "Contour", price: 0, gems: true, ink: "#3b2218" },
@@ -83,12 +87,36 @@ export const LOGOS: ShopItem[] = [
 
 export const SHOP: Record<Slot, ShopItem[]> = { jersey: JERSEYS, logo: LOGOS };
 
-export type Offer = { kind: "wear" } | { kind: "buy"; price: number } | { kind: "locked"; rank: number } | { kind: "gems" };
+/** What a player has reached so far. */
+export interface Reached {
+  rank: number;
+  level: number;
+  /** Daily tasks finished in total. */
+  tasks: number;
+}
+
+export type Locked = { kind: "locked"; by: keyof Reached; need: number; have: number };
+export type Offer = { kind: "wear" } | { kind: "buy"; price: number } | Locked | { kind: "gems" };
 
 /** What a player can do with an item. `owned` holds keys such as "logo:star". */
-export function offerFor(slot: Slot, item: ShopItem, owned: string[], currentRank: number): Offer {
+export function offerFor(slot: Slot, item: ShopItem, owned: string[], reached: Reached): Offer {
   if (owned.includes(`${slot}:${item.id}`)) return { kind: "wear" };
   if (item.gems) return { kind: "gems" };
-  if (item.rank !== undefined) return currentRank >= item.rank ? { kind: "wear" } : { kind: "locked", rank: item.rank };
+  for (const by of ["rank", "level", "tasks"] as const) {
+    const need = item[by];
+    if (need !== undefined) return reached[by] >= need ? { kind: "wear" } : { kind: "locked", by, need, have: reached[by] };
+  }
   return item.price > 0 ? { kind: "buy", price: item.price } : { kind: "wear" };
+}
+
+/** What unlocks an item, e.g. "Level 5" or "4 of 15 tasks". */
+export function lockText(o: Locked): string {
+  if (o.by === "rank") return `${RANKS[o.need].name} rank`;
+  return o.by === "level" ? `Level ${o.need}` : `${o.have} of ${o.need} tasks`;
+}
+
+/** The same as a sentence, for the button under an item. */
+export function lockHint(o: Locked): string {
+  if (o.by === "rank") return `Earned at ${RANKS[o.need].name} rank`;
+  return o.by === "level" ? `Reach level ${o.need} (you're level ${o.have})` : `Finish ${o.need - o.have} more daily ${o.need - o.have === 1 ? "task" : "tasks"}`;
 }

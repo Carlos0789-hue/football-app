@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { checkDetails } from "./details";
 import { lastPlace, RANKS, standing } from "./ranks";
 import { BUNDLES, CLAN_JERSEYS } from "../clans/ground";
-import { CLAN_COLOURS, clanJerseyId, jerseyOf, offerFor, SHOP } from "./shop";
+import { CLAN_COLOURS, clanJerseyId, jerseyOf, lockHint, lockText, offerFor, SHOP, type Locked } from "./shop";
 import { cardStats, START_SCORE, startStats, type CardEvent } from "./stats";
 
 const DAY = 86_400_000;
@@ -133,6 +133,8 @@ describe("ranks", () => {
   });
 });
 
+const NEW = { rank: 0, level: 1, tasks: 0 };
+
 describe("setup and shop", () => {
   it("tidies names and rejects bad ones", () => {
     expect(checkDetails({ shirtName: "  Müller ", shirtNumber: 7, teamName: "Los  Reyes 7" })).toEqual({ ok: true, details: { shirtName: "Müller", shirtNumber: 7, teamName: "Los Reyes 7" } });
@@ -147,19 +149,40 @@ describe("setup and shop", () => {
   });
   it("sells, gives and locks items by the rules", () => {
     const item = (id: string) => [...SHOP.jersey, ...SHOP.logo].find((i) => i.id === id)!;
-    expect(offerFor("logo", item("star"), [], 0)).toEqual({ kind: "buy", price: 200 });
-    expect(offerFor("logo", item("star"), ["logo:star"], 0)).toEqual({ kind: "wear" });
-    expect(offerFor("logo", item("wing"), [], 6)).toEqual({ kind: "locked", rank: 7 });
-    expect(offerFor("logo", item("wing"), [], 7)).toEqual({ kind: "wear" });
-    expect(offerFor("logo", item("wing"), ["logo:wing"], 0)).toEqual({ kind: "wear" });
-    expect(offerFor("logo", item("hex"), [], 9)).toEqual({ kind: "gems" });
-    expect(offerFor("logo", item("hex"), ["logo:hex"], 0)).toEqual({ kind: "wear" });
+    expect(offerFor("logo", item("star"), [], NEW)).toEqual({ kind: "buy", price: 200 });
+    expect(offerFor("logo", item("star"), ["logo:star"], NEW)).toEqual({ kind: "wear" });
+    expect(offerFor("logo", item("wing"), [], { ...NEW, rank: 6 })).toEqual({ kind: "locked", by: "rank", need: 7, have: 6 });
+    expect(offerFor("logo", item("wing"), [], { ...NEW, rank: 7 })).toEqual({ kind: "wear" });
+    expect(offerFor("logo", item("wing"), ["logo:wing"], NEW)).toEqual({ kind: "wear" });
+    expect(offerFor("logo", item("hex"), [], { rank: 9, level: 100, tasks: 999 })).toEqual({ kind: "gems" });
+    expect(offerFor("logo", item("hex"), ["logo:hex"], NEW)).toEqual({ kind: "wear" });
   });
-  it("gives six jerseys away, sells the rest for gems and falls back to black", () => {
-    const free = SHOP.jersey.filter((j) => !j.gems);
-    expect(free).toHaveLength(6);
-    for (const j of free) expect(offerFor("jersey", j, [], 0)).toEqual({ kind: "wear" });
-    for (const j of SHOP.jersey.filter((x) => x.gems)) expect(offerFor("jersey", j, [], 9)).toEqual({ kind: "gems" });
+  it("starts everyone in black and unlocks the other jerseys by level and tasks", () => {
+    const wearable = (reached: typeof NEW, owned: string[] = []) => SHOP.jersey.filter((j) => offerFor("jersey", j, owned, reached).kind === "wear").map((j) => j.id);
+    expect(wearable(NEW)).toEqual(["black"]);
+    expect(wearable({ ...NEW, level: 2, tasks: 14 })).toEqual(["black"]);
+    expect(wearable({ ...NEW, level: 5 })).toEqual(["black", "white", "navy"]);
+    expect(wearable({ ...NEW, tasks: 15 })).toEqual(["black", "green"]);
+    expect(wearable({ ...NEW, level: 12, tasks: 15 })).toHaveLength(6);
+    // Bought with gems, or worn before jerseys had to be earned.
+    expect(wearable(NEW, ["jersey:purple"])).toEqual(["black", "purple"]);
+  });
+  it("says what unlocks a jersey", () => {
+    const lock = (id: string, tasks = 0) => offerFor("jersey", jerseyOf(id), [], { ...NEW, tasks }) as Locked;
+    expect(lockText(lock("navy"))).toBe("Level 5");
+    expect(lockText(lock("green", 4))).toBe("4 of 15 tasks");
+    expect(lockHint(lock("navy"))).toBe("Reach level 5 (you're level 1)");
+    expect(lockHint(lock("green", 14))).toBe("Finish 1 more daily task");
+  });
+  it("sells the special jerseys for gems only", () => {
+    const special = SHOP.jersey.filter((j) => j.gems);
+    expect(special).toHaveLength(8);
+    for (const j of special) {
+      expect(offerFor("jersey", j, [], { rank: 9, level: 100, tasks: 999 })).toEqual({ kind: "gems" });
+      expect(offerFor("jersey", j, [`jersey:${j.id}`], NEW)).toEqual({ kind: "wear" });
+    }
+  });
+  it("falls back to black for jerseys we don't know", () => {
     expect(jerseyOf("navy").id).toBe("navy");
     expect(jerseyOf("plain").id).toBe("black");
     expect(jerseyOf(clanJerseyId("hoops", "plum")).id).toBe("clan-hoops-plum");
