@@ -185,8 +185,8 @@ export function GemShop() {
       {cup && (
         <Link href="/cups" className="pressable relative mt-3 flex min-h-[92px] items-center overflow-hidden rounded-[var(--radius-md)] bg-surface">
           {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size artwork */}
-          <img src={`/cups/${cup.id}-small.webp`} alt="" className="absolute inset-y-0 right-0 h-full w-2/3 object-cover object-[50%_35%]" />
-          <span className="absolute inset-y-0 right-0 w-2/3 bg-gradient-to-r from-surface to-transparent to-60%" />
+          <img src={`/cups/${cup.id}-small.webp`} alt="" className="absolute inset-y-0 right-0 h-full w-2/5 object-cover object-[50%_35%]" />
+          <span className="absolute inset-y-0 right-0 w-2/5 bg-gradient-to-r from-surface to-transparent to-60%" />
           <span className="relative min-w-0 flex-1 p-4">
             <span className="block font-display text-title font-bold">{cup.name}</span>
             <span className="tabular block text-caption">Ticket and jersey, <GemPrice value={TICKET_PRICE} size={11} /> ({euros(TICKET_PRICE)})</span>
