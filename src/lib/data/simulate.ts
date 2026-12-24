@@ -10,7 +10,7 @@ import { competitionById, type Fixture } from "./fixtures";
  */
 
 /** Small seeded generator (mulberry32) from a string. */
-function rng(seed: string) {
+export function rng(seed: string) {
   let h = 1779033703 ^ seed.length;
   for (let i = 0; i < seed.length; i++) {
     h = Math.imul(h ^ seed.charCodeAt(i), 3432918353);
@@ -26,7 +26,7 @@ function rng(seed: string) {
   };
 }
 
-function poisson(lambda: number, r: () => number): number {
+export function poisson(lambda: number, r: () => number): number {
   const L = Math.exp(-lambda);
   let k = 0;
   let p = 1;

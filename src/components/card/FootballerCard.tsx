@@ -33,6 +33,7 @@ export function FootballerCard({ face, small, design }: { face: FootballerFace; 
         jersey={{ id: face.jersey, name: face.name, number: face.shirtNumber }}
         label={face.club}
         small={small}
+        low={small}
         corner={<p className="ml-[1.6cqw] font-display text-[7.6cqw] leading-[1.2] font-bold tracking-[0.02em]">{face.position}</p>}
       />
     </div>

@@ -26,12 +26,14 @@ export interface CardFrameProps {
   label: string;
   /** For cards up to about 120 px wide. */
   small?: boolean;
+  /** Small cards only: moves the jersey down, so the rating stands free above it. */
+  low?: boolean;
   /** Replaces the front, e.g. with the stats on the back. */
   children?: ReactNode;
 }
 
 /** One card, for players and footballers alike. Everything is sized from the card's own width. */
-export function CardFrame({ look, number, jersey, corner, label, small, children }: CardFrameProps) {
+export function CardFrame({ look, number, jersey, corner, label, small, low, children }: CardFrameProps) {
   const { ink = "#fff", wreath, light } = look;
   const shadow = look.ink ? "0 0 1.8cqw #fff8" : "0 0 2.4cqw #000c, 0 0.4cqw 0.8cqw #000a";
   return (
@@ -43,7 +45,7 @@ export function CardFrame({ look, number, jersey, corner, label, small, children
         {!children && (
           <>
             <div
-              className={`absolute left-1/2 -translate-x-1/2 ${wreath ? "top-[28.8cqw] w-[60cqw]" : "top-[27.2cqw] w-[71cqw]"}`}
+              className={`absolute left-1/2 -translate-x-1/2 ${wreath ? "top-[28.8cqw] w-[60cqw]" : low ? "top-[38cqw] w-[71cqw]" : "top-[27.2cqw] w-[71cqw]"}`}
               style={{ filter: `drop-shadow(0 0 2.2cqw ${light}66) drop-shadow(0 1.6cqw 2.6cqw #000b)` }}
             >
               <Jersey id={jersey.id} name={small ? undefined : jersey.name} number={jersey.number} />
@@ -62,7 +64,7 @@ export function CardFrame({ look, number, jersey, corner, label, small, children
           </>
         )}
         <p
-          className={`tabular absolute font-display leading-none font-bold tracking-[-0.02em] ${small ? "top-[14cqw] right-[12cqw] text-[23cqw]" : "top-[19.5cqw] right-[15cqw] text-[15cqw]"}`}
+          className={`tabular absolute font-display leading-none font-bold tracking-[-0.02em] ${low ? "top-[16.5cqw] right-[14.5cqw] text-[22cqw]" : small ? "top-[14cqw] right-[12cqw] text-[23cqw]" : "top-[19.5cqw] right-[15cqw] text-[15cqw]"}`}
           style={{ textShadow: shadow }}
         >
           {number}
