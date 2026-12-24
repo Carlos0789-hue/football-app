@@ -7,6 +7,7 @@ import type { FootballerFace } from "@/components/card/FootballerCard";
 import { CLUBS } from "@/lib/data/clubs";
 import { tierOf } from "@/lib/squad/players";
 import { cardById } from "@/lib/squad/lineup";
+import { loadJerseys } from "@/app/actions/card";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -88,7 +89,7 @@ export async function loadGemShop(): Promise<GemShopData | null> {
   const user = await currentUser();
   if (!user) return null;
   const admin = createAdminClient();
-  const [gems, items, stock, looks, squad, profile, limit] = await Promise.all([
+  const [gems, items, stock, looks, squad, profile, limit, jerseys] = await Promise.all([
     admin.rpc("claim_beta_gems", { p_user: user.id }),
     admin.from("gem_items").select("item, serial").eq("user_id", user.id),
     admin.from("gem_stock").select("item, sold"),
@@ -96,13 +97,18 @@ export async function loadGemShop(): Promise<GemShopData | null> {
     admin.from("squad_players").select("card").eq("user_id", user.id),
     admin.from("profiles").select("username").eq("id", user.id).single(),
     admin.rpc("gem_limit", { p_user: user.id }),
+    loadJerseys(),
   ]);
   for (const r of [gems, items, stock, looks, squad, profile, limit]) if (r.error) throw new Error(r.error.message);
   const l = looks.data;
   const m = (limit.data as { euros: number | null; next_euros: number | null; next_at: string | null }[])[0];
   return {
     gems: gems.data as number,
-    owned: Object.fromEntries(((items.data ?? []) as { item: string; serial: number | null }[]).map((i) => [i.item, i.serial])),
+    owned: {
+      // Jerseys the player has earned count as theirs, so nobody pays for one twice.
+      ...Object.fromEntries(jerseys.filter((j) => j.offer.kind === "wear").map((j) => [`jersey:${j.id}`, null])),
+      ...Object.fromEntries(((items.data ?? []) as { item: string; serial: number | null }[]).map((i) => [i.item, i.serial])),
+    },
     sold: Object.fromEntries(((stock.data ?? []) as { item: string; sold: number }[]).map((i) => [i.item, i.sold])),
     wearing: { effect: l?.effect ?? null, frame: l?.frame ?? null, name: l?.name_style ?? null, celebration: l?.celebration ?? null },
     hideCelebrations: l?.hide_celebrations ?? false,
@@ -121,6 +127,11 @@ export async function buyGemItem(key: string): Promise<GemResult<number | null>>
   if (listed && !onSaleToday(key, now)) return { ok: false, error: "The shop has changed. This one isn't on sale today." };
   const item = listed ?? editionsOnSale(now)?.items.find((i) => i.key === key);
   if (!item) return { ok: false, error: key.startsWith("edition:") ? "This promo has ended." : FAILED };
+  if (item.always) {
+    const mine = (await loadJerseys()).find((j) => `jersey:${j.id}` === key);
+    if (!mine) return { ok: false, error: "Create your card first." };
+    if (mine.offer.kind === "wear") return { ok: false, error: "You've already earned this jersey." };
+  }
   const { data, error } = await createAdminClient().rpc("buy_gem_item", { p_user: user.id, p_item: item.key, p_price: item.price, p_limit: item.limit ?? null });
   return error ? fail(error) : { ok: true, value: data as number | null };
 }

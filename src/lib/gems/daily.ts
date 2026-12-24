@@ -12,8 +12,8 @@ export const RARE_EVERY = 3;
 /** From this price an item is rare. */
 export const RARE_FROM = 1_000;
 
-const RARE = GEM_ITEMS.filter((i) => i.price >= RARE_FROM);
-const REGULAR = GEM_ITEMS.filter((i) => i.price < RARE_FROM);
+const RARE = GEM_ITEMS.filter((i) => !i.always && i.price >= RARE_FROM);
+const REGULAR = GEM_ITEMS.filter((i) => !i.always && i.price < RARE_FROM);
 /** Days until every item has been on the shelf at least once. */
 const LONGEST = 2 * Math.max(Math.ceil(REGULAR.length / REGULAR_A_DAY), RARE.length * RARE_EVERY);
 
@@ -46,10 +46,13 @@ function shelf(day: number): GemItem[] {
 /** What is on sale today, the rare item first. */
 export const todaysShop = (ms: number): GemItem[] => shelf(dayNumber(ms));
 
-export const onSaleToday = (key: string, ms: number) => todaysShop(ms).some((i) => i.key === key);
+const isAlways = (key: string) => !!GEM_ITEMS.find((i) => i.key === key)?.always;
+
+export const onSaleToday = (key: string, ms: number) => isAlways(key) || todaysShop(ms).some((i) => i.key === key);
 
 /** Days until an item is on sale: 0 is today. */
 export function daysUntil(key: string, ms: number): number {
+  if (isAlways(key)) return 0;
   const today = dayNumber(ms);
   for (let d = 0; d <= LONGEST; d++) if (shelf(today + d).some((i) => i.key === key)) return d;
   return LONGEST;

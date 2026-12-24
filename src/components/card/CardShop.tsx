@@ -5,7 +5,8 @@ import { useState } from "react";
 import { wearItem, type MyCard } from "@/app/actions/card";
 import { lockHint, lockText, offerFor, SHOP, type ShopItem, type Slot } from "@/lib/card/shop";
 import { coins } from "@/lib/format";
-import { GemMark } from "@/components/gems/GemMark";
+import { GemMark, GemPrice } from "@/components/gems/GemMark";
+import { EARLY_JERSEY, euros } from "@/lib/gems/catalog";
 import { Icon } from "@/components/icons";
 import { useStore } from "@/state/store";
 import { faceOf } from "./CardView";
@@ -118,13 +119,18 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
       </div>
       {error && <p className="mt-3 text-caption text-loss" role="alert">{error}</p>}
       {offer.kind === "gems" ? (
-        <Link href="/shop?tab=kit" className="pressable mt-4 grid h-12 w-full place-items-center rounded-full bg-text font-semibold text-bg">
+        <Link href={`/shop?tab=kit&item=${slot}:${chosen.id}`} className="pressable mt-4 grid h-12 w-full place-items-center rounded-full bg-text font-semibold text-bg">
           {action}
         </Link>
       ) : (
         <button type="button" disabled={off || busy} onClick={() => void wear()} className={`pressable mt-4 h-12 w-full rounded-full font-semibold ${off ? "bg-surface-raised text-text-secondary" : "bg-text text-bg"}`}>
           {busy ? "One moment…" : action}
         </button>
+      )}
+      {slot === "jersey" && offer.kind === "locked" && (
+        <Link href={`/shop?tab=kit&item=jersey:${chosen.id}`} className="pressable mt-2 flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-text font-semibold text-bg">
+          Get it now for <GemPrice value={EARLY_JERSEY} size={15} /> <span className="font-medium opacity-65">({euros(EARLY_JERSEY)})</span>
+        </Link>
       )}
       <p className="mt-3 text-center text-caption text-text-secondary">The shop only changes your look, never your stats.</p>
       <Link href="/shop" className="pressable mt-5 flex items-center gap-3 border-t border-hairline py-4">

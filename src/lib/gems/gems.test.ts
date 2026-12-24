@@ -11,6 +11,20 @@ import { editionById, editionsOnSale } from "./editions";
 const DAY = 86_400_000;
 const NOON = Date.UTC(2027, 0, 5, 12);
 
+describe("jerseys everyone can earn", () => {
+  const early = GEM_ITEMS.filter((i) => i.always);
+  it("are always on sale, cheaper than every jersey that is only for gems, and never on the daily shelf", () => {
+    expect(early).toHaveLength(5);
+    const cheapest = Math.min(...GEM_ITEMS.filter((i) => i.key.startsWith("jersey:") && !i.always).map((i) => i.price));
+    for (const i of early) {
+      expect(i.price).toBeLessThan(cheapest);
+      expect(onSaleToday(i.key, NOON)).toBe(true);
+      expect(daysUntil(i.key, NOON)).toBe(0);
+      for (let d = 0; d < 40; d++) expect(todaysShop(NOON + d * DAY)).not.toContain(i);
+    }
+  });
+});
+
 describe("the daily shop", () => {
   it("shows five different regular items a day and a rare one every third day", () => {
     let rare = 0;
@@ -60,7 +74,7 @@ describe("the gem catalogue", () => {
 
   it("sells exactly the kit items the card shop leaves to it", () => {
     const kit = GEM_ITEMS.filter((i) => i.kind === "kit").map((i) => i.key).sort();
-    const left = (["jersey", "logo"] as const).flatMap((s) => SHOP[s].filter((i) => i.gems).map((i) => `${s}:${i.id}`));
+    const left = (["jersey", "logo"] as const).flatMap((s) => SHOP[s].filter((i) => i.gems || i.level || i.tasks).map((i) => `${s}:${i.id}`));
     expect(kit).toEqual(left.sort());
   });
 

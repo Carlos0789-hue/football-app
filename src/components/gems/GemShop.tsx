@@ -43,13 +43,14 @@ const faceFrom = (c: CardSummary | null): CardFace =>
 
 export function GemShop() {
   const { mode } = useStore();
-  const wanted = useSearchParams().get("tab");
+  const params = useSearchParams();
+  const wanted = params.get("tab");
   const [aisle, setAisle] = useState<Aisle>(AISLES.find((a) => a.kind === wanted)?.kind ?? "today");
   const [shop, setShop] = useState<GemShopData | null>(null);
   const [visitorPromo, setVisitorPromo] = useState<Promotion | null>(null);
   const [card, setCard] = useState<CardSummary | null>(null);
   const [failed, setFailed] = useState(false);
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(params.get("item"));
   const [sure, setSure] = useState(false);
   const [limitFailed, setLimitFailed] = useState(false);
   const [busy, setBusy] = useState(false);

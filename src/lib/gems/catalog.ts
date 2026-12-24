@@ -26,9 +26,14 @@ export interface GemItem {
   price: number;
   /** Size of a limited, numbered run. Never raised once it is on sale. */
   limit?: number;
+  /** Always on sale, never on the daily shelf: jerseys everyone can also earn. */
+  always?: true;
 }
 
 const item = (kind: GemKind, key: string, name: string, price: number, about: string, limit?: number): GemItem => ({ kind, key, name, price, about, limit });
+
+/** An earnable jersey right away, below every jersey that is only for gems. */
+export const EARLY_JERSEY = 400;
 
 export const GEM_ITEMS: GemItem[] = [
   item("effect", "effect:floodlight", "Floodlight", 500, "A stadium at night, with two beams sweeping the pitch."),
@@ -54,6 +59,9 @@ export const GEM_ITEMS: GemItem[] = [
   item("name", "name:cherry", "Cherry", 200, "Dark red into blossom."),
   item("name", "name:sand", "Sand", 200, "Warm, pale and calm."),
 
+  ...["White", "Navy", "Green", "Burgundy", "Purple"].map(
+    (name): GemItem => ({ ...item("kit", `jersey:${name.toLowerCase()}`, `${name} jersey`, EARLY_JERSEY, "Everyone can earn it by playing. This way you wear it today."), always: true }),
+  ),
   item("kit", "jersey:contour", "Contour jersey", 600, "Drawn like a hiking map."),
   item("kit", "jersey:dazzle", "Dazzle jersey", 600, "Sharp zigzags, black on white."),
   item("kit", "jersey:petals", "Petals jersey", 700, "Blossom gathering at the hem."),

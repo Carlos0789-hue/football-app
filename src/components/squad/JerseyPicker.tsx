@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { loadJerseys, wearItem } from "@/app/actions/card";
 import { LockedJersey } from "@/components/card/LockedJersey";
 import { jerseyOf, lockText, type Offer } from "@/lib/card/shop";
+import { GemPrice } from "@/components/gems/GemMark";
+import { EARLY_JERSEY } from "@/lib/gems/catalog";
 import { Sheet } from "./Sheet";
 
 const UNREACHABLE = "We couldn't reach the server. Check your connection and try again.";
 
-/** Changes the jersey of the whole team. Only jerseys the player already has can be tapped, so it never costs anything. */
+/** Changes the jersey of the whole team. A locked one leads to the gem shop; nothing is bought here. */
 export function JerseyPicker({ current, onClose, onDone }: { current: string; onClose: () => void; onDone: () => Promise<void> }) {
   const [jerseys, setJerseys] = useState<{ id: string; offer: Offer }[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -57,11 +59,19 @@ export function JerseyPicker({ current, onClose, onDone }: { current: string; on
           if (offer.kind === "gems" && !mine) return null;
           return (
             <li key={id}>
-              <button type="button" disabled={busy !== null || !mine} aria-pressed={wearing === id} onClick={() => void wear(id)} className={`pressable w-full rounded-[var(--radius-sm)] p-2 ${wearing === id ? "bg-surface-raised ring-2 ring-text ring-inset" : ""}`}>
-                <LockedJersey id={id} locked={!mine} />
-                <span className="mt-1 block text-caption font-semibold">{jerseyOf(id).name}</span>
-                {offer.kind === "locked" && !mine && <span className="tabular block text-micro text-text-secondary">{lockText(offer)}</span>}
-              </button>
+              {mine ? (
+                <button type="button" disabled={busy !== null} aria-pressed={wearing === id} onClick={() => void wear(id)} className={`pressable w-full rounded-[var(--radius-sm)] p-2 ${wearing === id ? "bg-surface-raised ring-2 ring-text ring-inset" : ""}`}>
+                  <LockedJersey id={id} locked={false} />
+                  <span className="mt-1 block text-caption font-semibold">{jerseyOf(id).name}</span>
+                </button>
+              ) : (
+                <Link href={`/shop?tab=kit&item=jersey:${id}`} className="pressable block w-full rounded-[var(--radius-sm)] p-2 text-center">
+                  <LockedJersey id={id} locked />
+                  <span className="mt-1 block text-caption font-semibold">{jerseyOf(id).name}</span>
+                  {offer.kind === "locked" && <span className="tabular block text-micro text-text-secondary">{lockText(offer)}</span>}
+                  <span className="tabular mt-0.5 block text-micro font-semibold">or <GemPrice value={EARLY_JERSEY} size={10} /></span>
+                </Link>
+              )}
             </li>
           );
         })}
