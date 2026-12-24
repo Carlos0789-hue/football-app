@@ -20,7 +20,6 @@ export function faceOf(card: Omit<CardFace, "rank" | "number" | "stats"> & { sta
     shirtNumber: card.shirtNumber,
     jersey: card.jersey,
     logo: card.logo,
-    colour: card.colour,
     stats: card.stats,
   };
 }

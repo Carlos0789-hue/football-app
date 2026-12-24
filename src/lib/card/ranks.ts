@@ -8,25 +8,25 @@ export interface Rank {
   /** Lowest number a card of this rank shows. */
   number: number;
   share: number;
-  stars: number;
-  /** Light colour of the rank, for the shirt's trim and the stars. */
+  /** The rank's own light, behind the jersey and in the bars on the back. */
   light: string;
+  /** public/cards/<art>.webp, and <art>-small.webp for cards in lists. */
   art: string;
-  /** Artwork that sits in front of the shirt. */
-  front?: string;
+  /** A wreath takes up the bottom of the card, so the jersey is smaller and the name sits lower. */
+  wreath?: true;
 }
 
 export const RANKS: Rank[] = [
-  { name: "Starter", number: 54, share: 1, stars: 1, light: "#f3b27c", art: "/cards/rank-1.webp" },
-  { name: "Amateur", number: 60, share: 0.8, stars: 2, light: "#ffc193", art: "/cards/rank-2.webp" },
-  { name: "Intermediate", number: 66, share: 0.6, stars: 2, light: "#e6e9f2", art: "/cards/rank-3.webp" },
-  { name: "Skilled", number: 72, share: 0.45, stars: 3, light: "#e8f0ff", art: "/cards/rank-4.webp" },
-  { name: "Advanced", number: 76, share: 0.32, stars: 3, light: "#a9ccff", art: "/cards/rank-5.webp" },
-  { name: "Expert", number: 80, share: 0.22, stars: 3, light: "#a9ccff", art: "/cards/rank-6.webp" },
-  { name: "Elite", number: 84, share: 0.14, stars: 4, light: "#d9a8ff", art: "/cards/rank-7.webp" },
-  { name: "Master", number: 88, share: 0.08, stars: 4, light: "#ffdf90", art: "/cards/rank-8.webp" },
-  { name: "Champion", number: 92, share: 0.04, stars: 5, light: "#ffdf90", art: "/cards/rank-9.webp", front: "/cards/rank-9-front.webp" },
-  { name: "Global Elite", number: 96, share: 0.01, stars: 0, light: "#efe4ff", art: "/cards/rank-10.webp", front: "/cards/rank-10-front.webp" },
+  { name: "Starter", number: 54, share: 1, light: "#f3b27c", art: "rank-1" },
+  { name: "Amateur", number: 60, share: 0.8, light: "#ffc193", art: "rank-2" },
+  { name: "Intermediate", number: 66, share: 0.6, light: "#e6e9f2", art: "rank-3" },
+  { name: "Skilled", number: 72, share: 0.45, light: "#e8f0ff", art: "rank-4" },
+  { name: "Advanced", number: 76, share: 0.32, light: "#a9ccff", art: "rank-5" },
+  { name: "Expert", number: 80, share: 0.22, light: "#a9ccff", art: "rank-6" },
+  { name: "Elite", number: 84, share: 0.14, light: "#d9a8ff", art: "rank-7" },
+  { name: "Master", number: 88, share: 0.08, light: "#ffdf90", art: "rank-8" },
+  { name: "Champion", number: 92, share: 0.04, light: "#ffdf90", art: "rank-9", wreath: true },
+  { name: "Global Elite", number: 96, share: 0.01, light: "#efe4ff", art: "rank-10", wreath: true },
 ];
 
 /** Last place that still holds a rank. Rounded up, so every rank has at least one spot. */

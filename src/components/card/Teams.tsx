@@ -5,8 +5,6 @@ import { addTeam, switchTeam, type CardResult, type MyCard } from "@/app/actions
 import { inputClass } from "@/components/AuthForm";
 import { Icon } from "@/components/icons";
 import { TEAM_NAME_MAX } from "@/lib/card/details";
-import { RANKS } from "@/lib/card/ranks";
-import { COLOURS } from "@/lib/card/shop";
 import { Jersey } from "./Jersey";
 
 const MAX_TEAMS = 5;
@@ -41,12 +39,11 @@ export function Teams({ card, reload }: { card: MyCard; reload: () => Promise<vo
       <ul className="mt-2 divide-y divide-hairline border-b border-hairline">
         {card.teams.map((t) => {
           const active = t.id === card.activeTeam;
-          const c = COLOURS.find((x) => x.id === t.colour) ?? COLOURS[0];
           return (
             <li key={t.id}>
               <button type="button" disabled={busy || active} aria-pressed={active} onClick={() => void run(() => switchTeam(t.id))} className="flex min-h-15 w-full items-center gap-3.5 py-2 text-left">
                 <span className="w-10 shrink-0">
-                  <Jersey main={c.main} trim={c.trim ?? RANKS[card.standing.rank].light} ink={c.ink} pattern={t.jersey} />
+                  <Jersey id={t.jersey} small />
                 </span>
                 <span className="min-w-0 flex-1 truncate font-semibold">{t.name}</span>
                 {active ? <Icon name="check" size={20} /> : <span className="text-caption text-text-secondary">Switch</span>}

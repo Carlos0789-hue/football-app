@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkDetails } from "./details";
 import { lastPlace, RANKS, standing } from "./ranks";
-import { offerFor, SHOP } from "./shop";
+import { jerseyOf, offerFor, SHOP } from "./shop";
 import { cardStats, START_SCORE, startStats, type CardEvent } from "./stats";
 
 const DAY = 86_400_000;
@@ -145,11 +145,16 @@ describe("setup and shop", () => {
   });
   it("sells, gives and locks items by the rules", () => {
     const item = (id: string) => [...SHOP.jersey, ...SHOP.logo].find((i) => i.id === id)!;
-    expect(offerFor("jersey", item("hoops"), [], 0)).toEqual({ kind: "buy", price: 300 });
-    expect(offerFor("jersey", item("hoops"), ["jersey:hoops"], 0)).toEqual({ kind: "wear" });
-    expect(offerFor("jersey", item("pin"), [], 2)).toEqual({ kind: "locked", rank: 3 });
-    expect(offerFor("jersey", item("pin"), [], 3)).toEqual({ kind: "wear" });
-    expect(offerFor("jersey", item("pin"), ["jersey:pin"], 0)).toEqual({ kind: "wear" });
+    expect(offerFor("logo", item("star"), [], 0)).toEqual({ kind: "buy", price: 200 });
+    expect(offerFor("logo", item("star"), ["logo:star"], 0)).toEqual({ kind: "wear" });
+    expect(offerFor("logo", item("wing"), [], 6)).toEqual({ kind: "locked", rank: 7 });
+    expect(offerFor("logo", item("wing"), [], 7)).toEqual({ kind: "wear" });
+    expect(offerFor("logo", item("wing"), ["logo:wing"], 0)).toEqual({ kind: "wear" });
     expect(offerFor("logo", item("hex"), [], 9)).toEqual({ kind: "later" });
+  });
+  it("offers every jersey for free and falls back to black", () => {
+    for (const j of SHOP.jersey) expect(offerFor("jersey", j, [], 0)).toEqual({ kind: "wear" });
+    expect(jerseyOf("navy").id).toBe("navy");
+    expect(jerseyOf("plain").id).toBe("black");
   });
 });
