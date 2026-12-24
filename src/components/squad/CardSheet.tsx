@@ -5,8 +5,7 @@ import { cardForm, type CardForm, type CardView } from "@/app/actions/squad";
 import { LocalTime } from "@/components/LocalTime";
 import { CLUBS } from "@/lib/data/clubs";
 import { competitionById } from "@/lib/data/fixtures";
-import { Change, flag, Multiplier, Price, Rating } from "./Footballer";
-import { Kit } from "@/components/Kit";
+import { Change, Face, flag, Price } from "./Footballer";
 import { Sheet } from "./Sheet";
 
 /** Everything about one footballer, with the actions that make sense on that screen. */
@@ -25,21 +24,20 @@ export function CardSheet({ card, price, onClose, children }: { card: CardView; 
   return (
     <Sheet label={card.name} onClose={onClose}>
       <div className="flex items-center gap-4">
-        <span className={`relative grid h-20 w-[72px] shrink-0 place-items-center rounded-[var(--radius-md)] ${card.special ? "bg-gold-soft ring-1 ring-gold" : "bg-surface-raised"}`}>
-          <Kit club={CLUBS[card.clubId]} size={50} />
-          <Multiplier card={card} />
+        <span className="-my-1 -ml-2 w-36 shrink-0">
+          <Face card={card} />
         </span>
         <div className="min-w-0 flex-1">
           {card.special && <p className="text-caption font-semibold text-gold">{card.special}</p>}
           <h2 className="text-heading font-semibold">{card.name}</h2>
-          <p className="truncate text-caption text-text-secondary">
-            {card.position} · {CLUBS[card.clubId].name} · {competitionById(card.leagueId).name}
+          <p className="mt-1 text-caption text-text-secondary">
+            {{ GK: "Goalkeeper", DEF: "Defender", MID: "Midfielder", FWD: "Forward" }[card.position]}, {CLUBS[card.clubId].name}
           </p>
+          <p className="text-caption text-text-secondary">{competitionById(card.leagueId).name}</p>
           <p className="text-caption text-text-secondary">
             Age {card.age} <span aria-hidden>{flag(card.nation)}</span>
           </p>
         </div>
-        <Rating card={card} className="text-hero" />
       </div>
 
       {card.special && <p className="mt-4 text-caption text-text-secondary">In your team, this card earns <span className="font-semibold text-gold">{card.multiplier}× the coins</span> for its points. Team points stay the same, so the leaderboard is fair.</p>}

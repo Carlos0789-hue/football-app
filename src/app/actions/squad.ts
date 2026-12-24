@@ -34,6 +34,7 @@ export interface CardView {
   playerId: string;
   name: string;
   shortName: string;
+  shirtNumber: number;
   position: Position;
   clubId: string;
   leagueId: string;
@@ -92,7 +93,7 @@ export interface GameweekResult {
 }
 
 export interface MySquad {
-  team: { name: string; jersey: string; logo: string; colour: string };
+  team: { name: string; jersey: string; logo: string };
   level: number;
   budget: number;
   coins: number;
@@ -149,16 +150,16 @@ function today(c: Card) {
 }
 
 function view(c: Card): CardView {
-  const { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, special, multiplier } = c;
+  const { cardId, playerId, name, shortName, shirtNumber, position, clubId, leagueId, nation, age, special, multiplier } = c;
   const t = today(c);
-  return { cardId, playerId, name, shortName, position, clubId, leagueId, nation, age, ...t, tier: tierOf(t.rating), special, multiplier };
+  return { cardId, playerId, name, shortName, shirtNumber, position, clubId, leagueId, nation, age, ...t, tier: tierOf(t.rating), special, multiplier };
 }
 
 async function readTeam(admin: Admin, userId: string): Promise<MySquad["team"] | null> {
   const card = await admin.from("player_cards").select("active_team").eq("user_id", userId).maybeSingle();
   if (card.error) throw card.error;
   if (!card.data?.active_team) return null;
-  const team = await admin.from("teams").select("name, jersey, logo, colour").eq("id", card.data.active_team).maybeSingle();
+  const team = await admin.from("teams").select("name, jersey, logo").eq("id", card.data.active_team).maybeSingle();
   if (team.error) throw team.error;
   return team.data as MySquad["team"] | null;
 }
@@ -589,7 +590,6 @@ export interface TeamRow {
   country: string | null;
   team: string | null;
   jersey: string;
-  colour: string;
   points: number;
   me: boolean;
 }
@@ -641,7 +641,7 @@ export async function teamLeaderboard(
     p_limit: 100,
   });
   if (error) throw error;
-  type Row = { place: number; user_id: string; username: string; country: string | null; team: string | null; jersey: string | null; colour: string | null; points: number };
+  type Row = { place: number; user_id: string; username: string; country: string | null; team: string | null; jersey: string | null; points: number };
   return {
     ...base,
     rows: ((data ?? []) as Row[]).map((r) => ({
@@ -651,7 +651,6 @@ export async function teamLeaderboard(
       country: r.country,
       team: r.team,
       jersey: r.jersey ?? "plain",
-      colour: r.colour ?? "black",
       points: Number(r.points),
       me: r.user_id === user?.id,
     })),
