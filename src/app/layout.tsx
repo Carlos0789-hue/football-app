@@ -3,6 +3,7 @@ import { Archivo, Inter } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import { BetSlip } from "@/components/BetSlip";
+import { WinCelebration } from "@/components/gems/WinCelebration";
 import { BottomNav } from "@/components/BottomNav";
 import { StoreProvider } from "@/state/store";
 
@@ -33,6 +34,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <BetSlip />
           </Suspense>
           <BottomNav />
+          <WinCelebration />
         </StoreProvider>
       </body>
     </html>

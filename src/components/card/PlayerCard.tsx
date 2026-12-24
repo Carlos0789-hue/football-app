@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { RANKS } from "@/lib/card/ranks";
 import { STAT_NAMES } from "@/lib/card/stats";
 import { CARD_CLIP, CardFrame, type FrameLook } from "./CardFrame";
@@ -15,7 +16,7 @@ export interface CardFace {
 }
 
 /** A player's own card: logo, jersey, rating and rank on the front, stats on the back. */
-export function PlayerCard({ face, back = false, design }: { face: CardFace; back?: boolean; design?: FrameLook }) {
+export function PlayerCard({ face, back = false, design, full, motion }: { face: CardFace; back?: boolean; design?: FrameLook; /** Shows name, logo and rank even without stats. */ full?: boolean; /** Moving light for a design. */ motion?: ReactNode }) {
   const rank = RANKS[face.rank];
   const stats = face.stats;
   return (
@@ -26,10 +27,11 @@ export function PlayerCard({ face, back = false, design }: { face: CardFace; bac
       </span>
       <CardFrame
         look={design ?? rank}
+        motion={motion}
         number={face.number}
         jersey={{ id: face.jersey, name: face.shirtName, number: face.shirtNumber }}
         label={rank.name}
-        small={!stats}
+        small={!stats && !full}
         corner={
           <svg viewBox="0 0 24 24" className="w-[15.8cqw] [filter:drop-shadow(0_0_1.6cqw_#000c)]">
             <path d={LOGO_PATHS[face.logo] ?? LOGO_PATHS.futero} fill="currentColor" fillRule="evenodd" />
@@ -47,7 +49,7 @@ export function PlayerCard({ face, back = false, design }: { face: CardFace; bac
                     <span className="tabular font-bold">{stats[i]}</span>
                   </div>
                   <div className="mt-[0.7cqw] h-[1.1cqw] bg-white/15">
-                    <div className="h-full" style={{ width: `${stats[i]}%`, background: rank.light }} />
+                    <div className="h-full" style={{ width: `${stats[i]}%`, background: (design ?? rank).light }} />
                   </div>
                 </div>
               ))}

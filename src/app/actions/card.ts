@@ -215,7 +215,7 @@ export async function createCard(style: StyleId, input: CardDetails, jersey: str
   // A second tap finds the card already there, which is what the player wanted.
   if (error) return error.message.includes("card_exists") ? { ok: true } : { ok: false, error: FAILED };
   // The card is made either way; the jersey can still be changed in the shop.
-  if (JERSEYS.some((j) => j.id === jersey && j.price === 0 && !j.later && j.rank === undefined)) await admin.rpc("wear_card_item", { p_user: user.id, p_slot: "jersey", p_item: jersey, p_price: 0 });
+  if (JERSEYS.some((j) => j.id === jersey && j.price === 0 && !j.gems && j.rank === undefined)) await admin.rpc("wear_card_item", { p_user: user.id, p_slot: "jersey", p_item: jersey, p_price: 0 });
   return { ok: true };
 }
 
@@ -258,7 +258,7 @@ export async function wearItem(slot: Slot, itemId: string): Promise<CardResult> 
   if (!found || items.error) return { ok: false, error: FAILED };
   const { rank } = await readStanding(admin, user.id, Number(found.row.score));
   const offer = offerFor(slot, item, (items.data ?? []).map((i: { item: string }) => i.item), rank);
-  if (offer.kind === "later" || offer.kind === "locked") return { ok: false, error: "You can't wear this yet." };
+  if (offer.kind === "gems" || offer.kind === "locked") return { ok: false, error: "You can't wear this yet." };
   const { error } = await admin.rpc("wear_card_item", { p_user: user.id, p_slot: slot, p_item: item.id, p_price: offer.kind === "buy" ? offer.price : 0 });
   if (error) return { ok: false, error: error.message.includes("insufficient_funds") ? "You don't have enough coins." : FAILED };
   return { ok: true };

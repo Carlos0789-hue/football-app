@@ -5,6 +5,8 @@ import { loadChallenges } from "@/app/actions/friends";
 import { loadFriends } from "@/app/actions/social";
 import { CLUBS } from "@/lib/data/clubs";
 import { fixtureById } from "@/lib/data/fixtures";
+import type { EditionLook } from "@/lib/gems/catalog";
+import { readEditions } from "@/lib/gems/editions";
 import { levelFor } from "@/lib/progress/levels";
 import { rivalsFrom } from "@/lib/social/rivals";
 import { levelNeeded, MAX_OWNED, releaseValue, STAR_RATING, START_BUDGET } from "@/lib/squad/config";
@@ -47,6 +49,8 @@ export interface CardView {
   /** Price change after the last gameweek, in percent. */
   change: number;
   special: string | null;
+  /** A gem edition the owner bought for this footballer: only a look. */
+  edition?: EditionLook;
   /** Multiplies the coins from this card's points: 1 for normal cards. */
   multiplier: number;
 }
@@ -69,6 +73,7 @@ export interface EditionView {
   card: CardView;
   /** The player owns the footballer, so the look could be used. */
   owned: boolean;
+  bought: boolean;
 }
 
 export interface Battle {
@@ -276,18 +281,21 @@ export async function loadSquad(): Promise<SquadState> {
   const next = open?.number ?? gameweeks().at(-1)!.number;
   const running = currentPromo(now);
 
-  const [lineup, owned, level, wallet, scores, battles] = await Promise.all([
+  const [lineup, owned, level, wallet, scores, battles, editions] = await Promise.all([
     readLineup(admin, user.id, next),
     readOwned(admin, user.id),
     readLevel(admin, user.id),
     admin.from("wallets").select("balance").eq("user_id", user.id).maybeSingle(),
     admin.from("squad_scores").select("gameweek, final, detail").eq("user_id", user.id).order("gameweek", { ascending: false }).limit(20),
     readBattles(admin, user.id, now),
+    readEditions(admin, user.id),
   ]);
   if (wallet.error) throw wallet.error;
   if (scores.error) throw scores.error;
   const progress = running ? await promoProgress(admin, user.id, running, lineup) : {};
   const have = new Set(owned.map((o) => o.card));
+  // An edition fits both the normal and the special card of its footballer.
+  const ownedPlayers = new Set(owned.map((o) => o.card.split("~").at(-1)!));
 
   return {
     is: "ready",
@@ -302,7 +310,7 @@ export async function loadSquad(): Promise<SquadState> {
       cards: owned
         .flatMap((o) => {
           const c = cardById(o.card);
-          return c ? [{ ...view(c), release: o.sellable ? releaseValue(o.paid, next - o.gameweek) : null }] : [];
+          return c ? [{ ...view(c), edition: editions.get(c.playerId), release: o.sellable ? releaseValue(o.paid, next - o.gameweek) : null }] : [];
         })
         .sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name)),
       results: ((scores.data ?? []) as { gameweek: number; final: boolean; detail: { score: TeamScore; lineup: Lineup } }[]).map((s) => {
@@ -326,7 +334,7 @@ export async function loadSquad(): Promise<SquadState> {
               progress: Math.min(c.challenge.target, progress[c.challenge.id] ?? 0),
               owned: have.has(c.id),
             })),
-            editions: running.editions.map((e) => ({ id: e.id, card: view(cardById(e.playerId)!), owned: have.has(e.playerId) })),
+            editions: running.editions.map((e) => ({ id: e.id, card: view(cardById(e.playerId)!), owned: ownedPlayers.has(e.playerId), bought: editions.has(e.playerId) })),
           }
         : null,
       battles,
@@ -686,11 +694,12 @@ export async function teamLeaderboard(
 /** Another player's team in a gameweek that has locked. */
 export async function rivalSquad(userId: string, n: number): Promise<{ lineup: Lineup; score: TeamScore; cards: CardView[] } | null> {
   if (!lockedGameweeks(Date.now()).some((g) => g.number === n) || !/^[0-9a-f-]{36}$/.test(userId)) return null;
-  const { data, error } = await createAdminClient().from("squad_scores").select("detail").eq("user_id", userId).eq("gameweek", n).maybeSingle();
+  const admin = createAdminClient();
+  const [{ data, error }, editions] = await Promise.all([admin.from("squad_scores").select("detail").eq("user_id", userId).eq("gameweek", n).maybeSingle(), readEditions(admin, userId)]);
   if (error) throw error;
   if (!data) return null;
   const { lineup, score } = data.detail as { lineup: Lineup; score: TeamScore };
-  return { lineup, score, cards: [...lineup.starters, ...lineup.bench].filter(Boolean).flatMap((id) => cardById(id) ?? []).map(view) };
+  return { lineup, score, cards: [...lineup.starters, ...lineup.bench].filter(Boolean).flatMap((id) => cardById(id) ?? []).map((c) => ({ ...view(c), edition: editions.get(c.playerId) })) };
 }
 
 /** Views for any card ids, e.g. footballers in an old line-up who have since been sold. */

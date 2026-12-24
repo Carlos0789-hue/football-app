@@ -1,19 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { wearItem } from "@/app/actions/card";
+import { myJerseys } from "@/app/actions/gems";
 import { Jersey } from "@/components/card/Jersey";
 import { JERSEYS, jerseyOf } from "@/lib/card/shop";
 import { Sheet } from "./Sheet";
 
-/** Only jerseys everyone can wear, so a tap here never costs anything. */
-const FREE = JERSEYS.filter((j) => j.price === 0 && !j.later && j.rank === undefined);
+/** Jerseys everyone can wear. Bought ones join them, so a tap here never costs anything. */
+const FREE = JERSEYS.filter((j) => j.price === 0 && !j.gems && j.rank === undefined);
 
 /** Changes the jersey of the whole team. */
 export function JerseyPicker({ current, onClose, onDone }: { current: string; onClose: () => void; onDone: () => Promise<void> }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [bought, setBought] = useState<string[]>([]);
+  useEffect(() => {
+    myJerseys().then(setBought).catch(() => {});
+  }, []);
   const wearing = busy ?? jerseyOf(current).id;
 
   async function wear(id: string) {
@@ -38,7 +43,7 @@ export function JerseyPicker({ current, onClose, onDone }: { current: string; on
       <h2 className="text-title font-semibold">Team jersey</h2>
       <p className="mt-0.5 text-caption text-text-secondary">Your whole team wears it, and so does your own card.</p>
       <ul className="mt-4 grid grid-cols-3 gap-2">
-        {FREE.map((j) => (
+        {[...FREE, ...JERSEYS.filter((j) => bought.includes(j.id))].map((j) => (
           <li key={j.id}>
             <button type="button" disabled={busy !== null} aria-pressed={wearing === j.id} onClick={() => void wear(j.id)} className={`pressable w-full rounded-[var(--radius-sm)] p-2 ${wearing === j.id ? "bg-surface-raised ring-2 ring-text ring-inset" : ""}`}>
               <Jersey id={j.id} />

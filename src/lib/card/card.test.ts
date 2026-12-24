@@ -1,7 +1,9 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkDetails } from "./details";
 import { lastPlace, RANKS, standing } from "./ranks";
-import { jerseyOf, offerFor, SHOP } from "./shop";
+import { BUNDLES, CLAN_JERSEYS } from "../clans/ground";
+import { CLAN_COLOURS, clanJerseyId, jerseyOf, offerFor, SHOP } from "./shop";
 import { cardStats, START_SCORE, startStats, type CardEvent } from "./stats";
 
 const DAY = 86_400_000;
@@ -150,11 +152,24 @@ describe("setup and shop", () => {
     expect(offerFor("logo", item("wing"), [], 6)).toEqual({ kind: "locked", rank: 7 });
     expect(offerFor("logo", item("wing"), [], 7)).toEqual({ kind: "wear" });
     expect(offerFor("logo", item("wing"), ["logo:wing"], 0)).toEqual({ kind: "wear" });
-    expect(offerFor("logo", item("hex"), [], 9)).toEqual({ kind: "later" });
+    expect(offerFor("logo", item("hex"), [], 9)).toEqual({ kind: "gems" });
+    expect(offerFor("logo", item("hex"), ["logo:hex"], 0)).toEqual({ kind: "wear" });
   });
-  it("offers every jersey for free and falls back to black", () => {
-    for (const j of SHOP.jersey) expect(offerFor("jersey", j, [], 0)).toEqual({ kind: "wear" });
+  it("gives six jerseys away, sells the rest for gems and falls back to black", () => {
+    const free = SHOP.jersey.filter((j) => !j.gems);
+    expect(free).toHaveLength(6);
+    for (const j of free) expect(offerFor("jersey", j, [], 0)).toEqual({ kind: "wear" });
+    for (const j of SHOP.jersey.filter((x) => x.gems)) expect(offerFor("jersey", j, [], 9)).toEqual({ kind: "gems" });
     expect(jerseyOf("navy").id).toBe("navy");
     expect(jerseyOf("plain").id).toBe("black");
+    expect(jerseyOf(clanJerseyId("hoops", "plum")).id).toBe("clan-hoops-plum");
+  });
+  it("has a large and a small picture of every jersey", () => {
+    const ids = [...SHOP.jersey.map((j) => j.id), ...CLAN_JERSEYS.flatMap((j) => CLAN_COLOURS.map((c) => clanJerseyId(j.key.split(":")[1], c.id))), ...BUNDLES.map((b) => clanJerseyId(b.id, "black"))];
+    for (const id of ids) {
+      expect(jerseyOf(id).id).toBe(id);
+      expect(existsSync(`public/jerseys/${id}.webp`) && existsSync(`public/jerseys/${id}-small.webp`)).toBe(true);
+    }
+    for (const b of BUNDLES) expect(existsSync(`public/banners/${b.id}.webp`)).toBe(true);
   });
 });

@@ -3,10 +3,14 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { dropInvite, joinClan, loadClan, type ClanView } from "@/app/actions/clans";
+import { loadClanGround, type ClanGround as Ground } from "@/app/actions/clan-ground";
 import { Icon } from "@/components/icons";
+import { clanJerseyId } from "@/lib/card/shop";
+import { BUNDLES } from "@/lib/clans/ground";
 import { CLAN_SIZE } from "@/lib/clans/rules";
 import { useStore } from "@/state/store";
 import { ClanChat } from "./ClanChat";
+import { ClanGround } from "./ClanGround";
 import { ClanMembers } from "./ClanMembers";
 import { ClanPot } from "./ClanPot";
 import { ClanTeam } from "./ClanTeam";
@@ -20,17 +24,24 @@ type Tab = (typeof TABS)[number];
 export function ClanScreen({ id }: { id: string }) {
   const { mode, refresh } = useStore();
   const [clan, setClan] = useState<ClanView | null | undefined>(undefined);
+  const [ground, setGround] = useState<Ground | null | undefined>(undefined);
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState<Tab>("Chat");
 
+  const loadGround = useCallback(async () => {
+    // The clan page works without its ground.
+    const g = await loadClanGround(id).catch(() => null);
+    setGround((before) => g ?? before ?? null);
+  }, [id]);
   const load = useCallback(async () => {
+    void loadGround();
     try {
       setClan(await loadClan(id));
       setFailed(false);
     } catch {
       setFailed(true);
     }
-  }, [id]);
+  }, [id, loadGround]);
   useEffect(() => {
     if (mode === "loading") return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- first load; a clan pot may pay out during it
@@ -55,8 +66,11 @@ export function ClanScreen({ id }: { id: string }) {
     );
 
   const shown = clan.role ? tab : "Team";
+  // The one the clan wears, or else the newest.
+  const gift = ground?.gifts.find((g) => g.bundle === ground.jersey) ?? ground?.gifts[0];
   return (
     <div>
+      {ground ? <ClanGround clan={clan} ground={ground} onChange={loadGround} /> : ground === undefined && <div className="-mx-5 aspect-[390/220] bg-surface" />}
       <div className="flex items-center gap-4 pt-5">
         <Crest look={clan} size={68} />
         <div className="min-w-0 flex-1">
@@ -69,6 +83,8 @@ export function ClanScreen({ id }: { id: string }) {
           </p>
         </div>
       </div>
+
+      {gift && <p className="mt-3 text-caption text-text-secondary">{BUNDLES.find((b) => b.id === gift.bundle)?.name} jersey and banner: <span className="font-semibold text-text">gift from {gift.from ?? "a member"}</span></p>}
 
       {!clan.role && <JoinBar clan={clan} onChange={load} />}
 
@@ -83,7 +99,7 @@ export function ClanScreen({ id }: { id: string }) {
       )}
 
       {shown === "Chat" && <ClanChat clan={clan} onNews={load} />}
-      {shown === "Team" && <ClanTeam clan={clan} />}
+      {shown === "Team" && <ClanTeam clan={clan} jersey={ground?.jersey ? { jersey: clanJerseyId(ground.jersey, ground.colour) } : undefined} />}
       {shown === "War" && <ClanWar clanId={clan.id} />}
       {shown === "Pot" && <ClanPot clanId={clan.id} />}
       {shown === "Members" && <ClanMembers clan={clan} onChange={load} />}

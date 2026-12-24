@@ -1,3 +1,4 @@
+import { isBundle } from "../clans/ground";
 import { RANKS } from "./ranks";
 
 /** Everything here only changes how the card looks, never its stats. */
@@ -10,8 +11,8 @@ export interface ShopItem {
   price: number;
   /** Earned by reaching this rank instead of being bought. */
   rank?: number;
-  /** Not on sale yet (gem items, after the beta). */
-  later?: true;
+  /** Sold in the gem shop (src/lib/gems/catalog.ts), not for coins. */
+  gems?: true;
 }
 
 const rank = (name: string) => RANKS.findIndex((r) => r.name === name);
@@ -34,10 +35,42 @@ export const JERSEYS: JerseyDesign[] = [
   { id: "green", name: "Green", price: 0, ink: "#f3f3f5" },
   { id: "burgundy", name: "Burgundy", price: 0, ink: "#f3f3f5" },
   { id: "purple", name: "Purple", price: 0, ink: "#f3f3f5" },
+  { id: "glacier", name: "Glacier", price: 0, gems: true, ink: "#16303f" },
+  { id: "ember", name: "Ember", price: 0, gems: true, ink: "#fff3ea" },
+  { id: "contour", name: "Contour", price: 0, gems: true, ink: "#3b2218" },
+  { id: "dusk", name: "Dusk", price: 0, gems: true, ink: "#fff4ec" },
+  { id: "carbon", name: "Carbon", price: 0, gems: true, ink: "#ffffff" },
+  { id: "petals", name: "Petals", price: 0, gems: true, ink: "#6a1d38" },
+  { id: "tide", name: "Tide", price: 0, gems: true, ink: "#ffffff" },
+  { id: "dazzle", name: "Dazzle", price: 0, gems: true, ink: "#17171b" },
+];
+
+/** The colours a clan can choose for its jersey. */
+export const CLAN_COLOURS = [
+  { id: "black", name: "Black", main: "#1b1b21", trim: "#c9ced6", ink: "#ffffff" },
+  { id: "teal", name: "Teal", main: "#1f6f63", trim: "#0f332e", ink: "#f2efe6" },
+  { id: "plum", name: "Plum", main: "#5b2f5e", trim: "#f0b7a4", ink: "#fdf3ef" },
+  { id: "tangerine", name: "Tangerine", main: "#e2703a", trim: "#2a1a2e", ink: "#ffffff" },
+  { id: "chalk", name: "Chalk", main: "#eceae4", trim: "#3a4a5c", ink: "#1f2933" },
+  { id: "slate", name: "Slate", main: "#3c4a5a", trim: "#c8e0d4", ink: "#f3f7f5" },
+];
+
+/** A clan jersey's id: "clan-hoops-plum", or "clan-dragon" from a bundle, which has its own colours. */
+export const clanJerseyId = (pattern: string, colour: string) =>
+  isBundle(pattern) ? `clan-${pattern}` : `clan-${pattern}-${CLAN_COLOURS.some((c) => c.id === colour) ? colour : CLAN_COLOURS[0].id}`;
+
+const CLAN_LOOKS: JerseyDesign[] = [
+  { id: "clan-thunder", name: "Thunder", price: 0, ink: "#f4faff" },
+  { id: "clan-dragon", name: "Dragon", price: 0, ink: "#f2fffb" },
+  { id: "clan-jungle", name: "Jungle", price: 0, ink: "#fff6ef" },
+  { id: "clan-mosaic", name: "Mosaic", price: 0, ink: "#16284a" },
+  ...["plain", "hoops", "sash", "chevron", "pin"].flatMap((pattern) =>
+    CLAN_COLOURS.map((c) => ({ id: clanJerseyId(pattern, c.id), name: c.name, price: 0, ink: c.ink, outline: pattern === "plain" ? undefined : c.main })),
+  ),
 ];
 
 /** The jersey with this id, or the black one for ids we don't know, such as the database's default. */
-export const jerseyOf = (id: string) => JERSEYS.find((j) => j.id === id) ?? JERSEYS[0];
+export const jerseyOf = (id: string) => JERSEYS.find((j) => j.id === id) ?? CLAN_LOOKS.find((j) => j.id === id) ?? JERSEYS[0];
 
 export const LOGOS: ShopItem[] = [
   { id: "futero", name: "Futero", price: 0 },
@@ -45,17 +78,17 @@ export const LOGOS: ShopItem[] = [
   { id: "bolt", name: "Bolt", price: 200 },
   { id: "flame", name: "Flame", price: 400 },
   { id: "wing", name: "Wing", price: 0, rank: rank("Master") },
-  { id: "hex", name: "Hex", price: 0, later: true },
+  { id: "hex", name: "Hex", price: 0, gems: true },
 ];
 
 export const SHOP: Record<Slot, ShopItem[]> = { jersey: JERSEYS, logo: LOGOS };
 
-export type Offer = { kind: "wear" } | { kind: "buy"; price: number } | { kind: "locked"; rank: number } | { kind: "later" };
+export type Offer = { kind: "wear" } | { kind: "buy"; price: number } | { kind: "locked"; rank: number } | { kind: "gems" };
 
 /** What a player can do with an item. `owned` holds keys such as "logo:star". */
 export function offerFor(slot: Slot, item: ShopItem, owned: string[], currentRank: number): Offer {
-  if (item.later) return { kind: "later" };
   if (owned.includes(`${slot}:${item.id}`)) return { kind: "wear" };
+  if (item.gems) return { kind: "gems" };
   if (item.rank !== undefined) return currentRank >= item.rank ? { kind: "wear" } : { kind: "locked", rank: item.rank };
   return item.price > 0 ? { kind: "buy", price: item.price } : { kind: "wear" };
 }

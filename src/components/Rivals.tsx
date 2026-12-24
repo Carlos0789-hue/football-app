@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { loadChallenges } from "@/app/actions/friends";
 import { rivalsFrom, type Rival } from "@/lib/social/rivals";
 import { useStore } from "@/state/store";
+import { PlayerFrame, PlayerName } from "./gems/Player";
 import { Icon } from "./icons";
 
 /** Home: your rivals with the head-to-head record under each name. */
@@ -35,10 +36,12 @@ export function Rivals() {
             <li key={r.username} className="shrink-0">
               {/* Once you have played each other, a rival opens on their trophy cabinet. */}
               <Link href={r.won + r.lost + r.drawn > 0 ? `/trophies/${r.username}` : "/bets?tab=friends"} className="pressable flex w-16 flex-col items-center gap-1.5 text-center">
-                <span className={`grid h-14 w-14 place-items-center rounded-full border-2 font-display text-title font-bold uppercase ${r.won > r.lost ? "border-win" : r.won < r.lost ? "border-loss" : "border-hairline-strong"}`}>
-                  {r.username.charAt(0)}
-                </span>
-                <span className="w-full truncate text-caption font-medium">{r.username}</span>
+                <PlayerFrame name={r.username}>
+                  <span className={`grid h-14 w-14 place-items-center rounded-full border-2 font-display text-title font-bold uppercase ${r.won > r.lost ? "border-win" : r.won < r.lost ? "border-loss" : "border-hairline-strong"}`}>
+                    {r.username.charAt(0)}
+                  </span>
+                </PlayerFrame>
+                <span className="w-full truncate text-caption font-medium"><PlayerName name={r.username} /></span>
                 <span className="tabular text-micro text-text-secondary">
                   {r.won}–{r.lost}
                   {r.drawn ? `–${r.drawn}` : ""}

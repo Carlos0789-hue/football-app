@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PlayerName } from "@/components/gems/Player";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteClanMessage, loadClanChat, reportClanMessage, sendClanMessage, shareBet, type ClanMessage, type ClanView } from "@/app/actions/clans";
 import { setMuted } from "@/app/actions/social";
@@ -153,7 +154,7 @@ function Message({ m, named, onPick }: { m: ClanMessage; named: boolean; onPick:
   const emote = m.kind === "emote" && !m.deleted ? emoteById(m.body) : undefined;
   return (
     <li className={`max-w-[82%] ${m.mine ? "self-end" : "self-start"}`}>
-      {!m.mine && named && <p className="mb-0.5 px-1 text-micro font-semibold text-text-secondary">{m.username}</p>}
+      {!m.mine && named && <p className="mb-0.5 px-1 text-micro font-semibold text-text-secondary"><PlayerName name={m.username} /></p>}
       {m.bet ? (
         <SharedBet bet={m.bet} mine={m.mine} onPick={onPick} />
       ) : (

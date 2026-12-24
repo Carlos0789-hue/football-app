@@ -4,6 +4,7 @@ import { CoinMark, Icon } from "@/components/icons";
 import { FootballerCard } from "@/components/card/FootballerCard";
 import { CLUBS } from "@/lib/data/clubs";
 import { coins } from "@/lib/format";
+import { editionDesign } from "@/lib/gems/catalog";
 import { useTeamJersey } from "./TeamJersey";
 
 export function flag(cc: string | null) {
@@ -17,10 +18,10 @@ const SPECIAL = { art: "footballer-special", light: "#6b4a10" };
 /** A footballer's card in the jersey of the team on screen. Fills the width it is given. */
 export function Face({ card, small }: { card: CardView; small?: boolean }) {
   const jersey = useTeamJersey();
-  const { tier, rating, position, shortName, shirtNumber, clubId, special } = card;
+  const { tier, rating, position, shortName, shirtNumber, clubId, special, edition } = card;
   return (
     <span className="relative block w-full">
-      <FootballerCard face={{ tier, rating, position, name: shortName, shirtNumber, jersey, club: CLUBS[clubId].code }} small={small} design={special ? SPECIAL : undefined} />
+      <FootballerCard face={{ tier, rating, position, name: shortName, shirtNumber, jersey, club: CLUBS[clubId].code }} small={small} design={edition ? editionDesign(edition) : special ? SPECIAL : undefined} />
       <Multiplier card={card} />
     </span>
   );

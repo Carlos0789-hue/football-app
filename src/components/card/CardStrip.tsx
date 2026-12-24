@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadCardSummary, type CardSummary } from "@/app/actions/card";
+import { OwnCard } from "@/components/gems/Player";
 import { Icon } from "@/components/icons";
 import { RANKS } from "@/lib/card/ranks";
 import { useStore } from "@/state/store";
-import { PlayerCard } from "./PlayerCard";
 
 /** The player's card at the top of the home screen, or the way to create it. */
 export function CardStrip() {
@@ -32,7 +32,8 @@ export function CardStrip() {
   return (
     <Link href="/card" className="pressable animate-rise flex items-center gap-4 border-b border-hairline pb-5">
       <span className="w-[84px] shrink-0">
-        <PlayerCard
+        <OwnCard
+          still
           face={
             card
               ? { rank: card.standing.rank, number: card.standing.number, shirtName: card.shirtName, shirtNumber: card.shirtNumber, jersey: card.jersey, logo: card.logo }

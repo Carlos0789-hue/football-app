@@ -1,0 +1,155 @@
+/* Looks from the gem shop. Every resting state is a finished picture, so a small
+   card (.gem-still) and reduced motion both show the look without movement. */
+.gem-still * {
+  animation: none !important;
+}
+
+@keyframes gem-fall {
+  from { transform: translateY(-20px); }
+  to { transform: translateY(160px); }
+}
+@keyframes gem-rise {
+  0% { transform: translate(0, 12px); opacity: 0; }
+  15% { opacity: 1; }
+  60% { transform: translate(3px, -50px); opacity: 0.9; }
+  100% { transform: translate(-3px, -104px); opacity: 0; }
+}
+@keyframes gem-twinkle {
+  0%, 100% { opacity: 0.12; transform: scale(0.6); }
+  50% { opacity: 1; transform: scale(1); }
+}
+@keyframes gem-breathe {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+@keyframes gem-sway-a {
+  0%, 100% { transform: rotate(-11deg); }
+  50% { transform: rotate(9deg); }
+}
+@keyframes gem-sway-b {
+  0%, 100% { transform: rotate(12deg); }
+  50% { transform: rotate(-8deg); }
+}
+@keyframes gem-drift-a {
+  0%, 100% { transform: translate(-6px, 4px) skewX(-6deg); }
+  50% { transform: translate(7px, -5px) skewX(7deg); }
+}
+@keyframes gem-drift-b {
+  0%, 100% { transform: translate(6px, -3px) skewX(5deg); }
+  50% { transform: translate(-7px, 5px) skewX(-7deg); }
+}
+@keyframes gem-sheen {
+  0%, 55% { transform: translateX(-130%) skewX(-18deg); }
+  90%, 100% { transform: translateX(330%) skewX(-18deg); }
+}
+@keyframes gem-turn {
+  to { transform: rotate(360deg); }
+}
+@keyframes gem-turn-back {
+  to { transform: rotate(-360deg); }
+}
+@keyframes gem-text {
+  0%, 60% { background-position: 100% 0; }
+  100% { background-position: 0% 0; }
+}
+.gem-origin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.gem-spin {
+  transform-origin: 50px 50px;
+  animation: gem-turn 9s linear infinite;
+}
+.gem-spin-back {
+  transform-origin: 50px 50px;
+  animation: gem-turn-back 13s linear infinite;
+}
+.gem-sheen {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+  transform: translateX(-130%) skewX(-18deg);
+  animation: gem-sheen 5s var(--ease-out) infinite;
+}
+
+/* Names */
+.gem-name {
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.gem-name-chrome {
+  background-size: 250% 100%;
+  background-position: 50% 0;
+  background-image: linear-gradient(100deg, #9aa0ab 0%, #eceef2 30%, #8d939e 46%, #ffffff 52%, #8d939e 58%, #e2e5ea 75%, #9aa0ab 100%);
+  animation: gem-text 5s var(--ease-out) infinite;
+}
+.gem-name-ice {
+  background-image: linear-gradient(100deg, #8fc4ea, #f3faff 50%, #8fc4ea);
+}
+.gem-name-sunset {
+  background-image: linear-gradient(100deg, #ffc46b, #ff9a5c 45%, #f58fa8);
+}
+.gem-name-pitch {
+  background-image: linear-gradient(100deg, #7fce93, #d5f2c9 50%, #7fce93);
+}
+
+.gem-name-dusk {
+  background-image: linear-gradient(100deg, #a794f0, #f0a9c8 55%, #a794f0);
+}
+.gem-name-lagoon {
+  background-image: linear-gradient(100deg, #3fb0a8, #b8f0e4 50%, #3fb0a8);
+}
+.gem-name-cherry {
+  background-image: linear-gradient(100deg, #e5566a, #ffd0d8 55%, #e5566a);
+}
+.gem-name-sand {
+  background-image: linear-gradient(100deg, #cdb594, #f6ecdc 50%, #cdb594);
+}
+
+/* Win celebrations: about four seconds, then they hold their last picture. */
+@keyframes win-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+.win-text {
+  animation: win-in 600ms var(--ease-out) 1.5s backwards;
+}
+.win-text-late {
+  animation: win-in 500ms var(--ease-out) 2.6s backwards;
+}
+@keyframes win-tape {
+  from { transform: translateY(-780px) rotate(0deg); }
+  to { transform: translateY(0) rotate(var(--turn)); }
+}
+@keyframes win-off {
+  0%, 99% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes win-card {
+  0% { transform: translateY(420px) rotate(24deg); }
+  55% { transform: translateY(-16px) rotate(-9deg); }
+  100% { transform: none; }
+}
+@keyframes win-shot {
+  0% { transform: translate(-150px, 470px) scale(3.4); }
+  80% { transform: translate(6px, -8px) scale(1); }
+  100% { transform: none; }
+}
+@keyframes win-net {
+  0%, 38% { transform: none; }
+  50% { transform: scale(1.09); }
+  70% { transform: scale(0.98); }
+  100% { transform: none; }
+}
+@keyframes win-bus {
+  0% { transform: translateX(-560px); }
+  100% { transform: none; }
+}
+@keyframes win-wheel {
+  from { transform: rotate(-900deg); }
+}
+@keyframes win-hop {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-7px); }
+}

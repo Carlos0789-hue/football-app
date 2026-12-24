@@ -8,7 +8,8 @@ import { crestAllowed, type CrestLook } from "@/lib/clans/crest";
 import { clanError } from "@/lib/clans/errors";
 import { checkClanName, checkLine, clanLevel, MOTTO_MAX, NOTICE_MAX, STARTERS, weekOf, type ClanRole } from "@/lib/clans/rules";
 import { call, currentUser, isId, namesOf, rows, settleClans, type Admin, type Done } from "@/lib/clans/server";
-import { emoteById } from "@/lib/social/emotes";
+import { ownsEmote } from "@/lib/gems/server";
+import { emoteById, packFor } from "@/lib/social/emotes";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface ClanFace extends CrestLook {
@@ -178,7 +179,6 @@ interface TeamRow {
   total: number;
   jersey: string | null;
   logo: string | null;
-  colour: string | null;
   placed: number;
   won: number;
 }
@@ -220,7 +220,7 @@ export async function loadClan(clanId: string): Promise<ClanView | null> {
       style: t.style,
       card: place && {
         rank: place.rank, number: place.number, shirtName: t.shirt_name, shirtNumber: t.shirt_number,
-        jersey: t.jersey ?? "plain", logo: t.logo ?? "futero", stats: t.stats,
+        jersey: t.jersey ?? "black", logo: t.logo ?? "futero", stats: t.stats,
       },
       placed: Number(t.placed),
       won: Number(t.won),
@@ -381,6 +381,10 @@ export async function loadClanChat(clanId: string, before?: number): Promise<{ m
 export async function sendClanMessage(clanId: string, kind: "text" | "emote", body: string): Promise<Done<number>> {
   const text = String(body ?? "").trim().slice(0, 500);
   if (!text || (kind === "emote" ? !emoteById(text) : kind !== "text")) return { ok: false, error: "Write a message first." };
+  if (kind === "emote" && packFor(text)) {
+    const user = await currentUser();
+    if (!user || !(await ownsEmote(createAdminClient(), user.id, text))) return { ok: false, error: "This emote is part of a pack from the gem shop." };
+  }
   return call<number>("post_clan_message", { p_clan: clanId, p_kind: kind, p_body: text, p_data: null });
 }
 

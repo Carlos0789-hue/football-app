@@ -5,6 +5,7 @@ import { useState } from "react";
 import { answerRequest, deleteClan, inviteToClan, leaveClan, removeMember, setNotice, setRole, type ClanMember, type ClanView } from "@/app/actions/clans";
 import { inputClass } from "@/components/AuthForm";
 import { Icon } from "@/components/icons";
+import { PlayerName } from "@/components/gems/Player";
 import { Avatar } from "@/components/social/FriendsPanel";
 import { bestBettor } from "@/lib/clans/lineup";
 import { isLeader, NOTICE_MAX, ROLE_NAMES } from "@/lib/clans/rules";
@@ -125,7 +126,7 @@ export function ClanMembers({ clan, onChange }: { clan: ClanView; onChange: () =
               <Avatar name={m.username} size={40} />
               <span className="min-w-0 flex-1">
                 <span className="flex items-center gap-1.5 text-body font-semibold">
-                  <span className="truncate">{m.username}</span>
+                  <span className="truncate"><PlayerName name={m.username} /></span>
                   {m.role === "owner" && <CaptainMark />}
                   {m === best && <CrownMark />}
                   {m.club && <span className="shrink-0 rounded-full border border-hairline-strong px-1.5 text-[10px] leading-4 font-semibold text-text-secondary">Club</span>}

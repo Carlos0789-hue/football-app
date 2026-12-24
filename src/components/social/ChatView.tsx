@@ -8,6 +8,7 @@ import { loadChat, respondFriend, sendMessage, setMuted, type ChatData, type Cha
 import { coins } from "@/lib/format";
 import { emoteById, type EmoteId } from "@/lib/social/emotes";
 import { useStore } from "@/state/store";
+import { PlayerName } from "../gems/Player";
 import { Icon } from "../icons";
 import { LocalTime } from "../LocalTime";
 import { ChatChallengeSheet } from "./ChatChallengeSheet";
@@ -90,7 +91,7 @@ export function ChatView({ username }: { username: string }) {
       <div className="flex items-center gap-3 border-b border-hairline py-3">
         <Avatar name={chat.friend.username} size={36} />
         <Link href={`/trophies/${chat.friend.username}`} className="min-w-0 flex-1 truncate text-body font-semibold">
-          {chat.friend.username}
+          <PlayerName name={chat.friend.username} />
         </Link>
         <div className="relative">
           <button type="button" aria-label="Chat options" onClick={() => setMenu((m) => !m)} className="pressable grid h-9 w-9 place-items-center rounded-full border border-hairline-strong text-text-secondary">
