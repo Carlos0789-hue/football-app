@@ -26,12 +26,14 @@ export interface CardFrameProps {
   label: string;
   /** For cards up to about 120 px wide. */
   small?: boolean;
+  /** Moving light on the artwork, under the jersey and the text. */
+  motion?: ReactNode;
   /** Replaces the front, e.g. with the stats on the back. */
   children?: ReactNode;
 }
 
 /** One card, for players and footballers alike. Everything is sized from the card's own width. */
-export function CardFrame({ look, number, jersey, corner, label, small, children }: CardFrameProps) {
+export function CardFrame({ look, number, jersey, corner, label, small, motion, children }: CardFrameProps) {
   const { ink = "#fff", wreath, light } = look;
   const shadow = look.ink ? "0 0 1.8cqw #fff8" : "0 0 2.4cqw #000c, 0 0.4cqw 0.8cqw #000a";
   return (
@@ -39,6 +41,7 @@ export function CardFrame({ look, number, jersey, corner, label, small, children
       <div className="relative aspect-[3/4] w-full" style={{ color: ink }}>
         {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size artwork that scales with the card */}
         <img src={`/cards/${look.art}${small ? "-small" : ""}.webp`} alt="" className="absolute inset-0 block h-full w-full" />
+        {!children && motion}
         {children}
         {!children && (
           <>

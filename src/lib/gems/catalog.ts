@@ -31,11 +31,11 @@ export interface GemItem {
 const item = (kind: GemKind, key: string, name: string, price: number, about: string, limit?: number): GemItem => ({ kind, key, name, price, about, limit });
 
 export const GEM_ITEMS: GemItem[] = [
-  item("effect", "effect:floodlight", "Floodlight", 500, "Two beams sweep across your card."),
+  item("effect", "effect:floodlight", "Floodlight", 500, "A stadium at night, with two beams sweeping the pitch."),
   item("effect", "effect:frost", "Frost", 900, "Ice grows in from the corners while snow drifts down."),
-  item("effect", "effect:ember", "Ember", 900, "Sparks rise from a glowing edge."),
-  item("effect", "effect:stardust", "Stardust", 1200, "Silver dust glitters all over your card."),
-  item("effect", "effect:aurora", "Aurora", 2000, "Northern lights move over your card. Your number is printed on it.", 500),
+  item("effect", "effect:ember", "Ember", 900, "Sparks rise from the fire at your feet."),
+  item("effect", "effect:stardust", "Stardust", 1200, "A band of rose stars that never stops glittering."),
+  item("effect", "effect:aurora", "Aurora", 2000, "Northern lights behind your jersey. Your number is printed on it.", 500),
 
   item("frame", "frame:stitch", "Stitch", 200, "A sewn ring around your picture."),
   item("frame", "frame:kickoff", "Kick-off", 250, "The centre circle, with the ball going round."),

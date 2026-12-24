@@ -1,4 +1,5 @@
-import { spread } from "@/components/gems/CardEffect";
+import { spread } from "@/components/gems/GemCard";
+import { isBundle } from "@/lib/clans/ground";
 import { CREST_COLOURS, SHAPES, SYMBOLS, type CrestLook } from "@/lib/clans/crest";
 
 const WIDTH = 390;
@@ -22,6 +23,7 @@ function Crowd({ x, y, w, rows, gap = 7, colour, lean = 0 }: { x: number; y: num
 }
 
 function Banner({ id, x, y, w, h, fill, ink }: { id: string; x: number; y: number; w: number; h: number; fill: string; ink: string }) {
+  if (isBundle(id)) return <image href={`/banners/${id}.webp`} x={x} y={y} width={w} height={h} preserveAspectRatio="none" />;
   const n = 8;
   const s = w / n;
   return (

@@ -8,7 +8,7 @@ import { Jersey } from "@/components/card/Jersey";
 import { GemMark, GemPrice } from "@/components/gems/GemMark";
 import { Icon } from "@/components/icons";
 import { CLAN_COLOURS, clanJerseyId } from "@/lib/card/shop";
-import { BANNERS, CHIPS, CLAN_JERSEYS, STAGES, type ClanItem } from "@/lib/clans/ground";
+import { BANNERS, BUNDLES, CHIPS, CLAN_JERSEYS, isBundle, STAGES, type ClanItem } from "@/lib/clans/ground";
 import { isLeader } from "@/lib/clans/rules";
 import { euros } from "@/lib/gems/catalog";
 import { Sheet } from "./Sheet";
@@ -130,6 +130,38 @@ function GroundSheet({ clan, ground, onChange, onClose }: { clan: ClanView; grou
           {note && <p className="mt-3 text-caption font-semibold" role="status">{note}</p>}
           <div className="mt-5 space-y-6 pb-2">
             <section>
+              <SectionLabel>Clan bundles</SectionLabel>
+              <ul className="divide-y divide-hairline">
+                {ground.gifts.flatMap((g) => {
+                  const b = BUNDLES.find((x) => x.id === g.bundle);
+                  const on = ground.jersey === g.bundle && ground.banner === g.bundle;
+                  return b ? [
+                    <li key={b.id} className="flex items-center gap-3 py-3">
+                      <span className="w-12 shrink-0"><Jersey id={clanJerseyId(b.id, "")} small /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-body font-semibold">{b.name}</span>
+                        <span className="block truncate text-caption text-text-secondary">Gift from {g.from ?? "a member"}</span>
+                      </span>
+                      {leader ? (
+                        <button type="button" disabled={busy} onClick={() => void dress(on ? { jersey: null, banner: null } : { jersey: b.id, banner: b.id })} className={on ? smallLine : smallSolid}>{on ? "Take down" : "Use"}</button>
+                      ) : (
+                        on && <span className="text-caption font-semibold">In use</span>
+                      )}
+                    </li>,
+                  ] : [];
+                })}
+                <li>
+                  <Link href="/shop?tab=clan" className="flex items-center gap-3 py-3">
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-body font-semibold">Give your clan a bundle</span>
+                      <span className="block text-caption text-text-secondary">One pays, everybody wears it</span>
+                    </span>
+                    <Icon name="chevronRight" size={18} className="text-text-tertiary" />
+                  </Link>
+                </li>
+              </ul>
+            </section>
+            <section>
               <SectionLabel>Stadium</SectionLabel>
               <ul className="divide-y divide-hairline">
                 {STAGES.map((s, i) => row(s, <Stadium stage={i + 1} banner={null} crest={clan} label="" />, i > ground.stage))}
@@ -144,7 +176,7 @@ function GroundSheet({ clan, ground, onChange, onClose }: { clan: ClanView; grou
             <section>
               <SectionLabel>Clan jersey</SectionLabel>
               <p className="text-caption text-text-secondary">Every member&apos;s card wears it in the clan team.</p>
-              {ground.jersey && leader && (
+              {ground.jersey && !isBundle(ground.jersey) && leader && (
                 <div className="mt-2 flex gap-2" role="group" aria-label="Jersey colour">
                   {CLAN_COLOURS.map((c) => (
                     <button key={c.id} type="button" disabled={busy} aria-label={c.name} aria-pressed={c.id === ground.colour} onClick={() => void dress({ colour: c.id })} className={`h-10 w-10 rounded-full border ${c.id === ground.colour ? "border-text ring-2 ring-text ring-offset-2 ring-offset-surface" : "border-hairline-strong"}`} style={{ background: `linear-gradient(135deg, ${c.main} 60%, ${c.trim} 60%)` }} />

@@ -1,3 +1,4 @@
+import { isBundle } from "../clans/ground";
 import { RANKS } from "./ranks";
 
 /** Everything here only changes how the card looks, never its stats. */
@@ -54,12 +55,19 @@ export const CLAN_COLOURS = [
   { id: "slate", name: "Slate", main: "#3c4a5a", trim: "#c8e0d4", ink: "#f3f7f5" },
 ];
 
-/** A clan jersey's id: "clan-hoops-plum". Its pictures are in public/jerseys like all the others. */
-export const clanJerseyId = (pattern: string, colour: string) => `clan-${pattern}-${CLAN_COLOURS.some((c) => c.id === colour) ? colour : CLAN_COLOURS[0].id}`;
+/** A clan jersey's id: "clan-hoops-plum", or "clan-dragon" from a bundle, which has its own colours. */
+export const clanJerseyId = (pattern: string, colour: string) =>
+  isBundle(pattern) ? `clan-${pattern}` : `clan-${pattern}-${CLAN_COLOURS.some((c) => c.id === colour) ? colour : CLAN_COLOURS[0].id}`;
 
-const CLAN_LOOKS: JerseyDesign[] = ["plain", "hoops", "sash", "chevron", "pin"].flatMap((pattern) =>
-  CLAN_COLOURS.map((c) => ({ id: clanJerseyId(pattern, c.id), name: c.name, price: 0, ink: c.ink, outline: pattern === "plain" ? undefined : c.main })),
-);
+const CLAN_LOOKS: JerseyDesign[] = [
+  { id: "clan-thunder", name: "Thunder", price: 0, ink: "#f4faff" },
+  { id: "clan-dragon", name: "Dragon", price: 0, ink: "#f2fffb" },
+  { id: "clan-jungle", name: "Jungle", price: 0, ink: "#fff6ef" },
+  { id: "clan-mosaic", name: "Mosaic", price: 0, ink: "#16284a" },
+  ...["plain", "hoops", "sash", "chevron", "pin"].flatMap((pattern) =>
+    CLAN_COLOURS.map((c) => ({ id: clanJerseyId(pattern, c.id), name: c.name, price: 0, ink: c.ink, outline: pattern === "plain" ? undefined : c.main })),
+  ),
+];
 
 /** The jersey with this id, or the black one for ids we don't know, such as the database's default. */
 export const jerseyOf = (id: string) => JERSEYS.find((j) => j.id === id) ?? CLAN_LOOKS.find((j) => j.id === id) ?? JERSEYS[0];

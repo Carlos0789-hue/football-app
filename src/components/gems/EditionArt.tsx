@@ -1,5 +1,5 @@
 import type { EditionLook } from "@/lib/gems/catalog";
-import { spread } from "./CardEffect";
+import { spread } from "./GemCard";
 import "./gems.css";
 
 /** Fills the square behind a footballer's shirt. The parent clips it and needs `relative`. */

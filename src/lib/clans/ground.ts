@@ -32,6 +32,16 @@ export const CLAN_JERSEYS: ClanItem[] = [
   item("jersey", "pin", "Pinstripe", 2_000),
 ];
 
+/** One player pays, the whole clan gets the jersey and the matching banner. Not for sale piece by piece. */
+export const BUNDLES = [
+  { id: "thunder", name: "Thunder" },
+  { id: "dragon", name: "Dragon" },
+  { id: "jungle", name: "Jungle" },
+  { id: "mosaic", name: "Mosaic" },
+] as const;
+export const BUNDLE_PRICE = 3_000;
+export const isBundle = (id: string) => BUNDLES.some((b) => b.id === id);
+
 const ALL = [...STAGES, ...BANNERS, ...CLAN_JERSEYS];
 export const clanItem = (key: string) => ALL.find((i) => i.key === key);
 export const CHIPS = [50, 100, 250, 500] as const;

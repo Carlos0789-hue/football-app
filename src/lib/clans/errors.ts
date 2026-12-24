@@ -32,6 +32,7 @@ const TEXT: Record<string, string> = {
   war_started: "This war has started. You can enter the next one.",
   insufficient_gems: "You don't have enough gems.",
   item_done: "This is already finished. Your gems stay with you.",
+  bundle_owned: "The clan already has this bundle. Your gems stay with you.",
   stage_locked: "Finish the stage before this one first.",
   bad_amount: "Chip in at least 10 gems.",
   not_owned: "The clan doesn't have this yet.",

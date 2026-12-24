@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { spread } from "./CardEffect";
+import { spread } from "./GemCard";
 import "./gems.css";
 
 const r1 = (n: number) => Math.round(n * 10) / 10;

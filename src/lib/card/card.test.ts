@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkDetails } from "./details";
 import { lastPlace, RANKS, standing } from "./ranks";
-import { CLAN_JERSEYS } from "../clans/ground";
+import { BUNDLES, CLAN_JERSEYS } from "../clans/ground";
 import { CLAN_COLOURS, clanJerseyId, jerseyOf, offerFor, SHOP } from "./shop";
 import { cardStats, START_SCORE, startStats, type CardEvent } from "./stats";
 
@@ -165,10 +165,11 @@ describe("setup and shop", () => {
     expect(jerseyOf(clanJerseyId("hoops", "plum")).id).toBe("clan-hoops-plum");
   });
   it("has a large and a small picture of every jersey", () => {
-    const ids = [...SHOP.jersey.map((j) => j.id), ...CLAN_JERSEYS.flatMap((j) => CLAN_COLOURS.map((c) => clanJerseyId(j.key.split(":")[1], c.id)))];
+    const ids = [...SHOP.jersey.map((j) => j.id), ...CLAN_JERSEYS.flatMap((j) => CLAN_COLOURS.map((c) => clanJerseyId(j.key.split(":")[1], c.id))), ...BUNDLES.map((b) => clanJerseyId(b.id, "black"))];
     for (const id of ids) {
       expect(jerseyOf(id).id).toBe(id);
       expect(existsSync(`public/jerseys/${id}.webp`) && existsSync(`public/jerseys/${id}-small.webp`)).toBe(true);
     }
+    for (const b of BUNDLES) expect(existsSync(`public/banners/${b.id}.webp`)).toBe(true);
   });
 });

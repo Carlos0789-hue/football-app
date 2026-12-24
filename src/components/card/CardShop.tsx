@@ -132,7 +132,7 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
         <GemMark size={22} />
         <span className="min-w-0 flex-1">
           <span className="block text-body font-semibold">Gem shop</span>
-          <span className="block text-caption text-text-secondary">Card effects, frames, win celebrations and more</span>
+          <span className="block text-caption text-text-secondary">Card designs, jerseys, frames, win celebrations and more</span>
         </span>
         <Icon name="chevronRight" size={18} className="text-text-tertiary" />
       </Link>

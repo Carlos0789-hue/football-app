@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CardEffect } from "./CardEffect";
+import type { CardFace } from "@/components/card/PlayerCard";
+import { GemCard } from "./GemCard";
 import { Frame } from "./Frame";
 import { useLook, useMyName } from "./looks";
 import "./gems.css";
@@ -21,20 +22,12 @@ export function PlayerFrame({ name, children }: { name: string; children: ReactN
   return <Frame frame={useLook(name).frame}>{children}</Frame>;
 }
 
-/** Puts a player's card effect over their card. Small cards stay still, to keep long lists smooth. */
-export function PlayerCardEffect({ name, still, children }: { name: string; still?: boolean; children: ReactNode }) {
+/** A player's card in the design they wear. Small cards stay still, to keep long lists smooth. */
+export function NamedCard({ name, face, back, still }: { name: string; face: CardFace; back?: boolean; still?: boolean }) {
   const look = useLook(name);
-  return (
-    <CardEffect effect={look.effect} serial={still ? null : look.serial} still={still}>
-      {children}
-    </CardEffect>
-  );
+  return <GemCard face={face} back={back} effect={look.effect} serial={still ? null : look.serial} still={still} />;
 }
 
-export function MyCardEffect({ still, children }: { still?: boolean; children: ReactNode }) {
-  return (
-    <PlayerCardEffect name={useMyName() ?? ""} still={still}>
-      {children}
-    </PlayerCardEffect>
-  );
+export function OwnCard(props: { face: CardFace; back?: boolean; still?: boolean }) {
+  return <NamedCard name={useMyName() ?? ""} {...props} />;
 }

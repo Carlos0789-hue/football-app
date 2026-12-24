@@ -14,8 +14,9 @@ import { CLUBS } from "@/lib/data/clubs";
 import { daysUntil, shopChangesAt, todaysShop } from "@/lib/gems/daily";
 import { euros, GEM_ITEMS, idOf, isLookSlot, SPEND_LIMITS, type GemItem, type GemKind } from "@/lib/gems/catalog";
 import { EMOTE_PACKS, type EmotePack } from "@/lib/social/emotes";
+import { ClanBundles } from "@/components/clans/ClanBundles";
 import { useStore } from "@/state/store";
-import { CardEffect } from "./CardEffect";
+import { GemCard } from "./GemCard";
 import { CelebrationScene } from "./CelebrationScene";
 import { EditionArt } from "./EditionArt";
 import { Frame } from "./Frame";
@@ -23,17 +24,18 @@ import { GemMark, GemPrice } from "./GemMark";
 import { setLook } from "./looks";
 import { NameStyle } from "./Player";
 
-type Aisle = "today" | GemKind;
+type Aisle = "today" | "clan" | GemKind;
 
 const AISLES: { kind: Aisle; label: string }[] = [
   { kind: "today", label: "Today" },
-  { kind: "effect", label: "Card effects" },
+  { kind: "effect", label: "Card designs" },
   { kind: "edition", label: "Promo" },
   { kind: "celebration", label: "Celebrations" },
   { kind: "frame", label: "Frames" },
   { kind: "name", label: "Names" },
   { kind: "emotes", label: "Emotes" },
   { kind: "kit", label: "Kit" },
+  { kind: "clan", label: "Clan" },
 ];
 
 const EXAMPLE: CardFace = { rank: 6, number: 85, shirtName: "You", shirtNumber: 10, jersey: "black", logo: "futero" };
@@ -193,7 +195,9 @@ export function GemShop() {
         </div>
       )}
 
-      {!failed && !item && <p className="py-16 text-center text-caption text-text-secondary">{mode === "loading" || !now || (mode === "account" && !shop) ? "" : "No promo right now. The next one comes with new gameweeks."}</p>}
+      {aisle === "clan" && <ClanBundles onSpent={reload} />}
+
+      {!failed && aisle !== "clan" && !item && <p className="py-16 text-center text-caption text-text-secondary">{mode === "loading" || !now || (mode === "account" && !shop) ? "" : "No promo right now. The next one comes with new gameweeks."}</p>}
 
       {!failed && item && (
         <>
@@ -205,9 +209,7 @@ export function GemShop() {
           <Stage key={kind}>
             {kind === "effect" && (
               <div className="w-[186px]">
-                <CardEffect effect={idOf(item.key)} serial={owns(item.key) ? shop?.owned[item.key] : undefined}>
-                  <PlayerCard face={face} />
-                </CardEffect>
+                <GemCard full face={face} effect={idOf(item.key)} serial={owns(item.key) ? shop?.owned[item.key] : undefined} />
               </div>
             )}
             {kind === "edition" && offer && <EditionStage offer={offer} />}
@@ -223,7 +225,7 @@ export function GemShop() {
             )}
             {kind === "kit" && (
               <div className="w-[186px]">
-                <PlayerCard face={{ ...face, ...(item.key.startsWith("jersey:") ? { jersey: idOf(item.key) } : { logo: idOf(item.key) }) }} />
+                <PlayerCard full face={{ ...face, ...(item.key.startsWith("jersey:") ? { jersey: idOf(item.key) } : { logo: idOf(item.key) }) }} />
               </div>
             )}
             {kind === "celebration" && (
@@ -383,7 +385,7 @@ function EmoteStage({ pack }: { pack: EmotePack }) {
 
 function Thumb({ item, face, name, offer }: { item: GemItem; face: CardFace; name: string; offer?: EditionOffer }) {
   const id = idOf(item.key);
-  if (item.kind === "effect") return <span className="w-[54px]"><CardEffect effect={id} still><PlayerCard face={face} /></CardEffect></span>;
+  if (item.kind === "effect") return <span className="w-[54px]"><GemCard face={face} effect={id} still /></span>;
   if (item.kind === "frame") return <Frame frame={id} still><Initial name={name} className="h-14 w-14 text-heading" /></Frame>;
   if (item.kind === "name") return <span className="font-display text-title font-extrabold"><NameStyle style={id}>{item.name}</NameStyle></span>;
   if (item.kind === "celebration") return <span className="gem-still relative block h-[76px] w-[62px] overflow-hidden rounded-[var(--radius-sm)]"><CelebrationScene id={id} winner={name} line="" small /></span>;

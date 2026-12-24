@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import type { ClanMember, ClanView } from "@/app/actions/clans";
-import { PlayerCardEffect, PlayerName } from "@/components/gems/Player";
-import { PlayerCard } from "@/components/card/PlayerCard";
+import { NamedCard, PlayerName } from "@/components/gems/Player";
 import { Avatar } from "@/components/social/FriendsPanel";
 import { bestBettor, formation } from "@/lib/clans/lineup";
 import { STARTERS } from "@/lib/clans/rules";
@@ -65,7 +64,7 @@ function Eleven({ clan, jersey }: { clan: ClanView; jersey?: ClanJersey }) {
         <ul className="divide-y divide-hairline">
           {bench.map((m) => (
             <li key={m.id} className={`flex items-center gap-3 py-2 ${m.me ? "font-semibold" : ""}`}>
-              {m.card ? <span className="w-9 shrink-0"><PlayerCardEffect name={m.username} still><PlayerCard face={{ ...m.card, ...jersey, stats: undefined }} /></PlayerCardEffect></span> : <Avatar name={m.username} size={36} />}
+              {m.card ? <span className="w-9 shrink-0"><NamedCard name={m.username} still face={{ ...m.card, ...jersey, stats: undefined }} /></span> : <Avatar name={m.username} size={36} />}
               <span className="flex min-w-0 flex-1 items-center gap-2 text-body"><span className="truncate"><PlayerName name={m.username} /></span>{m.role === "owner" && <CaptainMark />}</span>
               <span className="tabular text-caption text-text-secondary">{m.form === null ? "No form yet" : `Form ${m.form}`}</span>
             </li>
@@ -83,9 +82,7 @@ function Seat({ m, best, jersey }: { m: ClanMember; best: boolean; jersey?: Clan
         {best && <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2"><CrownMark /></span>}
         {m.role === "owner" && <span className="absolute -right-1 bottom-0 z-10"><CaptainMark /></span>}
         {m.card ? (
-          <PlayerCardEffect name={m.username} still>
-            <PlayerCard face={{ ...m.card, ...jersey, stats: undefined }} />
-          </PlayerCardEffect>
+          <NamedCard name={m.username} still face={{ ...m.card, ...jersey, stats: undefined }} />
         ) : (
           <div className="grid aspect-[5/7] place-items-center rounded-[var(--radius-sm)] border border-hairline-strong"><Avatar name={m.username} size={36} /></div>
         )}

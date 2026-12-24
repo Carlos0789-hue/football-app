@@ -6,6 +6,7 @@ import { dropInvite, joinClan, loadClan, type ClanView } from "@/app/actions/cla
 import { loadClanGround, type ClanGround as Ground } from "@/app/actions/clan-ground";
 import { Icon } from "@/components/icons";
 import { clanJerseyId } from "@/lib/card/shop";
+import { BUNDLES } from "@/lib/clans/ground";
 import { CLAN_SIZE } from "@/lib/clans/rules";
 import { useStore } from "@/state/store";
 import { ClanChat } from "./ClanChat";
@@ -65,6 +66,8 @@ export function ClanScreen({ id }: { id: string }) {
     );
 
   const shown = clan.role ? tab : "Team";
+  // The one the clan wears, or else the newest.
+  const gift = ground?.gifts.find((g) => g.bundle === ground.jersey) ?? ground?.gifts[0];
   return (
     <div>
       {ground ? <ClanGround clan={clan} ground={ground} onChange={loadGround} /> : ground === undefined && <div className="-mx-5 aspect-[390/220] bg-surface" />}
@@ -80,6 +83,8 @@ export function ClanScreen({ id }: { id: string }) {
           </p>
         </div>
       </div>
+
+      {gift && <p className="mt-3 text-caption text-text-secondary">{BUNDLES.find((b) => b.id === gift.bundle)?.name} jersey and banner: <span className="font-semibold text-text">gift from {gift.from ?? "a member"}</span></p>}
 
       {!clan.role && <JoinBar clan={clan} onChange={load} />}
 
