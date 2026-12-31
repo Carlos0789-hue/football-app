@@ -70,7 +70,7 @@ export function GemShop() {
   }, []);
 
   useEffect(() => {
-    document.getElementById(`aisle-${aisle}`)?.scrollIntoView({ inline: "center", block: "nearest" });
+    document.getElementById(`aisle-${aisle}`)?.scrollIntoView({ inline: "nearest", block: "nearest" });
   }, [aisle]);
 
   useEffect(() => {
@@ -195,7 +195,7 @@ export function GemShop() {
         </Link>
       )}
 
-      <div role="tablist" aria-label="Gem shop" className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
+      <div role="tablist" aria-label="Gem shop" className="no-scrollbar mouse-wrap -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
         {AISLES.map((a) => (
           <button key={a.kind} id={`aisle-${a.kind}`} type="button" role="tab" aria-selected={aisle === a.kind} onClick={() => { setAisle(a.kind); pick(null); }} className={`h-10 shrink-0 rounded-full px-4 text-caption font-semibold transition-colors ${aisle === a.kind ? "bg-accent text-on-accent" : "bg-surface-raised text-text-secondary"}`}>
             {a.label}

@@ -115,7 +115,7 @@ export function ClanChat({ clan, onNews }: { clan: ClanView; onNews: () => void 
             if (text.trim() && (await send(() => sendClanMessage(clan.id, "text", text)))) setText("");
           }}
         >
-          <button type="button" aria-label="Emotes" aria-pressed={tray} onClick={() => setTray((t) => !t)} className={`pressable grid h-11 w-11 shrink-0 place-items-center rounded-full ${tray ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
+          <button type="button" aria-label="Emotes" aria-pressed={tray} onClick={() => setTray((t) => !t)} className={`pressable grid h-11 w-11 shrink-0 place-items-center rounded-full ${tray ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
             <Icon name="smile" size={20} />
           </button>
           <button type="button" aria-label="Share a bet" onClick={() => setSharing(true)} className="pressable grid h-11 w-11 shrink-0 place-items-center rounded-full border border-hairline-strong text-text-secondary">

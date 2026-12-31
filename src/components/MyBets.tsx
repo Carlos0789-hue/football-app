@@ -97,7 +97,7 @@ function BetCard({ b }: { b: BetView }) {
             setBusy(false);
             setConfirm(false);
           }}
-          className={`pressable mt-3 h-11 w-full rounded-full text-body font-semibold transition-colors ${confirm ? "bg-accent text-on-accent" : "border border-hairline-strong"}`}
+          className={`pressable mt-3 h-11 w-full rounded-full text-body font-semibold transition-colors ${confirm ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong"}`}
         >
           {busy ? "Cashing out…" : confirm ? `Confirm cash out · ${coins(b.cashOut)}` : `Cash out ${coins(b.cashOut)}`}
         </button>

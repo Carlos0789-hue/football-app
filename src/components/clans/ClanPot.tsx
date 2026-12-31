@@ -200,7 +200,7 @@ function StakeRow({ stakes, value, onPick }: { stakes: readonly number[]; value:
   return (
     <div className="flex gap-2">
       {stakes.map((s) => (
-        <button key={s} type="button" aria-pressed={value === s} onClick={() => onPick(s)} className={`pressable tabular h-10 flex-1 rounded-full text-caption font-semibold ${value === s ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
+        <button key={s} type="button" aria-pressed={value === s} onClick={() => onPick(s)} className={`pressable tabular h-10 flex-1 rounded-full text-caption font-semibold ${value === s ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
           {coins(s)}
         </button>
       ))}

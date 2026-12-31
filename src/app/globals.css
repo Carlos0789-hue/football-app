@@ -94,6 +94,8 @@
 
 html {
   color-scheme: dark;
+  /* Short and long lists keep the same width when a scrollbar comes and goes */
+  scrollbar-gutter: stable;
   background: var(--bg);
 }
 
@@ -137,12 +139,34 @@ a * {
   border-radius: var(--radius-sm);
 }
 
-/* Pressed feedback for every tappable surface */
+/* Pressed feedback: lighter, never smaller, so nothing moves under the finger */
 .pressable {
-  transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur) var(--ease-out);
+  transition: filter var(--dur-fast) var(--ease-out), background-color var(--dur) var(--ease-out);
 }
 .pressable:active {
-  transform: scale(0.97);
+  filter: brightness(1.18);
+}
+
+/* Controls and pictures stay put: no dragging them with a mouse, no text selection on a click */
+a,
+img,
+svg {
+  -webkit-user-drag: none;
+}
+a,
+button,
+[role="tab"],
+[role="radio"] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Rows that scroll sideways by finger break into lines for a mouse */
+@media (hover: hover) and (pointer: fine) {
+  .mouse-wrap {
+    flex-wrap: wrap;
+  }
 }
 
 @keyframes rise {
@@ -197,6 +221,7 @@ a * {
 }
 
 .no-scrollbar {
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 .no-scrollbar::-webkit-scrollbar {

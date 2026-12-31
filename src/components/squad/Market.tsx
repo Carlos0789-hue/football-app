@@ -19,7 +19,7 @@ const SORTS: { id: MarketFilter["sort"]; label: string }[] = [
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={`pressable h-9 shrink-0 rounded-full px-3.5 text-caption font-semibold ${on ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
+    <button type="button" aria-pressed={on} onClick={onClick} className={`pressable h-9 shrink-0 rounded-full px-3.5 text-caption font-semibold ${on ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
       {children}
     </button>
   );
@@ -78,7 +78,7 @@ export function Market({ money, owned, level, position: fixed, onPick }: { money
         <Icon name="search" size={18} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-text-tertiary" />
         <input aria-label="Search footballers or clubs" placeholder="Footballer or club" className={`${inputClass} pl-10`} value={search} maxLength={40} autoComplete="off" spellCheck={false} onChange={(e) => setSearch(e.target.value)} />
       </div>
-      <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
+      <div className="no-scrollbar mouse-wrap -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
         <Chip on={affordable} onClick={() => setAffordable(!affordable)}>
           I can afford
         </Chip>
