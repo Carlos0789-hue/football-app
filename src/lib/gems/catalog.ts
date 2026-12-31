@@ -118,3 +118,12 @@ export function editionLook(p: Promo, editionId: string): EditionLook | null {
 export const gemItem = (key: string) => GEM_ITEMS.find((i) => i.key === key);
 export const idOf = (key: string) => key.slice(key.indexOf(":") + 1);
 export const isLookSlot = (s: string): s is LookSlot => s === "effect" || s === "frame" || s === "name" || s === "celebration";
+
+/** The card designs sold for gems. They swap the artwork and never the rating or the rank's name. */
+export const CARD_DESIGNS: Record<string, { art: string; light: string }> = {
+  floodlight: { art: "gem-floodlight", light: "#c6dcff" },
+  frost: { art: "gem-frost", light: "#bfe6fa" },
+  ember: { art: "gem-ember", light: "#ff9a54" },
+  stardust: { art: "gem-stardust", light: "#ffd3da" },
+  aurora: { art: "gem-aurora", light: "#8ff0cb" },
+};

@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import { coins, odds } from "@/lib/format";
 import { useStore, type BetView } from "@/state/store";
 import { Challenges } from "./Challenges";
+import { Icon } from "./icons";
 import { LocalTime } from "./LocalTime";
+import { useShareInvite } from "./invite/useShareInvite";
 
 export function MyBets() {
   const { bets, ready } = useStore();
@@ -45,7 +47,7 @@ export function MyBets() {
 }
 
 function BetCard({ b }: { b: BetView }) {
-  const { cashOut } = useStore();
+  const { cashOut, mode } = useStore();
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const status = { open: "Open", won: "Won", lost: "Lost", void: "Void", cashed_out: "Cashed out" }[b.status];
@@ -86,6 +88,7 @@ function BetCard({ b }: { b: BetView }) {
           <dd className="tabular font-semibold">{coins(b.status === "open" ? b.potential : b.payout)}</dd>
         </div>
       </dl>
+      {b.status === "won" && mode === "account" && <ShareWin b={b} />}
       {b.cashOut !== null && (
         <button
           type="button"
@@ -103,5 +106,16 @@ function BetCard({ b }: { b: BetView }) {
         </button>
       )}
     </li>
+  );
+}
+
+/** A win is the moment to call out a friend. The text names the call, never an amount. */
+function ShareWin({ b }: { b: BetView }) {
+  const { share, note } = useShareInvite();
+  const call = b.legs.length === 1 ? `${b.legs[0].label} in ${b.legs[0].matchLabel}` : `${b.legs.length} picks in one combo`;
+  return (
+    <button type="button" onClick={() => void share(`Called it on Futero: ${call}, at ${odds(b.totalOdds)}. Think you know football better?`)} className="pressable mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full border border-hairline-strong text-body font-semibold">
+      <Icon name="send" size={17} /> {note ?? "Show your friends"}
+    </button>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { InviteBanner } from "@/components/invite/InviteBanner";
 import { answerRequest, deleteClan, inviteToClan, leaveClan, removeMember, setNotice, setRole, type ClanMember, type ClanView } from "@/app/actions/clans";
 import { inputClass } from "@/components/AuthForm";
 import { Icon } from "@/components/icons";
@@ -117,6 +118,8 @@ export function ClanMembers({ clan, onChange }: { clan: ClanView; onChange: () =
       </button>
       {note && <p className="text-center text-caption text-text-secondary" role="status">{note}</p>}
       {typeof sheet !== "object" || sheet === null ? <ErrorLine>{error}</ErrorLine> : null}
+
+      <InviteBanner title="Grow your clan">Bring friends who aren&apos;t on Futero yet</InviteBanner>
 
       <section>
         <SectionLabel>Members</SectionLabel>

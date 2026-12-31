@@ -10,6 +10,7 @@ import { Sheet } from "@/components/squad/Sheet";
 import { lastPlace, RANKS } from "@/lib/card/ranks";
 import { dayKey } from "@/lib/data/legs";
 import { coins } from "@/lib/format";
+import { INVITE_REWARD } from "@/lib/invite/rules";
 import { dailyTasks } from "@/lib/progress/tasks";
 import { useStore } from "@/state/store";
 import { HomeView, type HomeProps } from "./HomeView";
@@ -110,6 +111,7 @@ export function HomeScreen({ match }: { match: HomeProps["match"] }) {
         match={match}
         tasks={progress?.tasks ?? preview}
         claiming={claiming}
+        invited={home?.invited ?? 0}
         cupsHref="/cups"
         cupWaits={cupWaits}
         onPlay={() => setPlaying(true)}
@@ -130,6 +132,9 @@ export function HomeScreen({ match }: { match: HomeProps["match"] }) {
             </Choice>
             <Choice href="/team" icon="shirt" title="Pick your eleven">
               Buy footballers and score with their real matches.
+            </Choice>
+            <Choice href="/invite" icon="plus" title="Invite a friend">
+              Send your card. {INVITE_REWARD} coins when they get playing.
             </Choice>
           </div>
         </Sheet>

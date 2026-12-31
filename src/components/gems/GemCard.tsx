@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import type { FrameLook } from "@/components/card/CardFrame";
 import { PlayerCard, type CardFace } from "@/components/card/PlayerCard";
+import { CARD_DESIGNS } from "@/lib/gems/catalog";
 import "./gems.css";
 
 /** Repeatable pseudo-random numbers, so server and browser draw the same picture. */
@@ -15,22 +15,13 @@ export function spread(seed: number, count: number): number[] {
 /** Two decimals: enough for a drawing, and the same text on server and browser. */
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
-/** The card designs sold for gems. They swap the artwork and never the rating or the rank's name. */
-const DESIGNS: Record<string, FrameLook> = {
-  floodlight: { art: "gem-floodlight", light: "#c6dcff" },
-  frost: { art: "gem-frost", light: "#bfe6fa" },
-  ember: { art: "gem-ember", light: "#ff9a54" },
-  stardust: { art: "gem-stardust", light: "#ffd3da" },
-  aurora: { art: "gem-aurora", light: "#8ff0cb" },
-};
-
 /** Everything inside the frame of these five, right up to its inner edge. */
 const INSIDE =
   "polygon(50.0% 4.7%, 46.6% 5.5%, 42.7% 5.8%, 38.3% 6.3%, 33.5% 7.3%, 28.2% 9.0%, 22.8% 11.1%, 18.0% 13.1%, 14.6% 13.9%, 10.8% 14.6%, 10.8% 79.2%, 11.3% 80.7%, 12.6% 82.0%, 15.0% 83.2%, 18.4% 84.2%, 27.7% 86.5%, 37.4% 89.3%, 44.7% 92.1%, 50.0% 94.5%, 55.3% 92.1%, 62.6% 89.3%, 72.3% 86.5%, 81.6% 84.2%, 85.0% 83.2%, 87.4% 82.0%, 88.7% 80.7%, 89.2% 79.2%, 89.2% 14.6%, 85.4% 13.9%, 82.0% 13.1%, 77.2% 11.1%, 71.8% 9.0%, 66.5% 7.3%, 61.7% 6.3%, 57.3% 5.8%, 53.4% 5.5%)";
 
 /** A player's card in the design they wear, or in their rank's own. The full-size front moves; small cards are still. */
 export function GemCard({ face, back = false, effect, serial, still = false, full }: { face: CardFace; back?: boolean; full?: boolean; effect: string | null | undefined; serial?: number | null; still?: boolean }) {
-  const design = effect ? DESIGNS[effect] : undefined;
+  const design = effect ? CARD_DESIGNS[effect] : undefined;
   const Motion = effect && !still && !back ? MOTION[effect] : undefined;
   return (
     <div className="@container relative w-full">
