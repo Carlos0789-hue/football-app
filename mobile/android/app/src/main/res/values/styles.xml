@@ -13,6 +13,8 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Seen behind the clock and the bottom line on phones with an older web view. -->
+        <item name="android:windowBackground">#050C1C</item>
     </style>
 
 
