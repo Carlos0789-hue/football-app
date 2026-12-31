@@ -136,7 +136,7 @@ export function SquadView({ squad, reload }: { squad: MySquad; reload: () => Pro
 
         <div role="tablist" className="mt-4 grid grid-cols-4 rounded-full bg-surface p-1 text-caption font-semibold">
           {TABS.map((t) => {
-            const waiting = t === "Battles" ? squad.battles.some((b) => b.state === "pending" && !b.iChallenged) : t === "Promo" && squad.promo?.cards.some((c) => !c.owned && c.progress >= c.challenge.target);
+            const waiting = t === "Battles" ? squad.battles.some((b) => b.state === "pending" && !b.iChallenged) : t === "Promo" && squad.promo?.cards.some((c) => !c.owned && squad.level >= c.challenge.level && c.progress >= c.challenge.target);
             return (
               <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => { setTab(t); setError(null); }} className={`relative h-9 rounded-full transition-colors ${tab === t ? "bg-accent text-on-accent" : "text-text-secondary"}`}>
                 {t}
@@ -215,7 +215,7 @@ export function SquadView({ squad, reload }: { squad: MySquad; reload: () => Pro
               <Market money={money} owned={ownedIds} level={squad.level} onPick={(card) => show({ is: "card", card, price: ownedIds.has(card.cardId) ? undefined : card.price })} />
             </>
           )}
-          {tab === "Promo" && <PromoView promo={squad.promo} open={(card) => show({ is: "card", card })} done={async (name) => { setToast(`${name} joins your team`); await reload(); }} />}
+          {tab === "Promo" && <PromoView promo={squad.promo} level={squad.level} open={(card) => show({ is: "card", card })} done={async (name) => { setToast(`${name} joins your team`); await reload(); }} />}
           {tab === "Battles" && <Battles battles={squad.battles} open={squad.open} reload={reload} />}
         </div>
 
