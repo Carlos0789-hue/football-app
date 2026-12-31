@@ -19,7 +19,7 @@ const SORTS: { id: MarketFilter["sort"]; label: string }[] = [
 
 function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-pressed={on} onClick={onClick} className={`pressable h-9 shrink-0 rounded-full px-3.5 text-caption font-semibold ${on ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary"}`}>
+    <button type="button" aria-pressed={on} onClick={onClick} className={`pressable h-9 shrink-0 rounded-full px-3.5 text-caption font-semibold ${on ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
       {children}
     </button>
   );

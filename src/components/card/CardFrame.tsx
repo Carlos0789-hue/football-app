@@ -57,7 +57,7 @@ export function CardFrame({ look, number, jersey, corner, label, small, low, mot
               <>
                 <div className="absolute top-[19.1cqw] left-[13.7cqw]" style={{ textShadow: shadow }}>{corner}</div>
                 <p
-                  className={`absolute inset-x-0 text-center font-display leading-[1.1] font-[680] tracking-[0.08em] whitespace-nowrap uppercase ${wreath ? "top-[113.4cqw] text-[5.6cqw]" : "top-[107cqw] text-[7cqw]"}`}
+                  className={`absolute inset-x-0 text-center font-shirt leading-[1.1] font-[680] tracking-[0.08em] whitespace-nowrap uppercase ${wreath ? "top-[113.4cqw] text-[5.6cqw]" : "top-[107cqw] text-[7cqw]"}`}
                   style={{ textShadow: look.ink ? "none" : "0 0 1.6cqw #000, 0 0 1.6cqw #000, 0 0.3cqw 0.6cqw #000" }}
                 >
                   {label}
@@ -67,7 +67,7 @@ export function CardFrame({ look, number, jersey, corner, label, small, low, mot
           </>
         )}
         <p
-          className={`tabular absolute font-display leading-none font-bold tracking-[-0.02em] ${low ? "top-[16.5cqw] right-[14.5cqw] text-[22cqw]" : small ? "top-[14cqw] right-[12cqw] text-[23cqw]" : "top-[19.5cqw] right-[15cqw] text-[15cqw]"}`}
+          className={`tabular absolute font-shirt leading-none font-bold tracking-[-0.02em] ${low ? "top-[16.5cqw] right-[14.5cqw] text-[22cqw]" : small ? "top-[14cqw] right-[12cqw] text-[23cqw]" : "top-[19.5cqw] right-[15cqw] text-[15cqw]"}`}
           style={{ textShadow: shadow }}
         >
           {number}

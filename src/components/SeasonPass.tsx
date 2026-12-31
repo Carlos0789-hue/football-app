@@ -87,7 +87,7 @@ function Reward({ r, reached, claimed, busy, onClaim, canClaim, locked }: { r: P
         {r.coins > 0 ? coins(r.coins) + (r.item ? " + badge" : "") : r.label}
       </span>
       {ready && (
-        <button type="button" disabled={busy} onClick={onClaim} className="pressable h-7 shrink-0 rounded-full bg-text px-2.5 text-micro font-semibold text-bg disabled:opacity-60">
+        <button type="button" disabled={busy} onClick={onClaim} className="pressable h-7 shrink-0 rounded-full bg-accent px-2.5 text-micro font-semibold text-on-accent disabled:opacity-60">
           Claim
         </button>
       )}

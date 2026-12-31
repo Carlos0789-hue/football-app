@@ -44,7 +44,7 @@ export function Battles({ battles, open, reload }: { battles: Battle[]; open: My
           <p className="mt-0.5 text-caption text-text-secondary">Whose eleven scores more in gameweek {open.number}? It&apos;s free, only pride is at stake.</p>
           <div className="mt-3 flex gap-2">
             <input aria-label="Friend's username" placeholder="@username" className={inputClass} value={name} maxLength={21} autoCapitalize="none" autoComplete="off" spellCheck={false} onChange={(e) => setName(e.target.value.toLowerCase())} />
-            <button type="submit" disabled={busy || !name.trim()} className="pressable h-12 shrink-0 rounded-full bg-text px-5 font-semibold text-bg disabled:opacity-50">
+            <button type="submit" disabled={busy || !name.trim()} className="pressable h-12 shrink-0 rounded-full bg-accent px-5 font-semibold text-on-accent disabled:opacity-50">
               Challenge
             </button>
           </div>
@@ -77,7 +77,7 @@ export function Battles({ battles, open, reload }: { battles: Battle[]; open: My
                     <button type="button" disabled={busy} onClick={() => void run(() => answerBattle(b.id, false))} className="pressable h-9 rounded-full border border-hairline-strong px-3.5 text-caption font-semibold">
                       Decline
                     </button>
-                    <button type="button" disabled={busy} onClick={() => void run(() => answerBattle(b.id, true))} className="pressable h-9 rounded-full bg-text px-3.5 text-caption font-semibold text-bg">
+                    <button type="button" disabled={busy} onClick={() => void run(() => answerBattle(b.id, true))} className="pressable h-9 rounded-full bg-accent px-3.5 text-caption font-semibold text-on-accent">
                       Accept
                     </button>
                   </span>

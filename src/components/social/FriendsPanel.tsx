@@ -43,7 +43,7 @@ export function FriendsPanel() {
       <div className="py-14 text-center">
         <p className="text-title font-semibold">Your friends live here</p>
         <p className="mx-auto mt-1 max-w-[300px] text-caption text-text-secondary">Add friends, chat, send emotes and challenge them on any match.</p>
-        <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+        <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
           Create account
         </Link>
       </div>
@@ -68,7 +68,7 @@ export function FriendsPanel() {
         }}
       >
         <input className={inputClass} placeholder="Add a friend by @username" autoCapitalize="none" spellCheck={false} value={name} onChange={(e) => { setName(e.target.value); setNote(null); }} aria-label="Friend's username" />
-        <button type="submit" disabled={busy} className="pressable h-12 shrink-0 rounded-full bg-text px-5 text-body font-semibold text-bg disabled:opacity-60">
+        <button type="submit" disabled={busy} className="pressable h-12 shrink-0 rounded-full bg-accent px-5 text-body font-semibold text-on-accent disabled:opacity-60">
           Add
         </button>
       </form>
@@ -82,7 +82,7 @@ export function FriendsPanel() {
               <li key={r.id} className="flex items-center gap-3 py-3">
                 <Avatar name={r.username} />
                 <span className="min-w-0 flex-1 truncate text-body font-medium">@{r.username}</span>
-                <button type="button" onClick={async () => { await respondFriend(r.id, true); void load(); }} className="pressable h-9 rounded-full bg-text px-4 text-caption font-semibold text-bg">
+                <button type="button" onClick={async () => { await respondFriend(r.id, true); void load(); }} className="pressable h-9 rounded-full bg-accent px-4 text-caption font-semibold text-on-accent">
                   Accept
                 </button>
                 <button type="button" onClick={async () => { await respondFriend(r.id, false); void load(); }} className="pressable h-9 rounded-full border border-hairline-strong px-4 text-caption font-semibold">
@@ -117,7 +117,7 @@ export function FriendsPanel() {
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-1">
                     {f.last && <span className="text-micro text-text-tertiary">{ago(f.last.at)}</span>}
-                    {f.unread > 0 && <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-text px-1.5 text-[11px] font-bold text-bg">{f.unread}</span>}
+                    {f.unread > 0 && <span className="tabular grid h-5 min-w-5 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent">{f.unread}</span>}
                   </div>
                 </Link>
               </li>

@@ -59,7 +59,7 @@ export function ProfileView() {
     return (
       <div className="py-16 text-center">
         <p className="text-title font-semibold">You&apos;re not signed in</p>
-        <Link href="/login" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+        <Link href="/login" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
           Sign in
         </Link>
       </div>
@@ -76,7 +76,7 @@ export function ProfileView() {
           <p className="text-caption text-text-secondary">@{profile.username} · joined {new Date(profile.created_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</p>
         </div>
       </div>
-      <Link href="/card" className="pressable mb-6 grid h-12 place-items-center rounded-full bg-text font-semibold text-bg">
+      <Link href="/card" className="pressable mb-6 grid h-12 place-items-center rounded-full bg-accent font-semibold text-on-accent">
         Your player card
       </Link>
       <dl className="divide-y divide-hairline border-y border-hairline text-body">
@@ -133,7 +133,7 @@ export function ProfileView() {
                 setTimeout(() => setCopied(false), 1800);
               }
             }}
-            className="pressable h-10 shrink-0 rounded-full bg-text px-4 text-caption font-semibold text-bg"
+            className="pressable h-10 shrink-0 rounded-full bg-accent px-4 text-caption font-semibold text-on-accent"
           >
             {copied ? "Copied" : "Share"}
           </button>

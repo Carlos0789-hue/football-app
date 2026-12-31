@@ -62,7 +62,7 @@ export function Teams({ card, reload }: { card: MyCard; reload: () => Promise<vo
           }}
         >
           <input aria-label="New team name" placeholder="Team name" className={inputClass} value={name} maxLength={TEAM_NAME_MAX} autoComplete="off" autoFocus onChange={(e) => setName(e.target.value)} />
-          <button type="submit" disabled={busy} className="pressable h-12 shrink-0 rounded-full bg-text px-5 font-semibold text-bg disabled:opacity-50">
+          <button type="submit" disabled={busy} className="pressable h-12 shrink-0 rounded-full bg-accent px-5 font-semibold text-on-accent disabled:opacity-50">
             Create
           </button>
         </form>

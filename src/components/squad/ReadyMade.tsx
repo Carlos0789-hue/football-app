@@ -49,7 +49,7 @@ export function ReadyMade({ take }: { take: (n: number) => Promise<unknown> }) {
         </div>
       )}
       {failed && <p className="mb-3 text-caption text-loss" role="alert">We couldn&apos;t load a team. Try again.</p>}
-      <button type="button" disabled={busy} onClick={() => void (team ? use() : show(0))} className="pressable h-12 w-full rounded-full bg-text text-body font-semibold text-bg disabled:opacity-60">
+      <button type="button" disabled={busy} onClick={() => void (team ? use() : show(0))} className="pressable h-12 w-full rounded-full bg-accent text-body font-semibold text-on-accent disabled:opacity-60">
         {busy ? "One moment…" : team ? "Use this team" : "Show me a ready-made team"}
       </button>
       {team && (

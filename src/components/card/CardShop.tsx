@@ -86,7 +86,7 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
               setTrying(null);
               setError(null);
             }}
-            className={`h-11 rounded-full text-caption font-semibold ${slot === a.slot ? "bg-text text-bg" : "bg-surface-raised"}`}
+            className={`h-11 rounded-full text-caption font-semibold ${slot === a.slot ? "bg-accent text-on-accent" : "bg-surface-raised"}`}
           >
             {a.label}
           </button>
@@ -120,16 +120,16 @@ export function CardShop({ card, reload }: { card: MyCard; reload: () => Promise
       </div>
       {error && <p className="mt-3 text-caption text-loss" role="alert">{error}</p>}
       {offer.kind === "gems" ? (
-        <Link href={`/shop?tab=kit&item=${slot}:${chosen.id}`} className="pressable mt-4 grid h-12 w-full place-items-center rounded-full bg-text font-semibold text-bg">
+        <Link href={`/shop?tab=kit&item=${slot}:${chosen.id}`} className="pressable mt-4 grid h-12 w-full place-items-center rounded-full bg-accent font-semibold text-on-accent">
           {action}
         </Link>
       ) : (
-        <button type="button" disabled={off || busy} onClick={() => void wear()} className={`pressable mt-4 h-12 w-full rounded-full font-semibold ${off ? "bg-surface-raised text-text-secondary" : "bg-text text-bg"}`}>
+        <button type="button" disabled={off || busy} onClick={() => void wear()} className={`pressable mt-4 h-12 w-full rounded-full font-semibold ${off ? "bg-surface-raised text-text-secondary" : "bg-accent text-on-accent"}`}>
           {busy ? "One moment…" : action}
         </button>
       )}
       {slot === "jersey" && offer.kind === "locked" && (
-        <Link href={`/shop?tab=kit&item=jersey:${chosen.id}`} className="pressable mt-2 flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-text font-semibold text-bg">
+        <Link href={`/shop?tab=kit&item=jersey:${chosen.id}`} className="pressable mt-2 flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-accent font-semibold text-on-accent">
           Get it now for <GemPrice value={EARLY_JERSEY} size={15} /> <span className="font-medium opacity-65">({euros(EARLY_JERSEY)})</span>
         </Link>
       )}

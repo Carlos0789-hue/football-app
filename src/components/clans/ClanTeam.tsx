@@ -22,7 +22,7 @@ export function ClanTeam({ clan, jersey }: { clan: ClanView; jersey?: ClanJersey
     <div className="pt-4">
       <div role="tablist" className="mb-5 grid grid-cols-2 rounded-full bg-surface p-1 text-caption font-semibold">
         {(["eleven", "table"] as const).map((v) => (
-          <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`h-9 rounded-full transition-colors ${view === v ? "bg-text text-bg" : "text-text-secondary"}`}>
+          <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => setView(v)} className={`h-9 rounded-full transition-colors ${view === v ? "bg-accent text-on-accent" : "text-text-secondary"}`}>
             {v === "eleven" ? "Clan team" : "Competition"}
           </button>
         ))}

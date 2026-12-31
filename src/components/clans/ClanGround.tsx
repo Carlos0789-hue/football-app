@@ -210,7 +210,7 @@ function ChipIn({ item, ground, busy, back, pay, undo }: { item: ClanItem; groun
       <p className="tabular text-caption text-text-secondary">{left.toLocaleString("en-GB")} of {price.toLocaleString("en-GB")} gems still missing. You have {ground.gems.toLocaleString("en-GB")}.</p>
       <div className="mt-4 grid grid-cols-3 gap-2">
         {choices.map((c) => (
-          <button key={c} type="button" disabled={c > most} aria-pressed={amount === c} onClick={() => { setAmount(c); setSure(false); }} className={`pressable tabular h-12 rounded-[var(--radius-sm)] text-body font-semibold disabled:opacity-35 ${amount === c ? "bg-text text-bg" : "border border-hairline-strong"}`}>
+          <button key={c} type="button" disabled={c > most} aria-pressed={amount === c} onClick={() => { setAmount(c); setSure(false); }} className={`pressable tabular h-12 rounded-[var(--radius-sm)] text-body font-semibold disabled:opacity-35 ${amount === c ? "bg-accent text-on-accent" : "border border-hairline-strong"}`}>
             {c === left ? `All ${c.toLocaleString("en-GB")}` : c}
           </button>
         ))}

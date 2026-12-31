@@ -92,7 +92,7 @@ export function LeaderboardView() {
     <div className="mx-auto max-w-[560px] px-5 pt-4">
       <div role="tablist" className="grid grid-cols-4 rounded-full bg-surface p-1 text-caption font-semibold">
         {(["world", "country", "friends", "clans"] as const).map((t) => (
-          <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-9 rounded-full capitalize transition-colors ${tab === t ? "bg-text text-bg" : "text-text-secondary"}`}>
+          <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-9 rounded-full capitalize transition-colors ${tab === t ? "bg-accent text-on-accent" : "text-text-secondary"}`}>
             {t}
           </button>
         ))}
@@ -117,7 +117,7 @@ export function LeaderboardView() {
             <>
               <p className="mt-4 text-title font-semibold">Set your country</p>
               <p className="mx-auto mt-1 max-w-[300px] text-caption text-text-secondary">Choose your country on your profile to see where you rank at home.</p>
-              <Link href="/profile" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+              <Link href="/profile" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
                 Go to profile
               </Link>
             </>
@@ -140,7 +140,7 @@ export function LeaderboardView() {
                     {r.username.charAt(0)}
                   </span>
                 </PlayerFrame>
-                <span className={`tabular relative z-10 -mt-3 grid h-6 w-6 place-items-center rounded-full text-micro font-bold ${i === 1 ? "bg-gold text-bg" : "bg-text text-bg"}`}>{r.place}</span>
+                <span className={`tabular relative z-10 -mt-3 grid h-6 w-6 place-items-center rounded-full text-micro font-bold ${i === 1 ? "bg-gold text-bg" : "bg-accent text-on-accent"}`}>{r.place}</span>
                 <span className="mt-1.5 w-full truncate text-body font-semibold"><PlayerName name={r.username} /></span>
                 <span className="tabular text-caption text-text-secondary">{r.per100} per 100</span>
               </div>

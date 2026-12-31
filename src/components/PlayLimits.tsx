@@ -105,7 +105,7 @@ export function PlayLimits() {
               You won&apos;t be able to stake coins for {confirmBreak === 1 ? "24 hours" : `${confirmBreak} days`}. This can&apos;t be undone early.
             </p>
             <div className="mt-3 flex gap-2">
-              <button type="button" disabled={busy} onClick={() => startBreak(confirmBreak)} className="pressable h-10 flex-1 rounded-full bg-text text-caption font-semibold text-bg">
+              <button type="button" disabled={busy} onClick={() => startBreak(confirmBreak)} className="pressable h-10 flex-1 rounded-full bg-accent text-caption font-semibold text-on-accent">
                 Start break
               </button>
               <button type="button" onClick={() => setConfirmBreak(null)} className="pressable h-10 flex-1 rounded-full border border-hairline-strong text-caption font-semibold">

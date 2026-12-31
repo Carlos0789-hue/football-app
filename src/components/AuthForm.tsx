@@ -17,7 +17,7 @@ export const inputClass =
 
 export function PrimaryButton({ children, busy, disabled }: { children: ReactNode; busy?: boolean; disabled?: boolean }) {
   return (
-    <button type="submit" disabled={busy || disabled} className="pressable flex h-12 w-full items-center justify-center rounded-full bg-text text-body font-semibold text-bg disabled:opacity-50">
+    <button type="submit" disabled={busy || disabled} className="pressable flex h-12 w-full items-center justify-center rounded-full bg-accent text-body font-semibold text-on-accent disabled:opacity-50">
       {busy ? "One moment…" : children}
     </button>
   );

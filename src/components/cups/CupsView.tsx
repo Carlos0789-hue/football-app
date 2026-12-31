@@ -156,7 +156,7 @@ function PublicOffer({ cup, data, card, reload }: { cup: PublicCup; data: CupsDa
         <div className="absolute inset-x-0 bottom-0 h-1/5 bg-gradient-to-t from-bg to-transparent" />
       </div>
       <div className="relative text-center">
-        <h2 className="font-display text-display font-bold [font-stretch:105%]">{cup.name}</h2>
+        <h2 className="font-display text-display font-bold">{cup.name}</h2>
         <p className="text-caption text-text-secondary">{cup.about}</p>
       </div>
       <p className="tabular mt-2 text-center text-caption font-semibold">
@@ -227,7 +227,7 @@ function CupList({ title, cups }: { title: string; cups: CupCard[] }) {
                   {c.status === "done" ? (c.winner ? <>Won by <PlayerName name={c.winner} /></> : "No winner") : `${c.players} ${c.players === 1 ? "player" : "players"}${c.status === "open" ? ", not started" : ""}`}
                 </span>
               </span>
-              {c.toPick && <span className="rounded-full bg-text px-2.5 py-1 text-micro font-semibold text-bg">Pick now</span>}
+              {c.toPick && <span className="rounded-full bg-accent px-2.5 py-1 text-micro font-semibold text-on-accent">Pick now</span>}
               <Icon name="chevronRight" size={18} className="shrink-0 text-text-tertiary" />
             </Link>
           </li>
@@ -309,7 +309,7 @@ function Choice<T extends string | number>({ label, value, options, onPick, hint
       <p className="mb-1.5 text-caption font-medium text-text-secondary">{label}</p>
       <div className="grid auto-cols-fr grid-flow-col gap-2">
         {options.map(([id, text]) => (
-          <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onPick(id)} className={`pressable h-11 rounded-[var(--radius-sm)] text-body font-semibold ${value === id ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary"}`}>
+          <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onPick(id)} className={`pressable h-11 rounded-[var(--radius-sm)] text-body font-semibold ${value === id ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
             {text}
           </button>
         ))}

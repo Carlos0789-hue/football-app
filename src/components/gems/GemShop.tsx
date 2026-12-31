@@ -197,7 +197,7 @@ export function GemShop() {
 
       <div role="tablist" aria-label="Gem shop" className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5">
         {AISLES.map((a) => (
-          <button key={a.kind} id={`aisle-${a.kind}`} type="button" role="tab" aria-selected={aisle === a.kind} onClick={() => { setAisle(a.kind); pick(null); }} className={`h-10 shrink-0 rounded-full px-4 text-caption font-semibold transition-colors ${aisle === a.kind ? "bg-text text-bg" : "bg-surface-raised text-text-secondary"}`}>
+          <button key={a.kind} id={`aisle-${a.kind}`} type="button" role="tab" aria-selected={aisle === a.kind} onClick={() => { setAisle(a.kind); pick(null); }} className={`h-10 shrink-0 rounded-full px-4 text-caption font-semibold transition-colors ${aisle === a.kind ? "bg-accent text-on-accent" : "bg-surface-raised text-text-secondary"}`}>
             {a.label}
           </button>
         ))}
@@ -206,7 +206,7 @@ export function GemShop() {
       {failed && (
         <div className="py-16 text-center">
           <p className="text-title font-semibold">We couldn&apos;t open the shop</p>
-          <button type="button" onClick={() => void reload().catch(() => setFailed(true))} className="pressable mt-4 h-11 rounded-full bg-text px-6 text-body font-semibold text-bg">Try again</button>
+          <button type="button" onClick={() => void reload().catch(() => setFailed(true))} className="pressable mt-4 h-11 rounded-full bg-accent px-6 text-body font-semibold text-on-accent">Try again</button>
         </div>
       )}
 
@@ -407,7 +407,7 @@ function Thumb({ item, face, name, offer }: { item: GemItem; face: CardFace; nam
   );
 }
 
-const solid = "pressable flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-text text-body font-semibold text-bg disabled:opacity-60";
+const solid = "pressable flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-accent text-body font-semibold text-on-accent disabled:opacity-60";
 const line = "pressable grid h-12 w-full place-items-center rounded-full border border-hairline-strong text-body font-semibold disabled:opacity-60";
 const off = "grid h-12 w-full place-items-center rounded-full bg-surface-raised text-body font-semibold text-text-secondary";
 

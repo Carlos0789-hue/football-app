@@ -43,7 +43,7 @@ export function ChallengeButton({ matchId, home, away }: { matchId: string; home
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="pressable mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-text text-body font-semibold text-bg">
+      <button type="button" onClick={() => setOpen(true)} className="pressable mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent text-body font-semibold text-on-accent">
         <Icon name="users" size={18} /> Challenge a friend
       </button>
       {open && (
@@ -55,7 +55,7 @@ export function ChallengeButton({ matchId, home, away }: { matchId: string; home
               <div className="py-6 text-center">
                 <p className="text-title font-semibold">Sign in to challenge friends</p>
                 <p className="mt-1 text-caption text-text-secondary">Friend bets use your real coin balance.</p>
-                <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+                <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
                   Create account
                 </Link>
               </div>
@@ -93,7 +93,7 @@ export function ChallengeButton({ matchId, home, away }: { matchId: string; home
                       type="button"
                       aria-pressed={pick === side}
                       onClick={() => { setPick(side); setError(null); }}
-                      className={`pressable flex h-14 items-center gap-3 rounded-[var(--radius-md)] px-4 ${pick === side ? "bg-text text-bg" : "border border-hairline-strong"}`}
+                      className={`pressable flex h-14 items-center gap-3 rounded-[var(--radius-md)] px-4 ${pick === side ? "bg-accent text-on-accent" : "border border-hairline-strong"}`}
                     >
                       <Kit club={club} size={24} />
                       <span className="truncate text-body font-semibold">{club.name}</span>
@@ -107,13 +107,13 @@ export function ChallengeButton({ matchId, home, away }: { matchId: string; home
                 <p className="mt-4 mb-2 text-caption font-medium text-text-secondary">Stake each</p>
                 <div className="flex gap-2">
                   {[50, 100, 250, 500].map((q) => (
-                    <button key={q} type="button" onClick={() => setStake(q)} className={`pressable tabular h-9 flex-1 rounded-full text-caption font-semibold ${stake === q ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary"}`}>
+                    <button key={q} type="button" onClick={() => setStake(q)} className={`pressable tabular h-9 flex-1 rounded-full text-caption font-semibold ${stake === q ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
                       {q}
                     </button>
                   ))}
                 </div>
                 {error && <p className="mt-3 text-caption text-loss" role="alert">{error}</p>}
-                <button type="submit" disabled={busy} className="pressable mt-5 h-12 w-full rounded-full bg-text text-body font-semibold text-bg disabled:opacity-60">
+                <button type="submit" disabled={busy} className="pressable mt-5 h-12 w-full rounded-full bg-accent text-body font-semibold text-on-accent disabled:opacity-60">
                   {busy ? "Sending…" : `Send challenge · pot ${coins(stake * 2)}`}
                 </button>
               </form>

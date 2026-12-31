@@ -39,7 +39,7 @@ export function DuelsView() {
         <Icon name="swords" size={30} className="mx-auto text-text-secondary" />
         <p className="mt-3 text-title font-semibold">Ranked Duels</p>
         <p className="mx-auto mt-1 max-w-[320px] text-caption text-text-secondary">Get matched with a player at your level. Pick five matches. Most correct picks wins trophies. Free, no coins at stake.</p>
-        <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">Create account</Link>
+        <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">Create account</Link>
       </div>
     );
   if (!data) return <div className="h-40" />;
@@ -108,7 +108,7 @@ export function DuelsView() {
                         role="radio"
                         aria-checked={picks[m.id] === p}
                         onClick={() => setPicks((x) => ({ ...x, [m.id]: p }))}
-                        className={`pressable h-10 rounded-[var(--radius-sm)] text-caption font-semibold ${picks[m.id] === p ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary"}`}
+                        className={`pressable h-10 rounded-[var(--radius-sm)] text-caption font-semibold ${picks[m.id] === p ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}
                       >
                         {p === "1" ? m.homeCode : p === "2" ? m.awayCode : "Draw"}
                       </button>
@@ -117,7 +117,7 @@ export function DuelsView() {
                 </li>
               ))}
             </ul>
-            <button type="submit" disabled={!ready || busy} className="pressable mt-3 h-12 w-full rounded-full bg-text text-body font-semibold text-bg disabled:opacity-40">
+            <button type="submit" disabled={!ready || busy} className="pressable mt-3 h-12 w-full rounded-full bg-accent text-body font-semibold text-on-accent disabled:opacity-40">
               {busy ? "Finding opponent…" : ready ? "Find opponent" : `Pick all 5 matches (${Object.keys(picks).length}/5)`}
             </button>
           </form>

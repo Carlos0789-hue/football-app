@@ -128,14 +128,14 @@ export function ChatView({ username }: { username: string }) {
             if (text.trim()) void send("text", text);
           }}
         >
-          <button type="button" aria-label="Emotes" aria-pressed={tray} onClick={() => setTray((t) => !t)} className={`pressable grid h-11 w-11 shrink-0 place-items-center rounded-full ${tray ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary"}`}>
+          <button type="button" aria-label="Emotes" aria-pressed={tray} onClick={() => setTray((t) => !t)} className={`pressable grid h-11 w-11 shrink-0 place-items-center rounded-full ${tray ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
             <Icon name="smile" size={20} />
           </button>
           <button type="button" aria-label="Challenge" onClick={() => setSheet(true)} className="pressable grid h-11 w-11 shrink-0 place-items-center rounded-full border border-hairline-strong text-text-secondary">
             <Icon name="swords" size={19} />
           </button>
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Message" aria-label="Message" className="h-11 min-w-0 flex-1 rounded-full border border-hairline bg-surface px-4 text-body outline-none focus:border-hairline-strong" />
-          <button type="submit" aria-label="Send" disabled={sending || !text.trim()} className="pressable grid h-11 w-11 shrink-0 place-items-center rounded-full bg-text text-bg disabled:opacity-40">
+          <button type="submit" aria-label="Send" disabled={sending || !text.trim()} className="pressable grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-on-accent disabled:opacity-40">
             <Icon name="send" size={18} />
           </button>
         </form>
@@ -171,7 +171,7 @@ function Bubble({ m, friend, onChanged }: { m: ChatMessage; friend: string; onCh
   }
   if (m.kind === "challenge" && m.challenge) return <ChallengeCard m={m} friend={friend} onChanged={onChanged} />;
   return (
-    <li className={`${side} max-w-[80%] whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-body ${m.mine ? "rounded-br-md bg-text text-bg" : "rounded-bl-md bg-surface-raised"}`}>
+    <li className={`${side} max-w-[80%] whitespace-pre-wrap break-words rounded-[20px] px-4 py-2.5 text-body ${m.mine ? "rounded-br-md bg-accent text-on-accent" : "rounded-bl-md bg-surface-raised"}`}>
       {m.body}
     </li>
   );
@@ -210,7 +210,7 @@ function ChallengeCard({ m, friend, onChanged }: { m: ChatMessage; friend: strin
       <p className={`mt-3 text-caption font-semibold ${c.result === "won" ? "text-win" : c.result === "lost" ? "text-loss" : ""}`}>{status}</p>
       {c.status === "pending" && !c.iAmChallenger && (
         <div className="mt-3 flex gap-2">
-          <button type="button" disabled={busy} onClick={() => respond(true)} className="pressable h-10 flex-1 rounded-full bg-text text-caption font-semibold text-bg disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => respond(true)} className="pressable h-10 flex-1 rounded-full bg-accent text-caption font-semibold text-on-accent disabled:opacity-60">
             Accept · {coins(c.stake)}
           </button>
           <button type="button" disabled={busy} onClick={() => respond(false)} className="pressable h-10 flex-1 rounded-full border border-hairline-strong text-caption font-semibold">

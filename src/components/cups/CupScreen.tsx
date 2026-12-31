@@ -67,7 +67,7 @@ export function CupScreen({ id }: { id: string }) {
           <img src={`/cups/${cup.edition}.webp`} alt="" className="block aspect-[3/2] w-full object-cover object-[50%_80%]" />
             <div className="absolute inset-x-0 bottom-0 h-1/5 bg-gradient-to-t from-bg to-transparent" />
           </div>
-          <h1 className="font-display text-display font-bold [font-stretch:105%]">{rules.name}</h1>
+          <h1 className="font-display text-display font-bold">{rules.name}</h1>
           <p className="tabular text-caption text-text-secondary">{cup.total} {cup.total === 1 ? "player" : "players"} · {rules.rounds} rounds · {rules.picks} matches a round</p>
         </header>
       ) : (
@@ -189,7 +189,7 @@ function Picks({ cup, round, act, busy }: { cup: CupData; round: CupRound; act: 
             </div>
             <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={`${m.home} against ${m.away}`}>
               {(["1", "X", "2"] as const).map((p) => (
-                <button key={p} type="button" role="radio" aria-checked={picks[m.id] === p} onClick={() => { setPicks((x) => ({ ...x, [m.id]: p })); setChanged(true); }} className={`pressable h-11 rounded-[var(--radius-sm)] text-caption font-semibold ${picks[m.id] === p ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary"}`}>
+                <button key={p} type="button" role="radio" aria-checked={picks[m.id] === p} onClick={() => { setPicks((x) => ({ ...x, [m.id]: p })); setChanged(true); }} className={`pressable h-11 rounded-[var(--radius-sm)] text-caption font-semibold ${picks[m.id] === p ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
                   {p === "1" ? m.homeCode : p === "2" ? m.awayCode : "Draw"}
                 </button>
               ))}

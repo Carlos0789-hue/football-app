@@ -51,7 +51,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/matches">["
           const n = dayName(d);
           const on = d === day;
           return (
-            <Link key={d} href={href(d, "all")} scroll={false} aria-current={on ? "date" : undefined} className={`pressable flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] ${on ? "bg-text text-bg" : "border border-hairline text-text-secondary hover:text-text"}`}>
+            <Link key={d} href={href(d, "all")} scroll={false} aria-current={on ? "date" : undefined} className={`pressable flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-[var(--radius-md)] ${on ? "bg-accent text-on-accent" : "border border-hairline text-text-secondary hover:text-text"}`}>
               <span className="text-micro font-medium">{n.weekday}</span>
               <span className="tabular text-caption font-semibold">{n.date.split(" ")[0]}</span>
             </Link>
@@ -60,7 +60,7 @@ async function Content({ searchParams }: { searchParams: PageProps<"/matches">["
       </nav>
       <nav aria-label="Competitions" className="no-scrollbar flex gap-2 overflow-x-auto px-5 pt-3">
         {[{ id: "all", name: "All" }, ...COMPETITIONS.filter((c) => compsToday.has(c.id))].map((c) => (
-          <Link key={c.id} href={href(day, c.id)} scroll={false} className={`pressable h-8 shrink-0 rounded-full px-3.5 text-caption leading-8 font-semibold ${comp === c.id ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary hover:text-text"}`}>
+          <Link key={c.id} href={href(day, c.id)} scroll={false} className={`pressable h-8 shrink-0 rounded-full px-3.5 text-caption leading-8 font-semibold ${comp === c.id ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary hover:text-text"}`}>
             {c.name}
           </Link>
         ))}

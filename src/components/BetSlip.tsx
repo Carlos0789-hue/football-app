@@ -49,7 +49,7 @@ export function BetSlip() {
             <button type="button" className="pressable h-12 flex-1 rounded-full border border-hairline-strong text-body font-semibold" onClick={() => { setOpen(false); setDone(null); }}>
               Keep browsing
             </button>
-            <Link href="/bets" className="pressable grid h-12 flex-1 place-items-center rounded-full bg-text text-body font-semibold text-bg" onClick={() => setDone(null)}>
+            <Link href="/bets" className="pressable grid h-12 flex-1 place-items-center rounded-full bg-accent text-body font-semibold text-on-accent" onClick={() => setDone(null)}>
               My Bets
             </Link>
           </div>
@@ -70,7 +70,7 @@ export function BetSlip() {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="pressable animate-rise fixed inset-x-3 z-30 mx-auto flex h-14 max-w-[536px] items-center gap-3 rounded-[var(--radius-md)] bg-text px-4 text-bg shadow-[0_8px_30px_rgb(0_0_0/0.45)]"
+        className="pressable animate-rise fixed inset-x-3 z-30 mx-auto flex h-14 max-w-[536px] items-center gap-3 rounded-[var(--radius-md)] bg-accent px-4 text-on-accent shadow-[0_8px_30px_rgb(0_0_0/0.45)]"
         style={{ bottom: "calc(4.5rem + env(safe-area-inset-bottom))" }}
       >
         <span className="tabular grid h-7 min-w-7 place-items-center rounded-full bg-bg px-1.5 text-caption font-bold text-text">{slip.length}</span>
@@ -130,7 +130,7 @@ export function BetSlip() {
               key={q}
               type="button"
               onClick={() => { setError(null); setStake(q); }}
-              className={`pressable tabular h-9 flex-1 rounded-full text-caption font-semibold ${stake === q ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary"}`}
+              className={`pressable tabular h-9 flex-1 rounded-full text-caption font-semibold ${stake === q ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}
             >
               {q}
             </button>
@@ -169,7 +169,7 @@ export function BetSlip() {
             navigator.vibrate?.(15);
             setDone(r);
           }}
-          className="pressable mt-4 flex h-13 w-full items-center justify-center rounded-full bg-text text-body font-semibold text-bg disabled:opacity-60"
+          className="pressable mt-4 flex h-13 w-full items-center justify-center rounded-full bg-accent text-body font-semibold text-on-accent disabled:opacity-60"
         >
           {busy ? "Placing…" : `Place bet · ${coins(stake)}`}
         </button>

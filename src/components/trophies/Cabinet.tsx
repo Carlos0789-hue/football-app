@@ -109,12 +109,12 @@ export function Cabinet({ username }: { username?: string }) {
   return (
     <div className="mx-auto max-w-[560px] px-5 pt-6">
       <TrophyDefs />
-      <h1 className="font-display text-display font-bold [font-stretch:105%]">{data && !data.mine ? `${data.name}'s trophies` : "Trophy cabinet"}</h1>
+      <h1 className="font-display text-display font-bold">{data && !data.mine ? `${data.name}'s trophies` : "Trophy cabinet"}</h1>
       <p className="mt-1 text-body text-text-secondary">
         {won === 0 ? (data && !data.mine ? "Nothing won yet." : "Win your first trophy and it stays here forever.") : `${won} ${won === 1 ? "trophy" : "trophies"}, kept forever.`}
       </p>
       {signedOut && (
-        <Link href="/signup" className="pressable mt-5 grid h-12 place-items-center rounded-full bg-text text-body font-semibold text-bg">
+        <Link href="/signup" className="pressable mt-5 grid h-12 place-items-center rounded-full bg-accent text-body font-semibold text-on-accent">
           Create an account to start collecting
         </Link>
       )}
@@ -127,7 +127,7 @@ export function Cabinet({ username }: { username?: string }) {
   );
 }
 
-const actionClass = "pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg";
+const actionClass = "pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent";
 
 function Message({ title, text, href, action, children }: { title: string; text: string; href?: string; action?: string; children?: React.ReactNode }) {
   return (

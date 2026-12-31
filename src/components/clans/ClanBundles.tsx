@@ -11,7 +11,7 @@ import { isLeader } from "@/lib/clans/rules";
 import { euros } from "@/lib/gems/catalog";
 import { useStore } from "@/state/store";
 
-const solid = "pressable flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-text text-body font-semibold text-bg disabled:opacity-60";
+const solid = "pressable flex h-12 w-full items-center justify-center gap-1.5 rounded-full bg-accent text-body font-semibold text-on-accent disabled:opacity-60";
 const line = "pressable grid h-12 w-full place-items-center rounded-full border border-hairline-strong text-body font-semibold disabled:opacity-60";
 const off = "grid h-12 w-full place-items-center rounded-full bg-surface-raised px-4 text-center text-body font-semibold text-text-secondary";
 

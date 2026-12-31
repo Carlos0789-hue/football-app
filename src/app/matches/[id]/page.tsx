@@ -60,7 +60,7 @@ async function Match({ params }: { params: PageProps<"/matches/[id]">["params"] 
             <span className="text-title font-semibold leading-tight">{home.name}</span>
           </div>
           <div>
-            <p className="font-display text-display font-bold [font-stretch:110%]">
+            <p className="font-display text-display font-bold">
               <LocalTime ms={f.kickoff} format="time" />
             </p>
             <p className="text-caption text-text-secondary">

@@ -29,7 +29,7 @@ export function Challenges() {
       <div className="py-20 text-center">
         <p className="text-title font-semibold">Bet against your friends</p>
         <p className="mx-auto mt-1 max-w-[300px] text-caption text-text-secondary">Create an account, then open any match and tap Challenge a friend.</p>
-        <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+        <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
           Create account
         </Link>
       </div>
@@ -40,7 +40,7 @@ export function Challenges() {
       <div className="py-20 text-center">
         <p className="text-title font-semibold">No challenges yet</p>
         <p className="mx-auto mt-1 max-w-[300px] text-caption text-text-secondary">Open any match and tap Challenge a friend. Winner takes the pot.</p>
-        <Link href="/matches" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+        <Link href="/matches" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
           Browse matches
         </Link>
       </div>
@@ -91,7 +91,7 @@ function ChallengeCard({ c, onChange }: { c: Challenge; onChange: () => Promise<
           <button type="button" disabled={busy} onClick={() => respond(false)} className="pressable h-11 flex-1 rounded-full border border-hairline-strong text-body font-semibold disabled:opacity-60">
             Decline
           </button>
-          <button type="button" disabled={busy} onClick={() => respond(true)} className="pressable h-11 flex-1 rounded-full bg-text text-body font-semibold text-bg disabled:opacity-60">
+          <button type="button" disabled={busy} onClick={() => respond(true)} className="pressable h-11 flex-1 rounded-full bg-accent text-body font-semibold text-on-accent disabled:opacity-60">
             Accept · {coins(c.stake)}
           </button>
         </div>
