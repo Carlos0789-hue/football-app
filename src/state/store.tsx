@@ -136,6 +136,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return () => clearInterval(t);
   }, []);
 
+  // Firefox has no CSS for this: links and pictures must not be dragged around.
+  useEffect(() => {
+    const stay = (e: DragEvent) => {
+      if (e.target instanceof Element && e.target.closest("a, img")) e.preventDefault();
+    };
+    document.addEventListener("dragstart", stay);
+    return () => document.removeEventListener("dragstart", stay);
+  }, []);
+
   const loadPractice = useCallback(() => {
     let p: Practice;
     try {

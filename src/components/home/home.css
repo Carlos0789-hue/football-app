@@ -69,12 +69,11 @@
 .hm a,
 .hm button {
   -webkit-tap-highlight-color: transparent;
-  transition: transform 120ms ease-out, filter 120ms;
+  transition: filter 120ms;
 }
 .hm a:active,
 .hm button:active {
-  transform: scale(0.975);
-  filter: brightness(1.15);
+  filter: brightness(1.18);
 }
 
 /* Top: stadium, name, card, rank and PLAY, placed as in the picture */

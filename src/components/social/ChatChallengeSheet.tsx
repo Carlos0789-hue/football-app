@@ -70,7 +70,7 @@ export function ChatChallengeSheet({ friend, onClose, onSent }: { friend: string
               {(["1", "2"] as const).map((side) => {
                 const club = CLUBS[side === "1" ? match.homeId : match.awayId];
                 return (
-                  <button key={side} type="button" aria-pressed={pick === side} onClick={() => { setPick(side); setError(null); }} className={`pressable flex h-14 items-center gap-3 rounded-[var(--radius-md)] px-4 ${pick === side ? "bg-accent text-on-accent" : "border border-hairline-strong"}`}>
+                  <button key={side} type="button" aria-pressed={pick === side} onClick={() => { setPick(side); setError(null); }} className={`pressable flex h-14 items-center gap-3 rounded-[var(--radius-md)] px-4 ${pick === side ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong"}`}>
                     <Kit club={club} size={24} />
                     <span className="truncate text-body font-semibold">{club.name}</span>
                   </button>
@@ -80,7 +80,7 @@ export function ChatChallengeSheet({ friend, onClose, onSent }: { friend: string
             <p className="mt-4 mb-2 text-caption font-medium text-text-secondary">Stake each</p>
             <div className="flex gap-2">
               {[50, 100, 250, 500].map((q) => (
-                <button key={q} type="button" onClick={() => setStake(q)} className={`pressable tabular h-9 flex-1 rounded-full text-caption font-semibold ${stake === q ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
+                <button key={q} type="button" onClick={() => setStake(q)} className={`pressable tabular h-9 flex-1 rounded-full text-caption font-semibold ${stake === q ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
                   {q}
                 </button>
               ))}

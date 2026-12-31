@@ -128,7 +128,7 @@ export function ChatView({ username }: { username: string }) {
             if (text.trim()) void send("text", text);
           }}
         >
-          <button type="button" aria-label="Emotes" aria-pressed={tray} onClick={() => setTray((t) => !t)} className={`pressable grid h-11 w-11 shrink-0 place-items-center rounded-full ${tray ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
+          <button type="button" aria-label="Emotes" aria-pressed={tray} onClick={() => setTray((t) => !t)} className={`pressable grid h-11 w-11 shrink-0 place-items-center rounded-full ${tray ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
             <Icon name="smile" size={20} />
           </button>
           <button type="button" aria-label="Challenge" onClick={() => setSheet(true)} className="pressable grid h-11 w-11 shrink-0 place-items-center rounded-full border border-hairline-strong text-text-secondary">

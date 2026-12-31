@@ -108,7 +108,7 @@ export function DuelsView() {
                         role="radio"
                         aria-checked={picks[m.id] === p}
                         onClick={() => setPicks((x) => ({ ...x, [m.id]: p }))}
-                        className={`pressable h-10 rounded-[var(--radius-sm)] text-caption font-semibold ${picks[m.id] === p ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}
+                        className={`pressable h-10 rounded-[var(--radius-sm)] text-caption font-semibold ${picks[m.id] === p ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}
                       >
                         {p === "1" ? m.homeCode : p === "2" ? m.awayCode : "Draw"}
                       </button>
