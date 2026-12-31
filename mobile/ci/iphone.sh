@@ -11,6 +11,6 @@ shot() { sleep "$2"; xcrun simctl io "$ID" screenshot "shots/$1.png"; }
 xcrun simctl launch "$ID" com.futero.app
 shot 1-start 25
 xcrun simctl terminate "$ID" com.futero.app
-kill $SITE; pkill -f "next-server" || true; sleep 2
+kill $SITE; pkill -f next || true; sleep 2
 xcrun simctl launch "$ID" com.futero.app; shot 2-offline 12
 xcrun simctl spawn "$ID" launchctl list | grep com.futero.app
