@@ -1,5 +1,6 @@
 "use client";
 
+import { NEW_ACCOUNT_LIMIT } from "@/lib/limits";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { loadChallenges, respondChallenge, type Challenge } from "@/app/actions/friends";
@@ -71,7 +72,7 @@ function ChallengeCard({ c, onChange }: { c: Challenge; onChange: () => Promise<
     setBusy(true);
     setError(null);
     const r = await respondChallenge(c.id, accept);
-    if (!r.ok) setError(r.error === "insufficient_funds" ? "You don't have enough coins." : r.error === "kicked_off" ? "The match has started." : "That didn't work. Try again.");
+    if (!r.ok) setError(r.error === "insufficient_funds" ? "You don't have enough coins." : r.error === "new_account_limit" ? NEW_ACCOUNT_LIMIT : r.error === "kicked_off" ? "The match has started." : "That didn't work. Try again.");
     await onChange();
     setBusy(false);
   };

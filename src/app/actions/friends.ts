@@ -17,6 +17,7 @@ export type ChallengeError =
   | "stake_too_low"
   | "insufficient_funds"
   | "daily_limit"
+  | "new_account_limit"
   | "on_break"
   | "not_pending"
   | "server_error";
@@ -42,7 +43,7 @@ async function currentUser() {
 }
 
 function mapError(message: string): ChallengeError {
-  const known: ChallengeError[] = ["kicked_off", "unknown_user", "self_challenge", "insufficient_funds", "daily_limit", "on_break", "not_pending"];
+  const known: ChallengeError[] = ["kicked_off", "unknown_user", "self_challenge", "insufficient_funds", "daily_limit", "new_account_limit", "on_break", "not_pending"];
   return known.find((k) => message.includes(k)) ?? "server_error";
 }
 

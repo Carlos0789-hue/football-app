@@ -1,5 +1,6 @@
 "use client";
 
+import { NEW_ACCOUNT_LIMIT } from "@/lib/limits";
 import Link from "next/link";
 import { useState } from "react";
 import { createChallenge, type ChallengeError } from "@/app/actions/friends";
@@ -20,6 +21,7 @@ const ERRORS: Record<ChallengeError, string> = {
   stake_too_low: "The minimum stake is 10 coins.",
   insufficient_funds: "You don't have enough coins.",
   daily_limit: "That's over your daily stake limit.",
+  new_account_limit: NEW_ACCOUNT_LIMIT,
   on_break: "You're taking a break from staking. It ends on its own.",
   not_pending: "This challenge is no longer open.",
   server_error: "Something went wrong. Your coins are safe; try again.",
