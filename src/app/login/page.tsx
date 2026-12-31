@@ -9,7 +9,7 @@ export default function LoginPage(props: PageProps<"/login">) {
     <>
       <Header title={<Wordmark />} />
       <div className="mx-auto max-w-[420px] px-5 pt-8">
-        <h1 className="font-display text-display font-bold [font-stretch:105%]">Welcome back</h1>
+        <h1 className="font-display text-display font-bold">Welcome back</h1>
         <p className="mt-1 mb-6 text-body text-text-secondary">Sign in to see your bets, coins and friends.</p>
         <Suspense fallback={<LoginForm linkError={false} />}>
           <WithParams searchParams={props.searchParams} />

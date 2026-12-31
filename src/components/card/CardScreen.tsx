@@ -45,7 +45,7 @@ export function CardScreen() {
       <div className="py-16 text-center">
         <p className="text-title font-semibold">We couldn&apos;t load your card</p>
         <p className="mt-1 text-caption text-text-secondary">Check your connection and try again.</p>
-        <button type="button" onClick={() => void reload()} className="pressable mt-5 h-11 rounded-full bg-text px-6 text-body font-semibold text-bg">
+        <button type="button" onClick={() => void reload()} className="pressable mt-5 h-11 rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
           Try again
         </button>
       </div>
@@ -54,7 +54,7 @@ export function CardScreen() {
     <div className="py-16 text-center">
       <p className="text-title font-semibold">Get your own player card</p>
       <p className="mx-auto mt-1 max-w-[300px] text-caption text-text-secondary">Create an account, choose your style and let your betting results build your card.</p>
-      <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+      <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
         Create an account
       </Link>
       <p className="mt-4 text-caption text-text-secondary">

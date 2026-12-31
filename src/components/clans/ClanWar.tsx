@@ -187,7 +187,7 @@ function MatchPick({ m, draft, open, onChange }: { m: WarMatch; draft: Draft | n
               disabled={!open}
               aria-pressed={on}
               onClick={() => onChange(on ? null : { pick: o, home: null, away: null })}
-              className={`pressable flex h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] border text-body font-semibold ${on ? (m.result ? (right ? "border-win text-win" : "border-loss text-loss") : "border-text bg-text text-bg") : `border-hairline ${open ? "" : "text-text-tertiary"}`}`}
+              className={`pressable flex h-11 items-center justify-center gap-2 rounded-[var(--radius-sm)] border text-body font-semibold ${on ? (m.result ? (right ? "border-win text-win" : "border-loss text-loss") : "border-text bg-accent text-on-accent") : `border-hairline ${open ? "" : "text-text-tertiary"}`}`}
             >
               {o === "X" ? "Draw" : o === "1" ? m.home.code : m.away.code}
               <span className={`tabular text-micro ${on && !m.result ? "text-bg/70" : "text-text-tertiary"}`}>+{pickValue(m.odds[o])}</span>

@@ -11,7 +11,7 @@ export function MatchTabs({ on }: { on: (typeof TABS)[number]["id"] }) {
     <nav aria-label="Matches and bets" className="mx-auto max-w-[560px] px-5 pt-4">
       <div className="grid grid-cols-2 rounded-full bg-surface p-1 text-caption font-semibold">
         {TABS.map((t) => (
-          <Link key={t.id} href={t.href} replace aria-current={on === t.id ? "page" : undefined} className={`grid h-9 place-items-center rounded-full transition-colors ${on === t.id ? "bg-text text-bg" : "text-text-secondary"}`}>
+          <Link key={t.id} href={t.href} replace aria-current={on === t.id ? "page" : undefined} className={`grid h-9 place-items-center rounded-full transition-colors ${on === t.id ? "bg-accent text-on-accent" : "text-text-secondary"}`}>
             {t.label}
           </Link>
         ))}

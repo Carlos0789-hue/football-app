@@ -33,7 +33,7 @@ type Open =
   | { is: "start"; card: OwnedCard }
   | null;
 
-const primary = "pressable h-12 w-full rounded-full bg-text text-body font-semibold text-bg disabled:opacity-60";
+const primary = "pressable h-12 w-full rounded-full bg-accent text-body font-semibold text-on-accent disabled:opacity-60";
 const secondary = "pressable h-12 w-full rounded-full border border-hairline-strong text-body font-semibold disabled:opacity-60";
 
 export function SquadView({ squad, reload }: { squad: MySquad; reload: () => Promise<void> }) {
@@ -112,7 +112,7 @@ export function SquadView({ squad, reload }: { squad: MySquad; reload: () => Pro
         <div className="flex items-center gap-3">
           <button type="button" aria-label="Change the team jersey" onClick={() => show({ is: "jersey" })} className="pressable relative w-13 shrink-0">
             <Jersey id={squad.team.jersey} small />
-            <span className="absolute -right-1 -bottom-0.5 grid h-5 w-5 place-items-center rounded-full bg-text text-bg">
+            <span className="absolute -right-1 -bottom-0.5 grid h-5 w-5 place-items-center rounded-full bg-accent text-on-accent">
               <Icon name="shirt" size={12} />
             </span>
           </button>
@@ -138,7 +138,7 @@ export function SquadView({ squad, reload }: { squad: MySquad; reload: () => Pro
           {TABS.map((t) => {
             const waiting = t === "Battles" ? squad.battles.some((b) => b.state === "pending" && !b.iChallenged) : t === "Promo" && squad.promo?.cards.some((c) => !c.owned && c.progress >= c.challenge.target);
             return (
-              <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => { setTab(t); setError(null); }} className={`relative h-9 rounded-full transition-colors ${tab === t ? "bg-text text-bg" : "text-text-secondary"}`}>
+              <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => { setTab(t); setError(null); }} className={`relative h-9 rounded-full transition-colors ${tab === t ? "bg-accent text-on-accent" : "text-text-secondary"}`}>
                 {t}
                 {waiting && <span className="absolute top-1.5 right-2 h-1.5 w-1.5 rounded-full bg-loss" aria-label="needs your attention" />}
               </button>
@@ -312,7 +312,7 @@ export function SquadView({ squad, reload }: { squad: MySquad; reload: () => Pro
         {open?.is === "jersey" && <JerseyPicker current={squad.team.jersey} onClose={() => setOpen(null)} onDone={reload} />}
 
         <div aria-live="polite" className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center px-5">
-          {toast && <p className="animate-rise rounded-full bg-text px-4 py-2 text-caption font-semibold text-bg shadow-lg">{toast}</p>}
+          {toast && <p className="animate-rise rounded-full bg-accent px-4 py-2 text-caption font-semibold text-on-accent shadow-lg">{toast}</p>}
         </div>
       </div>
     </TeamJersey>

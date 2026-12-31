@@ -46,7 +46,7 @@ export function PromoView({ promo, open, done }: { promo: MySquad["promo"]; open
                 {owned ? (
                   <span className="text-caption font-semibold text-gold">Yours</span>
                 ) : ready ? (
-                  <button type="button" disabled={busy === card.cardId} onClick={() => void claim(card)} className="pressable h-9 rounded-full bg-text px-4 text-caption font-semibold text-bg disabled:opacity-60">
+                  <button type="button" disabled={busy === card.cardId} onClick={() => void claim(card)} className="pressable h-9 rounded-full bg-accent px-4 text-caption font-semibold text-on-accent disabled:opacity-60">
                     Collect
                   </button>
                 ) : (

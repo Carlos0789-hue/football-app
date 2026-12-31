@@ -77,7 +77,7 @@ export function Tile({
     <span className={`flex w-full flex-col items-center ${dim ? "opacity-45" : ""}`}>
       <span className="relative w-full">
         <Face card={card} small />
-        {captain && <span className="absolute top-0.5 left-0 grid h-[18px] w-[18px] place-items-center rounded-full bg-text text-[10px] leading-none font-bold text-bg shadow" aria-label="Captain">C</span>}
+        {captain && <span className="absolute top-0.5 left-0 grid h-[18px] w-[18px] place-items-center rounded-full bg-accent text-[10px] leading-none font-bold text-on-accent shadow" aria-label="Captain">C</span>}
         {mark && <span className={`absolute right-0 bottom-0.5 rounded-full px-1 text-[9px] font-bold ${mark === "on" ? "bg-win text-bg" : "bg-loss text-bg"}`}>{mark === "on" ? "IN" : "OUT"}</span>}
       </span>
       <span className="mt-0.5 w-full truncate text-center text-micro font-semibold">{card.shortName}</span>

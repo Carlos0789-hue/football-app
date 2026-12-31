@@ -17,7 +17,7 @@ export function OddsButton({ leg, label, compact }: { leg: SlipLeg; label?: stri
       aria-pressed={on}
       className={`pressable flex min-w-0 flex-1 items-center justify-between gap-2 rounded-[var(--radius-sm)] px-3 ${
         compact ? "h-10" : "h-12"
-      } ${on ? "bg-text text-bg" : "bg-surface-raised text-text hover:bg-[#232327]"}`}
+      } ${on ? "bg-accent text-on-accent" : "bg-surface-raised text-text hover:bg-[#232327]"}`}
     >
       {label && <span className={`${label.length <= 5 ? "shrink-0" : "truncate"} text-caption ${on ? "text-bg/70" : "text-text-secondary"}`}>{label}</span>}
       <span className="tabular ml-auto text-body font-semibold">{odds(leg.odds)}</span>

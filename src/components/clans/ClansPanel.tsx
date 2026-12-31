@@ -62,7 +62,7 @@ export function ClansPanel() {
         <div className="py-6 text-center">
           <p className="text-title font-semibold">Play as a clan</p>
           <p className="mx-auto mt-1 max-w-[300px] text-caption text-text-secondary">Up to {CLAN_SIZE} friends, one team, one chat and a Clan War every week.</p>
-          <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+          <Link href="/signup" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
             Create account
           </Link>
         </div>
@@ -120,7 +120,7 @@ export function ClansPanel() {
                         <span className={`block truncate text-caption ${c.unread ? "font-semibold text-text" : "text-text-secondary"}`}>{c.last ?? "Say hello to your clan"}</span>
                       </span>
                       {c.openPot && <span className="shrink-0 text-micro font-semibold text-text-secondary">Pot open</span>}
-                      {c.unread > 0 && <span className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-text px-1.5 text-[11px] font-bold text-bg">{c.unread > 99 ? "99+" : c.unread}</span>}
+                      {c.unread > 0 && <span className="tabular grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-accent px-1.5 text-[11px] font-bold text-on-accent">{c.unread > 99 ? "99+" : c.unread}</span>}
                     </Link>
                   </li>
                 ))}

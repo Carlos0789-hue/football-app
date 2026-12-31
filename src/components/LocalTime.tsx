@@ -8,12 +8,13 @@ const subscribe = () => () => {};
  * Times show in the viewer's own time zone. The server has no idea where the
  * viewer is, so the first render shows a neutral placeholder of the same width.
  */
-export function LocalTime({ ms, format }: { ms: number; format: "time" | "day" | "dayTime" }) {
+export function LocalTime({ ms, format }: { ms: number; format: "time" | "day" | "dayTime" | "short" }) {
   const client = useSyncExternalStore(subscribe, () => true, () => false);
   if (!client) return <span className="tabular opacity-0">00:00</span>;
   const d = new Date(ms);
   const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   const day = dayLabel(d);
+  if (format === "short") return <span className="tabular">{`${day.split(" ")[0].replace(",", "")}, ${time}`}</span>;
   return <span className="tabular">{format === "time" ? time : format === "day" ? day : `${day} · ${time}`}</span>;
 }
 

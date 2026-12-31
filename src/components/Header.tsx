@@ -17,5 +17,5 @@ export function Header({ title, children }: { title: ReactNode; children?: React
 }
 
 export function Wordmark() {
-  return <span className="font-display text-title font-extrabold tracking-[-0.01em] [font-stretch:112%]">FUTERO</span>;
+  return <span className="font-display text-title font-extrabold tracking-[-0.01em]">FUTERO</span>;
 }

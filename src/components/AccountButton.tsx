@@ -25,7 +25,7 @@ export function AccountButton() {
   if (user === undefined) return <span className="h-8 w-8" aria-hidden />;
   if (!user)
     return (
-      <Link href="/login" className="pressable inline-flex h-8 items-center rounded-full bg-text px-3.5 text-caption font-semibold text-bg">
+      <Link href="/login" className="pressable inline-flex h-8 items-center rounded-full bg-accent px-3.5 text-caption font-semibold text-on-accent">
         Sign in
       </Link>
     );

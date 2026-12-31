@@ -1,0 +1,805 @@
+/*
+ * Home screen, measured from Carl's design (941 x 1672 px). One picture pixel
+ * is --u, so the whole screen scales with the phone. Two colourings share the
+ * layout: "gold" and "blue" (data-theme on <html>).
+ */
+:root {
+  --u: calc(min(100vw, 560px) / 941);
+  --hm-text: #f4f0e8;
+  --hm-soft: #c3c6cc;
+  --hm-accent: #f3cc62;
+  --hm-mark: #11141b;
+  --hm-metal: linear-gradient(170deg, #ffe08a, #dda93f);
+  --hm-panel: linear-gradient(#111722, #0a0f18);
+  --hm-panel-text: #f4f0e8;
+  --hm-head: transparent;
+  --hm-line: rgb(170 182 204 / 0.2);
+  --hm-edge: rgb(170 182 204 / 0.42);
+  --hm-done: #6fbf60;
+  --hm-track: #2c3850;
+  --hm-dot: #ee4b3e;
+  --hm-play: #f8efdc;
+  --hm-play-icon: #f5cb5c;
+}
+:root[data-theme="blue"] {
+  --hm-text: #f3f6fd;
+  --hm-soft: #d5dbe8;
+  --hm-accent: #1558dc;
+  --hm-mark: #fff;
+  --hm-metal: linear-gradient(170deg, #fff, #ccd5e8);
+  --hm-panel: linear-gradient(#e9edf6, #dbe2ef);
+  --hm-panel-text: #0a1130;
+  --hm-head: linear-gradient(90deg, #f1f4fa, #e1e7f2);
+  --hm-line: rgb(60 84 130 / 0.2);
+  --hm-edge: #dfe7f5;
+  --hm-done: #0f55dd;
+  --hm-track: #76869f;
+  --hm-dot: #2f86f8;
+  --hm-play: #0a1130;
+  --hm-play-icon: #0b4fd6;
+}
+
+.hm {
+  /* Height a tall phone has left over: spread over rows, shirts and gaps. */
+  --screen: calc(100dvh - var(--nav-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  --v: clamp(0px, calc(var(--screen) - calc(var(--u) * 1541)), 190px);
+  position: relative;
+  width: calc(var(--u) * 941);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: var(--screen);
+  padding-bottom: calc(var(--u) * 42);
+  /* The page keeps room for a bet slip; this screen ends at the tabs. */
+  margin-bottom: calc(var(--nav-h) - 9rem);
+  color: var(--hm-text);
+  font-family: var(--font-sans);
+  line-height: 1;
+}
+.hm h1,
+.hm h2 {
+  margin: 0;
+  font: inherit;
+}
+.hm i {
+  display: block;
+  font-style: normal;
+}
+.hm a,
+.hm button {
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease-out, filter 120ms;
+}
+.hm a:active,
+.hm button:active {
+  transform: scale(0.975);
+  filter: brightness(1.15);
+}
+
+/* Top: stadium, name, card, rank and PLAY, placed as in the picture */
+.hm-top {
+  position: relative;
+  height: calc(var(--u) * 793);
+}
+.hm-top > * {
+  position: absolute;
+}
+.hm-hero {
+  top: 0;
+  left: 0;
+  width: calc(var(--u) * 941);
+  height: calc(var(--u) * 640);
+  background: url(/home/gold-hero.webp) top / 100% calc(var(--u) * 606) no-repeat;
+  mask: linear-gradient(#000 82%, transparent 94.5%);
+}
+[data-theme="blue"] .hm-hero {
+  background-image: url(/home/blue-hero.webp);
+}
+.hm-logo svg {
+  position: absolute;
+  left: calc(var(--u) * 43);
+  top: calc(var(--u) * 27);
+  width: calc(var(--u) * 82);
+  height: calc(var(--u) * 49);
+}
+.hm-logo span {
+  position: absolute;
+  left: calc(var(--u) * 134);
+  top: calc(var(--u) * 33.500);
+  font: italic 700 calc(var(--u) * 38) / 1 var(--font-play);
+  font-stretch: 125%;
+  letter-spacing: calc(var(--u) * 1);
+}
+.hm-pill {
+  top: calc(var(--u) * 25);
+  height: calc(var(--u) * 49);
+  border: 0.750px solid rgb(170 182 204 / 0.3);
+  border-radius: calc(var(--u) * 20);
+  background: rgb(6 9 15 / 0.55);
+}
+.hm-pill::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * -9) 0;
+}
+.hm-pill > * {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+.hm-pill b {
+  font-size: calc(var(--u) * 26);
+  font-weight: 600;
+  font-variant-numeric: proportional-nums;
+}
+.hm-pill svg {
+  right: calc(var(--u) * 14);
+  width: calc(var(--u) * 18);
+  color: var(--hm-accent);
+}
+[data-theme="blue"] .hm-pill svg {
+  color: var(--hm-text);
+}
+.hm-coins {
+  left: calc(var(--u) * 454);
+  width: calc(var(--u) * 186);
+}
+.hm-gems {
+  left: calc(var(--u) * 659);
+  width: calc(var(--u) * 162);
+}
+.hm-coin {
+  width: calc(var(--u) * 34);
+  height: calc(var(--u) * 34);
+  background: url(/home/gold-coin.webp) center / contain no-repeat;
+}
+[data-theme="blue"] .hm-coin {
+  background-image: url(/home/blue-coin.webp);
+}
+.hm-gem {
+  width: calc(var(--u) * 36);
+  height: calc(var(--u) * 32);
+  background: url(/home/gold-gem.webp) center / contain no-repeat;
+}
+[data-theme="blue"] .hm-gem {
+  background-image: url(/home/blue-gem.webp);
+}
+.hm-coins i {
+  left: calc(var(--u) * 13);
+}
+.hm-coins b {
+  right: calc(var(--u) * 51);
+}
+.hm-gems i {
+  left: calc(var(--u) * 11);
+}
+.hm-gems b {
+  right: calc(var(--u) * 55);
+}
+.hm-bell {
+  left: calc(var(--u) * 846);
+  top: calc(var(--u) * 14);
+  width: calc(var(--u) * 72);
+  height: calc(var(--u) * 72);
+}
+.hm-bell svg {
+  position: absolute;
+  left: calc(var(--u) * 15);
+  top: calc(var(--u) * 15);
+  width: calc(var(--u) * 38);
+}
+.hm-bell i {
+  position: absolute;
+  left: calc(var(--u) * 45);
+  top: calc(var(--u) * 12);
+  width: calc(var(--u) * 13);
+  height: calc(var(--u) * 13);
+  border-radius: 50%;
+  background: var(--hm-dot);
+}
+.hm-me {
+  left: calc(var(--u) * 46);
+  top: calc(var(--u) * 109);
+  width: calc(var(--u) * 390);
+  height: calc(var(--u) * 96);
+}
+.hm-photo {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 96);
+  height: calc(var(--u) * 96);
+  border: calc(var(--u) * 3) solid #e9ebf0;
+  border-radius: 50%;
+  background: #11161f center / 106% no-repeat;
+  font: italic 800 calc(var(--u) * 48) / 1 var(--font-display);
+}
+.hm-name {
+  position: absolute;
+  left: calc(var(--u) * 118);
+  top: calc(var(--u) * 9);
+  max-width: calc(var(--u) * 300);
+  overflow: hidden;
+  font-size: calc(var(--u) * 34);
+  font-weight: 700;
+  line-height: 1.100;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hm-level {
+  left: calc(var(--u) * 164);
+  top: calc(var(--u) * 152);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 19);
+  height: calc(var(--u) * 46);
+  font-size: max(10.500px, calc(var(--u) * 25));
+}
+.hm-level .hm-bar {
+  width: calc(var(--u) * 156);
+  height: calc(var(--u) * 11);
+  margin-top: calc(var(--u) * 4);
+  background: #5b606c;
+}
+.hm-level .hm-bar i {
+  background: linear-gradient(90deg, #ffe487, #e9bd4b);
+}
+[data-theme="blue"] .hm-level .hm-bar i {
+  background: linear-gradient(90deg, #3f97ff, #3b8cf5);
+}
+.hm-bar {
+  display: block;
+  overflow: hidden;
+  border-radius: calc(var(--u) * 9);
+}
+.hm-bar i {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 700ms ease-out;
+}
+
+/* The card: frame and black jersey from the design, name and number live */
+.hm-card {
+  left: calc(var(--u) * 228);
+  top: calc(var(--u) * 196);
+  width: calc(var(--u) * 312);
+  height: calc(var(--u) * 416);
+  background: url(/home/gold-card.webp) 0 0 / 100% 100% no-repeat;
+}
+.hm-card.hm-own {
+  background-image: url(/home/gold-card-empty.webp);
+}
+[data-theme="blue"] .hm-card {
+  left: calc(var(--u) * 232);
+  top: calc(var(--u) * 199);
+  width: calc(var(--u) * 304);
+  height: calc(var(--u) * 412);
+  background-image: url(/home/blue-card.webp);
+}
+[data-theme="blue"] .hm-card.hm-own {
+  background-image: url(/home/blue-card-empty.webp);
+}
+.hm-card > * {
+  position: absolute;
+}
+.hm-clublogo {
+  left: calc(var(--u) * 38);
+  top: calc(var(--u) * 60);
+  width: calc(var(--u) * 58);
+  height: calc(var(--u) * 38);
+}
+.hm-number {
+  right: calc(var(--u) * 45);
+  top: calc(var(--u) * 48);
+  font: italic 700 calc(var(--u) * 54) / 1 var(--font-display);
+  background: var(--hm-metal) text;
+  color: transparent;
+  padding-inline: calc(var(--u) * 4);
+}
+.hm-shirtname {
+  inset: calc(var(--u) * 157) 0 auto 0;
+  font: italic 700 calc(var(--u) * 26.500) / 1 var(--font-display);
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.hm-shirtnumber {
+  inset: calc(var(--u) * 183) 0 auto 0;
+  font: italic 700 calc(var(--u) * 124) / 1 var(--font-display);
+  text-align: center;
+  scale: 0.86 1;
+  background: var(--hm-metal) text;
+  color: transparent;
+}
+.hm-jersey {
+  left: calc(var(--u) * 24);
+  top: calc(var(--u) * 112);
+  width: calc(var(--u) * 264);
+}
+.hm-rank {
+  left: calc(var(--u) * 596);
+  top: calc(var(--u) * 246);
+  width: calc(var(--u) * 330);
+  height: calc(var(--u) * 250);
+}
+.hm-rank > * {
+  position: absolute;
+  left: calc(var(--u) * 9);
+  white-space: nowrap;
+}
+.hm-rank-label {
+  top: calc(var(--u) * 11);
+  font: italic 500 calc(var(--u) * 22) / 1 var(--font-sans);
+  letter-spacing: calc(var(--u) * 1.300);
+}
+.hm-rank-name {
+  top: calc(var(--u) * 34);
+  font: italic 800 calc(var(--u) * 64) / 1 var(--font-display);
+  text-transform: uppercase;
+}
+.hm-dash {
+  top: calc(var(--u) * 123);
+  width: calc(var(--u) * 70);
+  height: calc(var(--u) * 8);
+  border-radius: calc(var(--u) * 4);
+  background: linear-gradient(90deg, #ffe487, #e9bd4b);
+}
+[data-theme="blue"] .hm-dash {
+  background: linear-gradient(90deg, #2f80f2, #4a9dff);
+}
+.hm-rank-top {
+  top: calc(var(--u) * 163);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 31);
+  color: var(--hm-soft);
+  font: 600 calc(var(--u) * 38) / 1 var(--font-sans);
+}
+.hm-rank-top svg {
+  width: calc(var(--u) * 22);
+  color: #fff;
+}
+[data-theme="blue"] .hm-rank-top {
+  font: italic 700 calc(var(--u) * 38) / 1 var(--font-display);
+}
+[data-theme="blue"] .hm-rank-top svg {
+  color: #2f80f2;
+}
+.hm-rank-next {
+  top: calc(var(--u) * 216);
+  left: calc(var(--u) * 12) !important;
+  color: var(--hm-soft);
+  font-size: max(10.500px, calc(var(--u) * 25.500));
+}
+
+.hm-play {
+  left: calc(var(--u) * 20);
+  top: calc(var(--u) * 606);
+  width: calc(var(--u) * 890);
+  height: calc(var(--u) * 190);
+  background: url(/home/gold-play.webp) 0 0 / 100% 100% no-repeat;
+  color: var(--hm-play-icon);
+}
+[data-theme="blue"] .hm-play {
+  background-image: url(/home/blue-play.webp);
+}
+.hm-play svg {
+  position: absolute;
+  left: calc(var(--u) * 81);
+  top: calc(var(--u) * 64);
+  width: calc(var(--u) * 48);
+  filter: drop-shadow(0 calc(var(--u) * 1) calc(var(--u) * 2) rgb(0 0 0 / 0.3));
+}
+.hm-play span {
+  position: absolute;
+  left: calc(var(--u) * 168);
+  top: calc(var(--u) * 58);
+  color: var(--hm-play);
+  font: italic 700 calc(var(--u) * 66) / 1 var(--font-play);
+  font-stretch: 112%;
+}
+.hm-play::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--u) * 5) calc(var(--u) * 9);
+  background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.22) 50%, transparent 60%) 220% 0 / 260% 100% no-repeat;
+  clip-path: polygon(4% 0, 100% 0, 100% 100%, 0 100%);
+  border-radius: calc(var(--u) * 22);
+  animation: hm-shine 6s 1.500s ease-in-out infinite;
+}
+@keyframes hm-shine {
+  0%,
+  72% {
+    background-position: 220% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+/* The blue picture sits a few pixels lower at the top */
+[data-theme="blue"] :is(.hm-pill, .hm-bell, .hm-logo) {
+  translate: 0 calc(var(--u) * 3);
+}
+[data-theme="blue"] .hm-rank {
+  translate: calc(var(--u) * 5) calc(var(--u) * 5);
+}
+[data-theme="blue"] .hm-number {
+  right: calc(var(--u) * 34);
+  top: calc(var(--u) * 52);
+  font-size: calc(var(--u) * 60);
+}
+[data-theme="blue"] .hm-shirtname {
+  top: calc(var(--u) * 163);
+}
+[data-theme="blue"] :is(.hm-shirtname, .hm-shirtnumber) {
+  left: calc(var(--u) * 14);
+}
+
+/* Panels */
+.hm-panel {
+  position: relative;
+  display: block;
+  width: calc(var(--u) * 870);
+  margin-left: calc(var(--u) * 36);
+  border: 0.750px solid var(--hm-edge);
+  border-radius: calc(var(--u) * 22);
+  background: var(--hm-panel);
+}
+[data-theme="blue"] .hm-panel {
+  width: calc(var(--u) * 877);
+  margin-left: calc(var(--u) * 34);
+}
+.hm-panel h2 {
+  font: italic 700 calc(var(--u) * 31) / 1 var(--font-display);
+  letter-spacing: 0.045em;
+}
+[data-theme="blue"] .hm-panel h2 {
+  font-weight: 800;
+  letter-spacing: 0.030em;
+}
+.hm-head {
+  display: flex;
+  align-items: center;
+  border-bottom: 0.750px solid var(--hm-line);
+  color: var(--hm-panel-text);
+}
+.hm-match {
+  margin-top: calc(var(--u) * 22);
+}
+.hm-match .hm-head {
+  position: relative;
+  height: calc(var(--u) * 58);
+  padding: 0 calc(var(--u) * 36) 0 calc(var(--u) * 40);
+  justify-content: space-between;
+  border-radius: calc(var(--u) * 21) calc(var(--u) * 21) 0 0;
+  background: var(--hm-head);
+}
+.hm-match .hm-head::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--u) * 1);
+  top: calc(var(--u) * 12);
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 43);
+  transform: skewX(-7deg);
+  background: linear-gradient(#ffe487, #e9bd4b);
+}
+[data-theme="blue"] .hm-match .hm-head::before {
+  left: calc(var(--u) * -2);
+  top: calc(var(--u) * -2);
+  width: calc(var(--u) * 24);
+  height: calc(var(--u) * 60);
+  transform: none;
+  border: 0 solid #0f55dd;
+  border-left-width: calc(var(--u) * 8);
+  border-top-left-radius: calc(var(--u) * 24);
+  background: none;
+}
+.hm-when {
+  font: italic 500 max(11px, calc(var(--u) * 26)) / 1 var(--font-sans);
+}
+.hm-field {
+  position: relative;
+  display: block;
+  height: calc(calc(var(--u) * 147) + var(--v) * 0.15);
+  overflow: hidden;
+  border-radius: 0 0 calc(var(--u) * 20) calc(var(--u) * 20);
+  background: url(/home/gold-match.webp) center bottom / cover no-repeat;
+}
+[data-theme="blue"] .hm-field {
+  background-image: url(/home/blue-match.webp);
+}
+.hm-field b {
+  position: absolute;
+  left: calc(var(--u) * 407);
+  top: calc(calc(var(--u) * 48) + var(--v) * 0.11);
+  color: #fff;
+  font: italic 700 calc(var(--u) * 37) / 1 var(--font-play);
+}
+.hm-shirt {
+  position: absolute;
+  left: calc(var(--u) * 203);
+  top: calc(calc(var(--u) * 14) + var(--v) * 0.13);
+  width: calc(var(--u) * 140);
+  height: calc(var(--u) * 128);
+  isolation: isolate;
+}
+.hm-shirt:last-child {
+  left: calc(var(--u) * 516);
+}
+.hm-shirt i {
+  position: absolute;
+  inset: 0;
+  mask: url(/home/shirt.webp) center / 100% 100%;
+}
+.hm-shirt .hm-trim {
+  mask-image: url(/home/shirt-trim.webp);
+}
+.hm-shirt .hm-shade {
+  background: url(/home/shirt-shade.webp) center / 100% 100%;
+  mask: none;
+  mix-blend-mode: multiply;
+}
+.hm-shirt .hm-fold {
+  background: url(/home/shirt-shade.webp) center / 100% 100%;
+  mask: none;
+  mix-blend-mode: screen;
+  opacity: 0.06;
+}
+.hm-shirt em {
+  position: absolute;
+  inset: calc(var(--u) * 48) 0 auto 0;
+  font: italic 800 max(8.500px, calc(var(--u) * 23)) / 1 var(--font-display);
+  text-align: center;
+}
+
+.hm-tasks {
+  margin-top: calc(var(--u) * 26);
+  color: var(--hm-panel-text);
+  padding: 0 calc(var(--u) * 11) calc(var(--u) * 10);
+}
+.hm-tasks .hm-head {
+  height: calc(var(--u) * 51);
+  padding: 0 calc(var(--u) * 14) 0 calc(var(--u) * 22);
+}
+.hm-tasks .hm-head svg {
+  width: calc(var(--u) * 27);
+  margin-right: calc(var(--u) * 35);
+}
+.hm-count {
+  margin-left: auto;
+  font-size: max(9px, calc(var(--u) * 20));
+  font-weight: 500;
+}
+[data-theme="blue"] .hm-count {
+  font-style: italic;
+}
+.hm-tasks ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hm-tasks li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: calc(calc(var(--u) * 57) + var(--v) * 0.12);
+  padding-left: calc(var(--u) * 26);
+}
+.hm-tasks li + li {
+  border-top: 0.750px solid var(--hm-line);
+}
+.hm-box {
+  display: grid;
+  place-items: center;
+  width: calc(var(--u) * 32);
+  height: calc(var(--u) * 31);
+  margin-top: calc(var(--u) * 4);
+  border: calc(var(--u) * 2.600) solid var(--hm-panel-text);
+  border-radius: calc(var(--u) * 7);
+}
+.hm-full .hm-box {
+  border: 0;
+  border-radius: calc(var(--u) * 4);
+  background: var(--hm-done);
+}
+.hm-box svg {
+  width: calc(var(--u) * 20);
+}
+.hm-task {
+  width: calc(var(--u) * 495);
+  margin-left: calc(var(--u) * 35);
+  font-size: max(10.500px, calc(var(--u) * 25));
+  white-space: nowrap;
+}
+.hm-task .hm-bar {
+  height: calc(var(--u) * 8);
+  margin-top: calc(calc(var(--u) * 6) + var(--v) * 0.02);
+  background: var(--hm-track);
+}
+.hm-task .hm-bar i {
+  background: #aeb6c6;
+}
+[data-theme="blue"] .hm-task .hm-bar i {
+  background: #47566f;
+}
+.hm-task .hm-bar i,
+.hm-full .hm-bar i {
+  min-width: 0;
+}
+.hm-tasks .hm-full .hm-bar i {
+  background: var(--hm-done);
+}
+.hm-of {
+  width: calc(var(--u) * 112);
+  padding-left: calc(var(--u) * 14);
+  font-size: max(9.500px, calc(var(--u) * 21));
+  text-align: center;
+  white-space: nowrap;
+}
+[data-theme="blue"] .hm-task {
+  font-weight: 500;
+}
+.hm-reward,
+.hm-claim {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: calc(var(--u) * 13);
+  margin-left: auto;
+  padding-right: calc(var(--u) * 18);
+  color: inherit;
+  font-size: max(11px, calc(var(--u) * 26));
+  font-weight: 600;
+}
+.hm-claim {
+  height: calc(var(--u) * 46);
+  margin-right: calc(var(--u) * 4);
+  padding: 0 calc(var(--u) * 13) 0 calc(var(--u) * 7);
+  border-radius: calc(var(--u) * 23);
+  background: var(--hm-accent);
+  color: var(--hm-mark);
+  animation: hm-ready 1.800s ease-in-out infinite;
+}
+@keyframes hm-ready {
+  50% {
+    filter: brightness(1.2);
+  }
+}
+
+/* Cups, clan, shop */
+.hm-tiles {
+  position: relative;
+  margin-top: calc(var(--u) * 29);
+  height: calc(var(--u) * 182);
+}
+.hm-tiles a {
+  position: absolute;
+  top: 0;
+  height: calc(var(--u) * 182);
+  background: url(/home/gold-cups.webp) 0 0 / 100% 100% no-repeat;
+  color: var(--hm-text);
+  font: italic 700 calc(var(--u) * 33) / 1 var(--font-display);
+  letter-spacing: 0.030em;
+  padding-top: calc(var(--u) * 121);
+  text-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 6) rgb(0 0 0 / 0.7);
+}
+.hm-tiles .hm-cups {
+  left: calc(var(--u) * 36);
+  width: calc(var(--u) * 282);
+  padding-left: calc(var(--u) * 32);
+}
+.hm-tiles .hm-clan {
+  left: calc(var(--u) * 312);
+  width: calc(var(--u) * 304);
+  padding-left: calc(var(--u) * 40);
+  background-image: url(/home/gold-clan.webp);
+}
+.hm-tiles .hm-shop {
+  left: calc(var(--u) * 614);
+  width: calc(var(--u) * 293);
+  padding-left: calc(var(--u) * 39);
+  background-image: url(/home/gold-shop.webp);
+}
+[data-theme="blue"] .hm-tiles .hm-cups {
+  left: calc(var(--u) * 26);
+  width: calc(var(--u) * 297);
+  background-image: url(/home/blue-cups.webp);
+}
+[data-theme="blue"] .hm-tiles .hm-clan {
+  left: calc(var(--u) * 319);
+  width: calc(var(--u) * 301);
+  background-image: url(/home/blue-clan.webp);
+}
+[data-theme="blue"] .hm-tiles .hm-shop {
+  left: calc(var(--u) * 612);
+  width: calc(var(--u) * 298);
+  background-image: url(/home/blue-shop.webp);
+}
+
+/* The five tabs, on every screen */
+.tabs {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 30;
+  border-top: 1px solid rgb(170 182 204 / 0.2);
+  background: linear-gradient(#0a0f19, #060a11);
+  padding-bottom: env(safe-area-inset-bottom);
+  color: var(--hm-soft);
+}
+.tabs ul {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  width: min(100%, 560px);
+  height: var(--nav-h);
+  margin: 0 auto;
+}
+.tabs a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--u) * 8);
+  height: 100%;
+  padding-bottom: calc(var(--u) * 30);
+  font-size: max(10.500px, calc(var(--u) * 22));
+  line-height: 1.200;
+}
+.tabs svg {
+  width: calc(var(--u) * 48);
+  height: calc(var(--u) * 36);
+  fill: currentColor;
+}
+.tabs a[aria-current] {
+  color: var(--hm-text);
+}
+.tabs a[aria-current] svg {
+  color: var(--hm-accent);
+}
+[data-theme="blue"] .tabs a[aria-current] svg {
+  color: #dfeaff;
+}
+.tabs a[aria-current]::before,
+.tabs a[aria-current]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--hm-glow) 50%, transparent);
+}
+.tabs a[aria-current]::before {
+  top: -1px;
+}
+.tabs a[aria-current]::after {
+  bottom: calc(var(--u) * 10);
+  box-shadow: 0 0 12px -1px var(--hm-glow);
+}
+.tabs a > span {
+  position: absolute;
+  top: calc(var(--u) * 12);
+  left: calc(50% + calc(var(--u) * 16));
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--hm-dot);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+:root {
+  --nav-h: max(54px, calc(var(--u) * 131));
+  --hm-glow: #f3cc62;
+}
+:root[data-theme="blue"] {
+  --hm-glow: #2f80f2;
+}

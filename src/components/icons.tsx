@@ -33,12 +33,7 @@ export function Icon({ name, size = 22, className }: { name: IconName; size?: nu
   );
 }
 
-/** Futero coin: a plain ring, never gold (gold is only for things a user earns). */
+/** The gold coin with the F, from the home design. */
 export function CoinMark({ size = 14 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" aria-hidden>
-      <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-      <circle cx="8" cy="8" r="2.4" fill="currentColor" />
-    </svg>
-  );
+  return <i aria-hidden className="hm-coin inline-block shrink-0" style={{ width: size * 1.25, height: size * 1.25 }} />;
 }

@@ -17,7 +17,7 @@ export function Jersey({ id, name, number, small }: JerseyProps) {
     <span className="relative block aspect-[800/845] w-full" aria-hidden>
       {/* eslint-disable-next-line @next/next/no-img-element -- fixed-size artwork that scales with its box */}
       <img src={`/jerseys/${jersey.id}${small ? "-small" : ""}.webp`} alt="" className="block h-full w-full" />
-      <svg viewBox="0 0 800 845" className="absolute inset-0 h-full w-full font-display" textAnchor="middle" fill={jersey.ink} stroke={jersey.outline} strokeWidth={jersey.outline ? 10 : undefined} strokeLinejoin="round" paintOrder="stroke">
+      <svg viewBox="0 0 800 845" className="absolute inset-0 h-full w-full font-shirt" textAnchor="middle" fill={jersey.ink} stroke={jersey.outline} strokeWidth={jersey.outline ? 10 : undefined} strokeLinejoin="round" paintOrder="stroke">
         {label && (
           <text
             x="400"

@@ -14,7 +14,7 @@ import { TeamJersey } from "./TeamJersey";
 type State = { is: "loading" } | { is: "failed" } | SquadState;
 
 const read = (): Promise<State> => loadSquad().catch(() => ({ is: "failed" }) as const);
-const primary = "pressable inline-grid h-12 w-full place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg disabled:opacity-60";
+const primary = "pressable inline-grid h-12 w-full place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent disabled:opacity-60";
 
 export function TeamScreen() {
   const { refresh } = useStore();

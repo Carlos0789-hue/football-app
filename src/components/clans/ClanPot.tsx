@@ -150,7 +150,7 @@ function OpenPot({ pot, canJoin, onChange }: { pot: Pot; canJoin: boolean; onCha
               disabled={!joining}
               aria-pressed={chosen}
               onClick={() => { setPick(o); setError(null); }}
-              className={`pressable rounded-[var(--radius-md)] border px-2 py-3 text-center ${chosen ? "border-text bg-text text-bg" : "border-hairline-strong"}`}
+              className={`pressable rounded-[var(--radius-md)] border px-2 py-3 text-center ${chosen ? "border-text bg-accent text-on-accent" : "border-hairline-strong"}`}
             >
               <span className="block truncate text-body font-semibold">{o === "X" ? "Draw" : o === "1" ? m.home.code : m.away.code}</span>
               <span className={`tabular block text-micro ${chosen ? "text-bg/70" : "text-text-secondary"}`}>{coins(backers.reduce((n, e) => n + e.stake, 0))} from {backers.length}</span>
@@ -200,7 +200,7 @@ function StakeRow({ stakes, value, onPick }: { stakes: readonly number[]; value:
   return (
     <div className="flex gap-2">
       {stakes.map((s) => (
-        <button key={s} type="button" aria-pressed={value === s} onClick={() => onPick(s)} className={`pressable tabular h-10 flex-1 rounded-full text-caption font-semibold ${value === s ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary"}`}>
+        <button key={s} type="button" aria-pressed={value === s} onClick={() => onPick(s)} className={`pressable tabular h-10 flex-1 rounded-full text-caption font-semibold ${value === s ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
           {coins(s)}
         </button>
       ))}
@@ -235,7 +235,7 @@ function StartSheet({ clanId, matches, onClose, onStarted }: { clanId: string; m
           <p className="mt-4 mb-2 text-caption font-medium text-text-secondary">Your pick</p>
           <div className="grid gap-2">
             {(["1", "X", "2"] as const).map((o) => (
-              <button key={o} type="button" aria-pressed={pick === o} onClick={() => { setPick(o); setError(null); }} className={`pressable h-12 truncate rounded-[var(--radius-md)] border px-4 text-body font-semibold ${pick === o ? "border-text bg-text text-bg" : "border-hairline-strong"}`}>
+              <button key={o} type="button" aria-pressed={pick === o} onClick={() => { setPick(o); setError(null); }} className={`pressable h-12 truncate rounded-[var(--radius-md)] border px-4 text-body font-semibold ${pick === o ? "border-text bg-accent text-on-accent" : "border-hairline-strong"}`}>
                 {pickName(match, o)}
               </button>
             ))}

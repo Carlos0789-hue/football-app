@@ -20,7 +20,7 @@ export function MyBets() {
     <div className="mx-auto max-w-[560px] px-5 pt-4">
       <div role="tablist" className="grid grid-cols-3 rounded-full bg-surface p-1">
         {(["open", "settled", "friends"] as const).map((t) => (
-          <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-9 rounded-full text-caption font-semibold capitalize transition-colors ${tab === t ? "bg-text text-bg" : "text-text-secondary"}`}>
+          <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => setTab(t)} className={`h-9 rounded-full text-caption font-semibold capitalize transition-colors ${tab === t ? "bg-accent text-on-accent" : "text-text-secondary"}`}>
             {t}
           </button>
         ))}
@@ -30,7 +30,7 @@ export function MyBets() {
         <div className="py-20 text-center">
           <p className="text-title font-semibold">{tab === "open" ? "No open bets" : "Nothing settled yet"}</p>
           <p className="mt-1 text-caption text-text-secondary">Pick a match and tap a price to start a slip.</p>
-          <Link href="/matches" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+          <Link href="/matches" className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
             Browse matches
           </Link>
         </div>
@@ -97,7 +97,7 @@ function BetCard({ b }: { b: BetView }) {
             setBusy(false);
             setConfirm(false);
           }}
-          className={`pressable mt-3 h-11 w-full rounded-full text-body font-semibold transition-colors ${confirm ? "bg-text text-bg" : "border border-hairline-strong"}`}
+          className={`pressable mt-3 h-11 w-full rounded-full text-body font-semibold transition-colors ${confirm ? "bg-accent text-on-accent" : "border border-hairline-strong"}`}
         >
           {busy ? "Cashing out…" : confirm ? `Confirm cash out · ${coins(b.cashOut)}` : `Cash out ${coins(b.cashOut)}`}
         </button>

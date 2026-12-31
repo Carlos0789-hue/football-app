@@ -52,7 +52,7 @@ export function TeamLeaderboard({ clanId }: { clanId?: string }) {
     <div className={clanId ? "" : "mx-auto max-w-[560px] px-5 pt-4"}>
       {!clanId && <div role="tablist" className="grid grid-cols-3 rounded-full bg-surface p-1 text-caption font-semibold">
         {(["world", "country", "friends"] as const).map((t) => (
-          <button key={t} role="tab" type="button" aria-selected={scope === t} onClick={() => scope !== t && pick(setScope, t)} className={`h-9 rounded-full capitalize transition-colors ${scope === t ? "bg-text text-bg" : "text-text-secondary"}`}>
+          <button key={t} role="tab" type="button" aria-selected={scope === t} onClick={() => scope !== t && pick(setScope, t)} className={`h-9 rounded-full capitalize transition-colors ${scope === t ? "bg-accent text-on-accent" : "text-text-secondary"}`}>
             {t}
           </button>
         ))}
@@ -77,7 +77,7 @@ export function TeamLeaderboard({ clanId }: { clanId?: string }) {
           <p className="mx-auto mt-1 max-w-[300px] text-caption text-text-secondary">
             {board.needsCountry ? "Choose your country on your profile to see where your team ranks at home." : "Points arrive when the first matches of the gameweek finish."}
           </p>
-          <Link href={board.needsCountry ? "/profile" : board.signedIn ? "/team" : "/signup"} className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-text px-6 text-body font-semibold text-bg">
+          <Link href={board.needsCountry ? "/profile" : board.signedIn ? "/team" : "/signup"} className="pressable mt-5 inline-grid h-11 place-items-center rounded-full bg-accent px-6 text-body font-semibold text-on-accent">
             {board.needsCountry ? "Go to profile" : board.signedIn ? "Go to your team" : "Create an account"}
           </Link>
         </div>

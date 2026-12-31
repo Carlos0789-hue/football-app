@@ -100,7 +100,7 @@ export function ClanMembers({ clan, onChange }: { clan: ClanView; onChange: () =
             }}
           >
             <input className={inputClass} placeholder="@username" aria-label="Username to invite" autoCapitalize="none" spellCheck={false} value={name} onChange={(e) => setName(e.target.value)} />
-            <button type="submit" disabled={busy} className="pressable h-12 shrink-0 rounded-full bg-text px-5 text-body font-semibold text-bg disabled:opacity-50">Invite</button>
+            <button type="submit" disabled={busy} className="pressable h-12 shrink-0 rounded-full bg-accent px-5 text-body font-semibold text-on-accent disabled:opacity-50">Invite</button>
           </form>
         </section>
       )}

@@ -26,7 +26,7 @@ export function Markets({ markets }: { markets: MarketView[] }) {
             type="button"
             aria-selected={g === group}
             onClick={() => setGroup(g)}
-            className={`pressable h-8 shrink-0 rounded-full px-3.5 text-caption font-semibold ${g === group ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary hover:text-text"}`}
+            className={`pressable h-8 shrink-0 rounded-full px-3.5 text-caption font-semibold ${g === group ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary hover:text-text"}`}
           >
             {g}
           </button>

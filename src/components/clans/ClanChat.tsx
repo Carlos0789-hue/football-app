@@ -114,14 +114,14 @@ export function ClanChat({ clan, onNews }: { clan: ClanView; onNews: () => void 
             if (text.trim() && (await send(() => sendClanMessage(clan.id, "text", text)))) setText("");
           }}
         >
-          <button type="button" aria-label="Emotes" aria-pressed={tray} onClick={() => setTray((t) => !t)} className={`pressable grid h-11 w-11 shrink-0 place-items-center rounded-full ${tray ? "bg-text text-bg" : "border border-hairline-strong text-text-secondary"}`}>
+          <button type="button" aria-label="Emotes" aria-pressed={tray} onClick={() => setTray((t) => !t)} className={`pressable grid h-11 w-11 shrink-0 place-items-center rounded-full ${tray ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
             <Icon name="smile" size={20} />
           </button>
           <button type="button" aria-label="Share a bet" onClick={() => setSharing(true)} className="pressable grid h-11 w-11 shrink-0 place-items-center rounded-full border border-hairline-strong text-text-secondary">
             <Icon name="ticket" size={19} />
           </button>
           <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Message" aria-label="Message" className="h-11 min-w-0 flex-1 rounded-full border border-hairline bg-surface px-4 text-body outline-none focus:border-hairline-strong" />
-          <button type="submit" aria-label="Send" disabled={sending || !text.trim()} className="pressable grid h-11 w-11 shrink-0 place-items-center rounded-full bg-text text-bg disabled:opacity-40">
+          <button type="submit" aria-label="Send" disabled={sending || !text.trim()} className="pressable grid h-11 w-11 shrink-0 place-items-center rounded-full bg-accent text-on-accent disabled:opacity-40">
             <Icon name="send" size={18} />
           </button>
         </form>
@@ -164,7 +164,7 @@ function Message({ m, named, onPick }: { m: ClanMessage; named: boolean; onPick:
           onClick={onPick}
           aria-label={`${emote ? emote.label : m.body || "Message deleted"}. Options`}
           className={`block text-left whitespace-pre-wrap [overflow-wrap:anywhere] ${
-            emote ? "text-[44px] leading-none" : `rounded-[20px] px-4 py-2.5 text-body ${m.deleted ? "border border-hairline text-text-tertiary" : m.mine ? "rounded-br-md bg-text text-bg" : "rounded-bl-md bg-surface-raised"}`
+            emote ? "text-[44px] leading-none" : `rounded-[20px] px-4 py-2.5 text-body ${m.deleted ? "border border-hairline text-text-tertiary" : m.mine ? "rounded-br-md bg-accent text-on-accent" : "rounded-bl-md bg-surface-raised"}`
           }`}
         >
           {m.deleted ? "Message deleted" : emote ? emote.glyph : m.body}
@@ -202,7 +202,7 @@ function SharedBet({ bet, mine, onPick }: { bet: NonNullable<ClanMessage["bet"]>
       </button>
       {!mine && open.length > 0 && (
         copied ? (
-          <Link href="/matches" className="pressable mt-3 grid h-9 w-full place-items-center rounded-full bg-text text-caption font-semibold text-bg">
+          <Link href="/matches" className="pressable mt-3 grid h-9 w-full place-items-center rounded-full bg-accent text-caption font-semibold text-on-accent">
             On your slip. Open matches
           </Link>
         ) : (
