@@ -5,7 +5,8 @@ step() { echo "== $(date +%T) $*"; }
 trap 'code=$?; step "end ($code)"; tail -5 /tmp/emulator.log; adb kill-server || true; pkill -f qemu-system || true; pkill -f next || true; exit $code' EXIT
 mkdir -p shots
 npx next start -p 3000 >/tmp/site.log 2>&1 &
-emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emulator.log 2>&1 &
+emulator -avd phone -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emulator.log 2>&1 & PHONE=$!
+sleep 5; kill -0 $PHONE || { cat /tmp/emulator.log; exit 1; }
 adb start-server >/dev/null 2>&1
 step waiting for the phone
 timeout 240 adb wait-for-device
