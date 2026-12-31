@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Futero</string>
+    <string name="title_activity_main">Futero</string>
+    <string name="package_name">com.futero.app</string>
+    <string name="custom_url_scheme">com.futero.app</string>
+</resources>

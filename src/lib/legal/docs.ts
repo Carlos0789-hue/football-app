@@ -113,7 +113,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
       {
         heading: "11. Ending the agreement",
         body: [
-          "You can delete your account at any time by emailing us. We may end this agreement with 30 days' notice, or immediately for a serious breach of these terms.",
+          "You can delete your account at any time in the app, under Profile, or by emailing us. We may end this agreement with 30 days' notice, or immediately for a serious breach of these terms.",
         ],
       },
       {
@@ -220,7 +220,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
       },
       {
         heading: "Reporting content",
-        body: ["To report illegal content or a user, email [contact email] with a link or the username and the reason. We review reports promptly and tell you what we decided."],
+        body: ["To report a user, use Report in the chat. To report illegal content, you can also email [contact email] with a link or the username and the reason. We review reports promptly and tell you what we decided."],
       },
     ],
   },

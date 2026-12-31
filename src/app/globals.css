@@ -227,3 +227,15 @@ button,
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+
+/* Inside the iPhone and Android apps: no text selection, long-press menus or page bounce, as in any other app. */
+html[data-app] {
+  overscroll-behavior: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+html[data-app] :is(input, textarea, select, code, article) {
+  -webkit-user-select: text;
+  user-select: text;
+}

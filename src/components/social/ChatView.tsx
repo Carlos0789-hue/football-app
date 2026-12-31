@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { respondChallenge } from "@/app/actions/friends";
+import { blockPlayer } from "@/app/actions/safety";
 import { loadChat, respondFriend, sendMessage, setMuted, type ChatData, type ChatMessage } from "@/app/actions/social";
 import { coins } from "@/lib/format";
 import { emoteById, type EmoteId } from "@/lib/social/emotes";
@@ -14,6 +15,7 @@ import { LocalTime } from "../LocalTime";
 import { ChatChallengeSheet } from "./ChatChallengeSheet";
 import { EmoteTray } from "./EmoteTray";
 import { Avatar } from "./FriendsPanel";
+import { ReportSheet } from "./ReportSheet";
 
 export function ChatView({ username }: { username: string }) {
   const { mode, refresh } = useStore();
@@ -24,6 +26,7 @@ export function ChatView({ username }: { username: string }) {
   const [tray, setTray] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [reporting, setReporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
@@ -105,6 +108,12 @@ export function ChatView({ username }: { username: string }) {
               <button type="button" onClick={async () => { if (await respondFriend(chat.friend.id, false)) router.push("/community"); }} className="block w-full px-4 py-3 text-left text-loss hover:bg-surface">
                 Remove friend
               </button>
+              <button type="button" onClick={() => { setMenu(false); setReporting(true); }} className="block w-full px-4 py-3 text-left text-loss hover:bg-surface">
+                Report
+              </button>
+              <button type="button" onClick={async () => { if (await blockPlayer(chat.friend.id).catch(() => false)) router.push("/community"); else setError("Couldn't block. Try again."); setMenu(false); }} className="block w-full px-4 py-3 text-left text-loss hover:bg-surface">
+                Block
+              </button>
             </div>
           )}
         </div>
@@ -141,6 +150,7 @@ export function ChatView({ username }: { username: string }) {
         </form>
       </div>
 
+      {reporting && <ReportSheet id={chat.friend.id} username={chat.friend.username} onClose={() => setReporting(false)} onBlocked={() => router.push("/community")} />}
       {sheet && (
         <ChatChallengeSheet
           friend={chat.friend.username}

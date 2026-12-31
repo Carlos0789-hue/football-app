@@ -5,6 +5,7 @@ import "./globals.css";
 import { BetSlip } from "@/components/BetSlip";
 import { WinCelebration } from "@/components/gems/WinCelebration";
 import { BottomNav } from "@/components/BottomNav";
+import { NativeApp } from "@/components/NativeApp";
 import { StoreProvider } from "@/state/store";
 
 // Lettering from Carl's home design: Barlow for headings, Sofia Sans for text, Saira for PLAY.
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </Suspense>
           <BottomNav />
           <WinCelebration />
+          <NativeApp />
         </StoreProvider>
       </body>
     </html>
