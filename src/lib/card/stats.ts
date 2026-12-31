@@ -1,3 +1,4 @@
+import { DAILY_BETS_FREE } from "../limits";
 /**
  * Card stats, worked out from a player's settled bets. The whole history is
  * replayed every time, so the same bets always give the same card and nothing
@@ -32,7 +33,7 @@ const MAX = 99;
  * bets of a Futero Club member can never lift their card. Friend bets don't use up
  * the daily limit, so they get the same allowance of their own.
  */
-export const COUNTED_PER_DAY = 3;
+export const COUNTED_PER_DAY = DAILY_BETS_FREE;
 /** Shorter odds than this are close to certain and don't build a winning streak. */
 const STREAK_MIN_ODDS = 1.3;
 const LOSS = 15;

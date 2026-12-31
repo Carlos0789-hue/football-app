@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { loadChallenges } from "@/app/actions/friends";
 import { createClient } from "@/lib/supabase/client";
-import { coins } from "@/lib/format";
+import { DAILY_BETS_FREE, LEADERBOARD_MIN_BETS } from "@/lib/limits";
 import { rivalsFrom } from "@/lib/social/rivals";
 import { closeLastSeason } from "@/app/actions/season";
 import { daysLeft } from "@/lib/season/pass";
@@ -21,6 +21,8 @@ interface Row {
   placed: number;
   won: number;
   profit: number;
+  /** Average return per 100 coins staked (the ranking). */
+  per100: number;
 }
 
 type Tab = "world" | "country" | "friends" | "clans";
@@ -30,7 +32,7 @@ function flag(cc: string | null) {
   return String.fromCodePoint(...[...cc.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
 }
 
-/** Monthly betting leaderboard: profit from settled bets, at least 3 bets to qualify. */
+/** Monthly betting leaderboard: average return per 100 coins staked, first bets of each day only, at least LEADERBOARD_MIN_BETS to qualify. */
 export function LeaderboardView() {
   const { mode } = useStore();
   const [tab, setTab] = useState<Tab>("world");
@@ -100,7 +102,7 @@ export function LeaderboardView() {
         <span className="inline-flex items-center gap-0.5 text-text-secondary">Leagues and trophies <Icon name="chevronRight" size={14} /></span>
       </Link>
       {tab !== "clans" && (
-        <p className="mt-3 text-center text-micro text-text-tertiary">{month} · ranked by coins won from betting · 3 bets to qualify</p>
+        <p className="mt-3 text-center text-micro text-text-tertiary">{month} · ranked by what 100 coins return · first {DAILY_BETS_FREE} bets a day count · {LEADERBOARD_MIN_BETS} bets to qualify</p>
       )}
 
       {tab === "clans" && <ClanRanking />}
@@ -122,7 +124,7 @@ export function LeaderboardView() {
           ) : (
             <>
               <p className="mt-4 text-title font-semibold">No one has qualified yet</p>
-              <p className="mx-auto mt-1 max-w-[300px] text-caption text-text-secondary">Settle 3 bets this month to enter the table. {mode !== "account" && "Create an account to take part."}</p>
+              <p className="mx-auto mt-1 max-w-[300px] text-caption text-text-secondary">Finish {LEADERBOARD_MIN_BETS} bets this month to enter the table. {mode !== "account" && "Create an account to take part."}</p>
             </>
           )}
         </div>
@@ -140,7 +142,7 @@ export function LeaderboardView() {
                 </PlayerFrame>
                 <span className={`tabular relative z-10 -mt-3 grid h-6 w-6 place-items-center rounded-full text-micro font-bold ${i === 1 ? "bg-gold text-bg" : "bg-accent text-on-accent"}`}>{r.place}</span>
                 <span className="mt-1.5 w-full truncate text-body font-semibold"><PlayerName name={r.username} /></span>
-                <span className="tabular text-caption text-text-secondary">{r.profit >= 0 ? "+" : ""}{coins(r.profit)}</span>
+                <span className="tabular text-caption text-text-secondary">{r.per100} per 100</span>
               </div>
             ) : (
               <div key={i} />
@@ -161,7 +163,7 @@ export function LeaderboardView() {
                 <PlayerName name={r.username} /> <span aria-hidden>{flag(r.country)}</span>
               </span>
               <span className="tabular text-caption text-text-tertiary">{r.won}/{r.placed}</span>
-              <span className="tabular w-16 text-right text-body font-semibold">{r.profit >= 0 ? "+" : ""}{coins(r.profit)}</span>
+              <span className="tabular w-16 text-right text-body font-semibold" title="What 100 coins returned on average">{r.per100}</span>
             </li>
           ))}
         </ol>

@@ -4,7 +4,10 @@ import { checkDetails } from "./details";
 import { lastPlace, RANKS, standing } from "./ranks";
 import { BUNDLES, CLAN_JERSEYS } from "../clans/ground";
 import { CLAN_COLOURS, clanJerseyId, jerseyOf, lockHint, lockText, offerFor, SHOP, type Locked } from "./shop";
-import { cardStats, START_SCORE, startStats, type CardEvent } from "./stats";
+import { cardStats, COUNTED_PER_DAY, START_SCORE, startStats, type CardEvent } from "./stats";
+
+const N = COUNTED_PER_DAY;
+const first = Array.from({ length: N }, (_, i) => i);
 
 const DAY = 86_400_000;
 /** Monday 4 January 2027, 12:00 UTC. */
@@ -61,30 +64,31 @@ describe("fair play", () => {
     expect(after.stats).toEqual(before.stats);
     expect(after.bars[SHOOTING]).toBe(0);
   });
-  it("only the first three bets of a day count, including void and cashed out ones", () => {
-    const three = [0, 1, 2].map((i) => bet(0, "lost", 2, { placedAt: MONDAY + i }));
-    const late = bet(0, "won", 9, { placedAt: MONDAY + 10 });
+  it("only the first bets of a day (the free limit) count, including void and cashed out ones", () => {
+    const three = first.map((i) => bet(0, "lost", 2, { placedAt: MONDAY + i }));
+    const late = bet(0, "won", 9, { placedAt: MONDAY + 100 });
     expect(cardStats("winger", [...three, late], during).score).toBe(START_SCORE);
     const voids = three.map((e) => ({ ...e, result: "none" as const }));
     expect(cardStats("winger", [...voids, late], during).score).toBe(START_SCORE);
   });
   it("gives a member who bets more than the free limit the same card", () => {
-    const free = Array.from({ length: 90 }, (_, i) => bet(Math.floor(i / 3), i % 4 ? "won" : "lost", 2.5, { placedAt: MONDAY + Math.floor(i / 3) * DAY + i }));
+    const free = Array.from({ length: 30 * N }, (_, i) => bet(Math.floor(i / N), i % 4 ? "won" : "lost", 2.5, { placedAt: MONDAY + Math.floor(i / N) * DAY + i }));
     const extra = Array.from({ length: 60 }, (_, i) => bet(i % 30, "won", 5, { placedAt: MONDAY + (i % 30) * DAY + 1_000 + i }));
     const now = MONDAY + 40 * DAY;
     expect(cardStats("winger", [...free, ...extra], now)).toEqual(cardStats("winger", free, now));
   });
-  it("counts friend bets separately, three a day", () => {
-    const bets = [0, 1, 2].map((i) => bet(0, "won", 2.5, { placedAt: MONDAY + i }));
-    const friend = (i: number) => bet(0, "won", 2, { kind: "friend", opponent: `f${i}`, placedAt: MONDAY + 10 + i });
-    const three = cardStats("winger", [...bets, friend(0), friend(1), friend(2)], during);
-    expect(three.stats[PASSING]).toBe(52);
-    expect(cardStats("winger", [...bets, friend(0), friend(1), friend(2), friend(3)], during)).toEqual(three);
+  it("counts friend bets separately, the same number a day", () => {
+    const bets = first.map((i) => bet(0, "won", 2.5, { placedAt: MONDAY + i }));
+    const friend = (i: number) => bet(0, "won", 2, { kind: "friend", opponent: `f${i}`, placedAt: MONDAY + 100 + i });
+    const friends = first.map(friend);
+    const full = cardStats("winger", [...bets, ...friends], during);
+    expect(full.score).toBeGreaterThan(cardStats("winger", [...bets, ...friends.slice(1)], during).score);
+    expect(cardStats("winger", [...bets, ...friends, friend(N)], during)).toEqual(full);
   });
   it("starts a new day at midnight in Madrid", () => {
     const at = (h: number, m: number) => bet(0, "won", 2.5, { placedAt: Date.UTC(2027, 0, 4, h, m) });
-    const before = [at(22, 0), at(22, 20), at(22, 40)];
-    expect(cardStats("winger", [...before, at(22, 50)], during)).toEqual(cardStats("winger", before, during));
+    const before = first.map((i) => at(22, i * 5));
+    expect(cardStats("winger", [...before, at(22, 55)], during)).toEqual(cardStats("winger", before, during));
     expect(cardStats("winger", [...before, at(23, 10)], during).score).toBeGreaterThan(cardStats("winger", before, during).score);
   });
   it("counts one win per friend per day", () => {

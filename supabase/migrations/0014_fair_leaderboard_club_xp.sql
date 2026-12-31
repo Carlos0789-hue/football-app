@@ -4,6 +4,7 @@
 -- rewards still follow regular XP, so Club never brings extra coins. Safe to run more than once.
 
 
+drop function if exists public.leaderboard(timestamptz, timestamptz, char, integer); -- step 25 changed its columns
 create or replace function public.leaderboard(
   p_from timestamptz default null,
   p_to timestamptz default null,
