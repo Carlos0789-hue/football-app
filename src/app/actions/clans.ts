@@ -10,6 +10,7 @@ import { checkClanName, checkLine, clanLevel, MOTTO_MAX, NOTICE_MAX, STARTERS, w
 import { call, currentUser, isId, namesOf, rows, settleClans, type Admin, type Done } from "@/lib/clans/server";
 import { ownsEmote } from "@/lib/gems/server";
 import { emoteById, packFor } from "@/lib/social/emotes";
+import { clean } from "@/lib/social/filter";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export interface ClanFace extends CrestLook {
@@ -385,7 +386,7 @@ export async function sendClanMessage(clanId: string, kind: "text" | "emote", bo
     const user = await currentUser();
     if (!user || !(await ownsEmote(createAdminClient(), user.id, text))) return { ok: false, error: "This emote is part of a pack from the gem shop." };
   }
-  return call<number>("post_clan_message", { p_clan: clanId, p_kind: kind, p_body: text, p_data: null });
+  return call<number>("post_clan_message", { p_clan: clanId, p_kind: kind, p_body: kind === "text" ? clean(text) : text, p_data: null });
 }
 
 /** Shares one of the player's own bets: the picks and odds, never the stake. */

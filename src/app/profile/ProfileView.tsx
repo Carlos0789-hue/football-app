@@ -152,6 +152,9 @@ export function ProfileView() {
       >
         Sign out
       </button>
+      <Link href="/account" className="mt-4 block py-2 text-center text-caption text-text-secondary underline underline-offset-2">
+        Blocked players and deleting your account
+      </Link>
       <nav className="mt-6 flex justify-center gap-5 text-caption text-text-tertiary">
         <Link href="/legal/terms" className="hover:text-text">Terms</Link>
         <Link href="/legal/privacy" className="hover:text-text">Privacy</Link>

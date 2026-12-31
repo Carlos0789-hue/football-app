@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Futero</title>
+<style>
+html,body{height:100%;margin:0;background:#050c1c;color:#f3f6fd;font:17px/1.45 -apple-system,Roboto,sans-serif;-webkit-user-select:none;user-select:none}
+body{display:grid;place-content:center;justify-items:center;padding:0 32px;text-align:center}
+svg{width:88px;margin-bottom:28px}h1{font-size:22px;margin:0 0 8px}p{margin:0;color:#aab4c8}
+button{margin-top:28px;height:50px;padding:0 34px;border:0;border-radius:25px;background:#1558dc;color:#fff;font:600 17px/1 inherit;font-size:17px}
+</style>
+</head>
+<body>
+<svg viewBox="2 2 22 17" fill="#f3f6fd" aria-hidden="true"><path fill-rule="evenodd" d="M7.9 7.6C8.9 5.3 9.7 4 12 4H22.6L21.2 6.1Q20.7 7 19.8 7H11.4L10.9 7.5ZM3.2 16.5L6.3 10.7Q7.2 8.9 9.1 8.9H18.5L17 10.7Q15.9 11.8 14.7 11.8H9.3L7.2 15.1Q6.2 16.4 3.2 16.5Z"/></svg>
+<h1>We can't reach Futero</h1>
+<p>Check your connection. Your bets and coins are safe.</p>
+<button type="button" onclick="again()">Try again</button>
+<script>
+var HOME = "__SITE__";
+function again() { location.replace(HOME); }
+addEventListener("online", again);
+</script>
+</body>
+</html>

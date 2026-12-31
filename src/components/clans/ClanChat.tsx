@@ -4,6 +4,7 @@ import Link from "next/link";
 import { PlayerName } from "@/components/gems/Player";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteClanMessage, loadClanChat, reportClanMessage, sendClanMessage, shareBet, type ClanMessage, type ClanView } from "@/app/actions/clans";
+import { blockPlayer } from "@/app/actions/safety";
 import { setMuted } from "@/app/actions/social";
 import { Icon } from "@/components/icons";
 import { LocalTime } from "@/components/LocalTime";
@@ -139,6 +140,9 @@ export function ClanChat({ clan, onNews }: { clan: ClanView; onNews: () => void 
                 <button type="button" onClick={async () => { setPicked(null); if (await send(() => reportClanMessage(picked.id))) setNote("Thanks. We'll look at this message."); }} className={lineButton}>Report message</button>
                 <button type="button" onClick={async () => { setPicked(null); if (await setMuted(picked.userId!, true)) setNote(`You won't see messages from ${picked.username} any more.`); setOlder((o) => o.filter((m) => m.userId !== picked.userId)); void load(); }} className={lineButton}>
                   Mute {picked.username}
+                </button>
+                <button type="button" onClick={async () => { setPicked(null); if (await blockPlayer(picked.userId!).catch(() => false)) { setNote(`${picked.username} is blocked: no messages, requests or challenges from them.`); setOlder((o) => o.filter((m) => m.userId !== picked.userId)); void load(); } else setError("Couldn't block. Try again."); }} className={lineButton}>
+                  Block {picked.username}
                 </button>
               </>
             )}

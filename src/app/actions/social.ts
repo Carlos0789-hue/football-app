@@ -4,6 +4,7 @@ import { CLUBS } from "@/lib/data/clubs";
 import { fixtureById } from "@/lib/data/fixtures";
 import { ownsEmote } from "@/lib/gems/server";
 import { emoteById } from "@/lib/social/emotes";
+import { clean } from "@/lib/social/filter";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { loadChallenges } from "./friends";
@@ -234,6 +235,6 @@ export async function sendMessage(toId: string, kind: "text" | "emote", body: st
   const text = body.trim().slice(0, 500);
   const admin = createAdminClient();
   if (kind === "emote" && !(await ownsEmote(admin, user.id, body))) return { ok: false, error: "bad_emote" };
-  const { error } = await admin.rpc("send_message", { p_user: user.id, p_to: toId, p_kind: kind, p_body: text });
+  const { error } = await admin.rpc("send_message", { p_user: user.id, p_to: toId, p_kind: kind, p_body: kind === "text" ? clean(text) : text });
   return error ? { ok: false, error: mapError(error.message) } : { ok: true };
 }
