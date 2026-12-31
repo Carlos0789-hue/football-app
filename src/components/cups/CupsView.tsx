@@ -309,7 +309,7 @@ function Choice<T extends string | number>({ label, value, options, onPick, hint
       <p className="mb-1.5 text-caption font-medium text-text-secondary">{label}</p>
       <div className="grid auto-cols-fr grid-flow-col gap-2">
         {options.map(([id, text]) => (
-          <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onPick(id)} className={`pressable h-11 rounded-[var(--radius-sm)] text-body font-semibold ${value === id ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
+          <button key={id} type="button" role="radio" aria-checked={value === id} onClick={() => onPick(id)} className={`pressable h-11 rounded-[var(--radius-sm)] text-body font-semibold ${value === id ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
             {text}
           </button>
         ))}

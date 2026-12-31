@@ -130,7 +130,7 @@ export function BetSlip() {
               key={q}
               type="button"
               onClick={() => { setError(null); setStake(q); }}
-              className={`pressable tabular h-9 flex-1 rounded-full text-caption font-semibold ${stake === q ? "bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}
+              className={`pressable tabular h-9 flex-1 rounded-full text-caption font-semibold ${stake === q ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}
             >
               {q}
             </button>
