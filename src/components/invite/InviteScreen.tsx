@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { loadInvites, type InvitesData } from "@/app/actions/invites";
 import { CoinMark, Icon, type IconName } from "@/components/icons";
 import { Avatar } from "@/components/social/FriendsPanel";
-import { INVITE_BETS, INVITE_CAP, INVITE_REWARD, invitePath, type InviteState } from "@/lib/invite/rules";
+import { INVITE_CAP, INVITE_REWARD, invitePath, type InviteState } from "@/lib/invite/rules";
 import { useStore } from "@/state/store";
 import { InviteScene } from "./InviteScene";
 import { INVITE_TEXT, useShareInvite } from "./useShareInvite";
@@ -81,7 +81,7 @@ export function InviteScreen() {
             <p className="flex items-center gap-1.5 text-title font-bold"><CoinMark size={16} />+{INVITE_REWARD}</p>
           </div>
           <p className="mt-1 text-caption text-text-secondary">
-            For each friend who joins with your link and finishes {INVITE_BETS} bets in their first week, for up to {INVITE_CAP} friends.
+            For each friend who joins with your link and finishes a first bet, for up to {INVITE_CAP} friends. Only real friends count, not second accounts.
           </p>
           {data && (
             <>
@@ -104,9 +104,9 @@ export function InviteScreen() {
                   <Avatar name={f.username} size={40} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-body font-semibold">@{f.username}</p>
-                    <Progress state={f.state} />
+                    <p className="text-caption text-text-secondary">{STATES[f.state]}</p>
                   </div>
-                  {f.state.kind === "rewarded" && <p className="flex items-center gap-1.5 text-body font-bold"><CoinMark />+{INVITE_REWARD}</p>}
+                  {f.state === "rewarded" && <p className="flex items-center gap-1.5 text-body font-bold"><CoinMark />+{INVITE_REWARD}</p>}
                 </li>
               ))}
             </ul>
@@ -118,22 +118,11 @@ export function InviteScreen() {
   );
 }
 
-function Progress({ state }: { state: InviteState }) {
-  if (state.kind === "rewarded") return <p className="text-caption text-text-secondary">Reward earned</p>;
-  if (state.kind === "ended") return <p className="text-caption text-text-secondary">Joined with your link</p>;
-  return (
-    <>
-      <div className="mt-1.5 flex gap-1" aria-hidden>
-        {Array.from({ length: INVITE_BETS }, (_, i) => (
-          <span key={i} className={`h-1.5 flex-1 rounded-full ${i < state.bets ? "bg-accent" : "bg-surface-raised"}`} />
-        ))}
-      </div>
-      <p className="tabular mt-1 text-caption text-text-secondary">
-        {state.bets} of {INVITE_BETS} bets · {state.daysLeft} {state.daysLeft === 1 ? "day" : "days"} left
-      </p>
-    </>
-  );
-}
+const STATES: Record<InviteState, string> = {
+  waiting: "Joined. Waiting for their first bet to finish",
+  checking: "First bet finished. We're checking the reward",
+  rewarded: "Reward earned",
+};
 
 function Small({ icon, label, disabled, onClick }: { icon: IconName; label: string; disabled: boolean; onClick: () => void }) {
   return (

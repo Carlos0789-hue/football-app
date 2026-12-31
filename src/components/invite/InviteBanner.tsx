@@ -22,7 +22,7 @@ export function InviteBanner({ title = "Invite a friend", children }: { title?: 
         <span className="mt-0.5 block text-caption text-text-secondary">
           {children ?? (
             <>
-              <CoinMark size={12} /> <span className="font-semibold text-text">+{INVITE_REWARD}</span> when they get playing
+              <CoinMark size={12} /> <span className="font-semibold text-text">+{INVITE_REWARD}</span> after their first bet
             </>
           )}
         </span>

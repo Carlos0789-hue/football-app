@@ -134,7 +134,7 @@ export function HomeScreen({ match }: { match: HomeProps["match"] }) {
               Buy footballers and score with their real matches.
             </Choice>
             <Choice href="/invite" icon="plus" title="Invite a friend">
-              Send your card. {INVITE_REWARD} coins when they get playing.
+              Send your card. {INVITE_REWARD} coins after their first bet.
             </Choice>
           </div>
         </Sheet>
