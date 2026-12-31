@@ -738,6 +738,9 @@
   height: var(--nav-h);
   margin: 0 auto;
 }
+[data-theme="blue"] .tabs {
+  background: linear-gradient(#08132a, #040a18);
+}
 .tabs a {
   position: relative;
   display: flex;

@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060a11",
+  themeColor: "#050c1c",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" data-theme="gold" className={`${sofia.variable} ${barlow.variable} ${saira.variable} ${archivo.variable} h-full antialiased`}>
+    <html lang="en" data-theme="blue" className={`${sofia.variable} ${barlow.variable} ${saira.variable} ${archivo.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <StoreProvider>
           <main className="flex-1 pb-[calc(9rem+env(safe-area-inset-bottom))]">{children}</main>
