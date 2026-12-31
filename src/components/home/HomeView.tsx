@@ -44,6 +44,8 @@ export interface HomeProps {
   tasks: HomeTask[];
   claiming?: string | null;
   cupsHref: string;
+  /** A cup needs this player: shows a dot on the Cups picture. */
+  cupWaits?: boolean;
   onPlay?: () => void;
   onClaim?: (id: string) => void;
 }
@@ -112,7 +114,7 @@ export function HomeView(p: HomeProps) {
 
         <Link href={p.rankHref} className="hm-rank">
           <span className="hm-rank-label">MY RANK</span>
-          <span className="hm-rank-name" style={p.rank.length > 8 ? { fontSize: u((64 * 8.2) / p.rank.length) } : undefined}>
+          <span className="hm-rank-name" style={p.rank.length > 6 ? { fontSize: u((64 * 6.4) / p.rank.length) } : undefined}>
             {p.rank}
           </span>
           <i className="hm-dash" />
@@ -199,7 +201,10 @@ export function HomeView(p: HomeProps) {
       )}
 
       <nav className="hm-tiles" aria-label="More to play">
-        <Link href={p.cupsHref} className="hm-cups">CUPS</Link>
+        <Link href={p.cupsHref} className="hm-cups" aria-label={p.cupWaits ? "Cups. One is waiting for you" : undefined}>
+          CUPS
+          {p.cupWaits && <i />}
+        </Link>
         <Link href="/community?tab=clans" className="hm-clan">CLAN</Link>
         <Link href="/shop" className="hm-shop">SHOP</Link>
       </nav>

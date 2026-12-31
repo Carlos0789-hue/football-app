@@ -41,14 +41,17 @@ function onceSlots(trophies: typeof CAREER_TROPHIES | typeof TASK_TROPHIES, data
   });
 }
 
+/** Cups carry their own name instead of a season. */
+const named = (id: TrophyId, season: string) => (id === "public-cup" || id === "clan-cup" ? season : seasonName(season));
+
 function seasonSlots(data: CabinetData | null): Slot[] {
   return SEASON_TROPHIES.map((t) => {
     const seasons = data?.seasons.find((s) => s.id === t.id)?.seasons ?? [];
     return {
       ...t,
       won: seasons.length > 0,
-      note: seasons.length > 1 ? `Won ${seasons.length} times` : seasons.length ? seasonName(seasons[0]) : "Not won yet",
-      dates: seasons.map(seasonName),
+      note: seasons.length > 1 ? `Won ${seasons.length} times` : seasons.length ? named(t.id, seasons[0]) : "Not won yet",
+      dates: seasons.map((s) => named(t.id, s)),
       progress: null,
       fresh: false,
     };
@@ -116,7 +119,7 @@ export function Cabinet({ username }: { username?: string }) {
         </Link>
       )}
 
-      <Shelves title={seasons.some((s) => s.id === "clan-crown") ? "Seasons and clans" : "Seasons"} slots={seasons} onOpen={setOpen} />
+      <Shelves title="Seasons and cups" slots={seasons} onOpen={setOpen} />
       <Shelves title="Career" count={`${career.filter((s) => s.won).length} of ${career.length}`} slots={career} onOpen={setOpen} />
       <Shelves title="Daily tasks" count={`${tasks.filter((s) => s.won).length} of ${tasks.length}`} slots={tasks} onOpen={setOpen} />
       {open && <Detail slot={open} onClose={close} />}

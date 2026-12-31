@@ -17,6 +17,8 @@ export interface ShopItem {
   tasks?: number;
   /** Sold in the gem shop (src/lib/gems/catalog.ts), not for coins. */
   gems?: true;
+  /** Comes with a ticket for the public cup of the same name (src/lib/cups/cups.ts), and never again. */
+  cup?: true;
 }
 
 const rank = (name: string) => RANKS.findIndex((r) => r.name === name);
@@ -47,6 +49,14 @@ export const JERSEYS: JerseyDesign[] = [
   { id: "petals", name: "Petals", price: 0, gems: true, ink: "#6a1d38" },
   { id: "tide", name: "Tide", price: 0, gems: true, ink: "#ffffff" },
   { id: "dazzle", name: "Dazzle", price: 0, gems: true, ink: "#17171b" },
+  { id: "cup-winter", name: "Winter Cup", price: 0, cup: true, ink: "#16314f" },
+  { id: "cup-floodlight", name: "Floodlight Cup", price: 0, cup: true, ink: "#ffffff" },
+  { id: "cup-derby", name: "Derby Cup", price: 0, cup: true, ink: "#ffffff" },
+  { id: "cup-comet", name: "Comet Cup", price: 0, cup: true, ink: "#fff6ee" },
+  { id: "cup-harbour", name: "Harbour Cup", price: 0, cup: true, ink: "#f6f1e6" },
+  { id: "cup-spring", name: "Blossom Cup", price: 0, cup: true, ink: "#163f2a" },
+  { id: "cup-pitch", name: "Centre Circle Cup", price: 0, cup: true, ink: "#eafff7" },
+  { id: "cup-sunburst", name: "Sunrise Cup", price: 0, cup: true, ink: "#5a1420" },
 ];
 
 /** The colours a clan can choose for its jersey. */
@@ -96,12 +106,13 @@ export interface Reached {
 }
 
 export type Locked = { kind: "locked"; by: keyof Reached; need: number; have: number };
-export type Offer = { kind: "wear" } | { kind: "buy"; price: number } | Locked | { kind: "gems" };
+export type Offer = { kind: "wear" } | { kind: "buy"; price: number } | Locked | { kind: "gems" } | { kind: "cup" };
 
 /** What a player can do with an item. `owned` holds keys such as "logo:star". */
 export function offerFor(slot: Slot, item: ShopItem, owned: string[], reached: Reached): Offer {
   if (owned.includes(`${slot}:${item.id}`)) return { kind: "wear" };
   if (item.gems) return { kind: "gems" };
+  if (item.cup) return { kind: "cup" };
   for (const by of ["rank", "level", "tasks"] as const) {
     const need = item[by];
     if (need !== undefined) return reached[by] >= need ? { kind: "wear" } : { kind: "locked", by, need, have: reached[by] };

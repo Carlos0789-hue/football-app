@@ -693,6 +693,15 @@
   width: calc(var(--u) * 282);
   padding-left: calc(var(--u) * 32);
 }
+.hm-cups i {
+  position: absolute;
+  top: calc(var(--u) * 16);
+  right: calc(var(--u) * 22);
+  width: calc(var(--u) * 16);
+  height: calc(var(--u) * 16);
+  border-radius: 50%;
+  background: #ee4b3e;
+}
 .hm-tiles .hm-clan {
   left: calc(var(--u) * 312);
   width: calc(var(--u) * 304);

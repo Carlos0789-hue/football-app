@@ -56,7 +56,7 @@ export function JerseyPicker({ current, onClose, onDone }: { current: string; on
       <ul className="mt-4 grid min-h-[17rem] grid-cols-3 content-start gap-2" aria-busy={jerseys === null && !error}>
         {jerseys?.map(({ id, offer }) => {
           const mine = offer.kind === "wear" || id === wearing;
-          if (offer.kind === "gems" && !mine) return null;
+          if ((offer.kind === "gems" || offer.kind === "cup") && !mine) return null;
           return (
             <li key={id}>
               {mine ? (

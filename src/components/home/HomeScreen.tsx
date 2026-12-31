@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import { loadCups } from "@/app/actions/cups";
 import { loadHome, type HomeData } from "@/app/actions/home";
 import { claimTask, loadProgress, type Progress, type TaskView } from "@/app/actions/progress";
 import { Icon, type IconName } from "@/components/icons";
@@ -13,13 +14,11 @@ import { dailyTasks } from "@/lib/progress/tasks";
 import { useStore } from "@/state/store";
 import { HomeView, type HomeProps } from "./HomeView";
 
-/** Until the cups page is live (PR 8), the tile opens the cups a player has won. */
-const CUPS_HREF = "/trophies";
-
 /** The home screen with the player's real numbers. */
 export function HomeScreen({ match }: { match: HomeProps["match"] }) {
   const { mode, ready, balance, bets, betsToday, betLimit, refresh } = useStore();
   const [home, setHome] = useState<HomeData | null>(null);
+  const [cupWaits, setCupWaits] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [preview, setPreview] = useState<TaskView[]>([]);
   const [claiming, setClaiming] = useState<string | null>(null);
@@ -40,6 +39,10 @@ export function HomeScreen({ match }: { match: HomeProps["match"] }) {
     let live = true;
     loadHome()
       .then((h) => live && setHome(h))
+      .catch(() => {});
+    // A round to pick, or a clan cup to join for free.
+    loadCups()
+      .then((c) => live && setCupWaits(!!c?.cups.some((x) => x.toPick || (!x.joined && x.status === "open"))))
       .catch(() => {});
     return () => {
       live = false;
@@ -107,7 +110,8 @@ export function HomeScreen({ match }: { match: HomeProps["match"] }) {
         match={match}
         tasks={progress?.tasks ?? preview}
         claiming={claiming}
-        cupsHref={CUPS_HREF}
+        cupsHref="/cups"
+        cupWaits={cupWaits}
         onPlay={() => setPlaying(true)}
         onClaim={claim}
       />
