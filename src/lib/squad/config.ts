@@ -29,6 +29,24 @@ export const HARDEST_COINS = 3;
  */
 export const SPECIAL_BONUS_CAP = 1_500;
 
+/**
+ * What a promo's special cards take, over its two gameweeks. Bets count when they are
+ * among the player's first DAILY_BETS_FREE of the day (so Futero Club is no advantage),
+ * and placed and won during the promo; friend bets never count. In a simulation, about
+ * 3 in 100 active players earn the x3 card and 10 in 100 an x2 card.
+ *
+ * Keep `odds` of the hardest at 2.00 or more: below that, backing both sides of a
+ * two-way market wins every second bet for certain.
+ */
+export const HARDEST_TASK = { odds: 2, wins: 35, level: 8 };
+export const ODDS_TASKS = [
+  { odds: 3, wins: 20 },
+  { odds: 6, wins: 10 },
+];
+export const TEAM_TASK = { points: 120 };
+/** Level needed to collect an x2 card. */
+export const SPECIAL_LEVEL = 5;
+
 /** Full chemistry (33) adds this share to a team's points. */
 export const CHEMISTRY_BONUS = 0.1;
 

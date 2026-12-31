@@ -24,7 +24,7 @@ import {
 } from "@/lib/squad/lineup";
 import { gameweekPerformances, matchPerformances, matchPoints } from "@/lib/squad/performance";
 import { tierOf, type Position, type Tier } from "@/lib/squad/players";
-import { currentPromo, promo, type Promo, type PromoChallenge } from "@/lib/squad/promos";
+import { currentPromo, promo, promoWins, type Promo, type PromoChallenge } from "@/lib/squad/promos";
 import { quickPick } from "@/lib/squad/quick-pick";
 import { refreshScores, toLineup, type Admin, type LineupRow } from "@/lib/squad/settle";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -196,27 +196,30 @@ async function readLevel(admin: Admin, userId: string): Promise<number> {
 }
 
 /** How far the player is with each challenge of a promo. */
-async function promoProgress(admin: Admin, userId: string, p: Promo, lineup: Lineup): Promise<Record<string, number>> {
-  const from = new Date(p.from).toISOString();
-  const until = new Date(p.until).toISOString();
-  const [bets, friends, scores] = await Promise.all([
-    admin.from("bets").select("total_odds").eq("user_id", userId).eq("status", "won").gte("settled_at", from).lt("settled_at", until).limit(200),
-    admin.from("friend_bets").select("id", { count: "exact", head: true }).eq("winner", userId).eq("status", "settled").gte("settled_at", from).lt("settled_at", until),
-    admin.from("squad_scores").select("points").eq("user_id", userId).in("gameweek", p.gameweeks),
+/** How far the player is with each special card of a promo, by card id. */
+async function promoProgress(admin: Admin, userId: string, p: Promo): Promise<Record<string, number>> {
+  const [bets, scores] = await Promise.all([
+    // From a day earlier: the first bets of the promo's first day may be older than the promo.
+    admin
+      .from("bets")
+      .select("total_odds, status, placed_at, settled_at")
+      .eq("user_id", userId)
+      .gte("placed_at", new Date(p.from - 86_400_000).toISOString())
+      .lt("placed_at", new Date(p.until).toISOString())
+      .order("placed_at")
+      .limit(1000),
+    admin.from("squad_scores").select("points").eq("user_id", userId).eq("final", true).in("gameweek", p.gameweeks),
   ]);
   if (bets.error) throw bets.error;
-  if (friends.error) throw friends.error;
   if (scores.error) throw scores.error;
-  const won = (bets.data ?? []) as { total_odds: number }[];
-  const full = lineup.starters.every(Boolean);
-  return {
-    win_bets: won.length,
-    win_odds: won.filter((b) => Number(b.total_odds) >= 3).length,
-    friend_wins: friends.count ?? 0,
-    team_points: Math.max(0, ...((scores.data ?? []) as { points: number }[]).map((s) => s.points)),
-    chemistry: full ? chemistry(lineup.starters).total : 0,
-    leagues: full ? new Set(lineup.starters.map((id) => cardById(id)?.leagueId)).size : 0,
-  };
+  const placed = ((bets.data ?? []) as { total_odds: number; status: string; placed_at: string; settled_at: string | null }[]).map((b) => ({
+    odds: Number(b.total_odds),
+    won: b.status === "won",
+    placedAt: Date.parse(b.placed_at),
+    settledAt: b.settled_at ? Date.parse(b.settled_at) : null,
+  }));
+  const points = Math.max(0, ((scores.data ?? []) as { points: number }[]).reduce((sum, s) => sum + s.points, 0));
+  return Object.fromEntries(p.cards.map((c) => [c.id, c.challenge.id === "win_bets" ? promoWins(placed, p, c.challenge.minOdds) : points]));
 }
 
 async function readBattles(admin: Admin, userId: string, now: number): Promise<Battle[]> {
@@ -292,7 +295,7 @@ export async function loadSquad(): Promise<SquadState> {
   ]);
   if (wallet.error) throw wallet.error;
   if (scores.error) throw scores.error;
-  const progress = running ? await promoProgress(admin, user.id, running, lineup) : {};
+  const progress = running ? await promoProgress(admin, user.id, running) : {};
   const have = new Set(owned.map((o) => o.card));
   // An edition fits both the normal and the special card of its footballer.
   const ownedPlayers = new Set(owned.map((o) => o.card.split("~").at(-1)!));
@@ -331,7 +334,7 @@ export async function loadSquad(): Promise<SquadState> {
             cards: running.cards.map((c) => ({
               card: view(cardById(c.id)!),
               challenge: c.challenge,
-              progress: Math.min(c.challenge.target, progress[c.challenge.id] ?? 0),
+              progress: Math.min(c.challenge.target, progress[c.id] ?? 0),
               owned: have.has(c.id),
             })),
             editions: running.editions.map((e) => ({ id: e.id, card: view(cardById(e.playerId)!), owned: ownedPlayers.has(e.playerId), bought: editions.has(e.playerId) })),
@@ -482,9 +485,9 @@ export async function claimPromoCard(cardId: string): Promise<SquadResult> {
   const offer = running?.cards.find((c) => c.id === cardId);
   if (!open || !running || !offer) return { ok: false, error: "This promo has ended." };
   const admin = createAdminClient();
-  const lineup = await readLineup(admin, user.id, open.number);
-  const progress = await promoProgress(admin, user.id, running, lineup);
-  if ((progress[offer.challenge.id] ?? 0) < offer.challenge.target) return { ok: false, error: "This challenge isn't finished yet." };
+  const [lineup, progress, level] = await Promise.all([readLineup(admin, user.id, open.number), promoProgress(admin, user.id, running), readLevel(admin, user.id)]);
+  if ((progress[cardId] ?? 0) < offer.challenge.target) return { ok: false, error: "This challenge isn't finished yet." };
+  if (level < offer.challenge.level) return { ok: false, error: `You need level ${offer.challenge.level} to collect this card.` };
   const { error } = await admin.rpc("squad_earn", { p_user: user.id, p_gameweek: open.number, p_card: cardId, p_max: MAX_OWNED });
   if (error) return fail(error);
   const placed = placeCard(lineup, cardId);

@@ -5,7 +5,7 @@ import { gameweek, gameweeks, gameweeksOfSeason, isOver, lockedGameweeks, openGa
 import { cardById, changeFormation, checkLineup, chemistry, EMPTY_LINEUP, FORMATIONS, placeCard, removeCard, scoreLineup, slots, swapCard, type Formation, type Lineup } from "./lineup";
 import { gameweekPerformances, matchPerformances, matchPoints, type Performance } from "./performance";
 import { allFootballers, clubFootballers, footballerById, tierOf } from "./players";
-import { currentPromo, promo } from "./promos";
+import { currentPromo, promo, promoWins, type PlacedBet } from "./promos";
 import { quickPick } from "./quick-pick";
 
 const perf = (over: Partial<Performance>): Performance => ({
@@ -191,7 +191,7 @@ describe("promos", () => {
     for (let n = 1; n <= 10; n++) {
       const p = promo(n)!;
       expect(new Set([...p.cards, ...p.editions].map((c) => c.playerId)).size).toBe(6);
-      expect(new Set(p.cards.map((c) => c.challenge.id)).size).toBe(3);
+      expect(new Set(p.cards.map((c) => c.challenge.title)).size).toBe(3);
       // An edition is only a look: it can never be fielded or bought as a card.
       for (const e of p.editions) expect(cardById(e.id)).toBeUndefined();
       expect(p.until).toBe(gameweek(n * 2)!.deadline);
@@ -200,6 +200,23 @@ describe("promos", () => {
     expect(promo(11)).toBeUndefined();
     expect(currentPromo(0)?.number).toBe(1);
     expect(currentPromo(gameweek(2)!.deadline)?.number).toBe(2);
+  });
+  it("asks for the full targets over two gameweeks and half in the short first promo", () => {
+    expect(promo(2)!.cards.map((c) => [c.challenge.target, c.challenge.minOdds, c.challenge.level])).toEqual([[35, 2, 8], [10, 6, 5], [120, 0, 5]]);
+    expect(promo(1)!.cards.map((c) => c.challenge.target)).toEqual([18, 10, 60]);
+  });
+  it("counts only won bets at the right odds, among the first five of a day", () => {
+    const day = Date.UTC(2027, 0, 12, 10);
+    const p = { from: day - 86_400_000, until: day + 5 * 86_400_000 };
+    const bet = (minute: number, o: Partial<PlacedBet> = {}): PlacedBet => ({ odds: 2, won: true, placedAt: day + minute * 60_000, settledAt: day + 7_200_000, ...o });
+    // The sixth and seventh win of a day don't count, whatever order they arrive in.
+    expect(promoWins([6, 5, 4, 3, 2, 1, 0].map((m) => bet(m)), p, 2)).toBe(5);
+    // Lost, open and low-odds bets use up a place.
+    expect(promoWins([bet(0, { won: false }), bet(1, { won: false, settledAt: null }), bet(2, { odds: 1.99 }), bet(3), bet(4), bet(5)], p, 2)).toBe(2);
+    // A new day in Madrid starts at 23:00 UTC in winter.
+    expect(promoWins([0, 1, 2, 3, 4, 5].map((m) => bet(12 * 60 + 58 + m)), p, 2)).toBe(6);
+    // Placed before the promo, or settled after it.
+    expect(promoWins([bet(0, { placedAt: p.from - 1 }), bet(1, { settledAt: p.until }), bet(2)], p, 2)).toBe(1);
   });
   it("rejects special cards that were never released", () => {
     const outsider = allFootballers().find((p) => promo(1)!.cards.every((c) => c.playerId !== p.id))!;
