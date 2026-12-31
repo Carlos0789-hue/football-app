@@ -11,6 +11,7 @@ $$;
 
 -- Monthly betting leaderboard, now with an end date so past seasons can be read.
 drop function if exists public.leaderboard(timestamptz, char, integer);
+drop function if exists public.leaderboard(timestamptz, timestamptz, char, integer); -- step 25 changed its columns; recreated below and again in later steps
 create or replace function public.leaderboard(
   p_from timestamptz default null,
   p_to timestamptz default null,
