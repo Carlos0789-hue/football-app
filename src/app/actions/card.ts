@@ -230,7 +230,16 @@ export async function createCard(style: StyleId, input: CardDetails): Promise<Ca
   });
   // A second tap finds the card already there, which is what the player wanted.
   if (error) return error.message.includes("card_exists") ? { ok: true } : { ok: false, error: FAILED };
+  await greetInviter(admin, user.id).catch(() => {});
   return { ok: true };
+}
+
+/** A new player who came through an invite asks the inviter to be friends, so the two can play at once. Runs once, with the first card. */
+async function greetInviter(admin: Admin, userId: string) {
+  const { data } = await admin.from("profiles").select("invited_by").eq("id", userId).maybeSingle();
+  if (!data?.invited_by) return;
+  const { data: inviter } = await admin.from("profiles").select("username").eq("id", data.invited_by).maybeSingle();
+  if (inviter) await admin.rpc("request_friend", { p_user: userId, p_username: inviter.username });
 }
 
 export async function editCard(input: CardDetails): Promise<CardResult> {

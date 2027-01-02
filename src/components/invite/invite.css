@@ -1,0 +1,43 @@
+/* Two cards under the floodlights: the picture of every invite. */
+.inv-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: url(/home/gold-hero.webp) center 30% / cover no-repeat;
+}
+[data-theme="blue"] .inv-scene {
+  background-image: url(/home/blue-hero.webp);
+}
+.inv-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(transparent 45%, var(--bg));
+}
+.inv-left {
+  rotate: -5deg;
+  animation: inv-left 620ms var(--ease-out) both;
+}
+.inv-right {
+  rotate: 5deg;
+  animation: inv-right 620ms 90ms var(--ease-out) both;
+}
+@keyframes inv-left {
+  from {
+    opacity: 0;
+    translate: -40% 0;
+  }
+}
+@keyframes inv-right {
+  from {
+    opacity: 0;
+    translate: 40% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .inv-left,
+  .inv-right {
+    animation: none;
+  }
+}

@@ -9,6 +9,7 @@ import { PlayerFrame, PlayerName } from "@/components/gems/Player";
 import { Icon } from "@/components/icons";
 import { levelFor } from "@/lib/progress/levels";
 import { ClubCard } from "@/components/clans/ClubCard";
+import { InviteBanner } from "@/components/invite/InviteBanner";
 import { PlayLimits } from "@/components/PlayLimits";
 import { COUNTRIES } from "@/lib/countries";
 
@@ -21,25 +22,13 @@ interface MyProfile {
   created_at: string;
 }
 
-const INVITE_REWARD = 200;
-const INVITE_CAP = 20;
-
 export function ProfileView() {
   const router = useRouter();
   const [profile, setProfile] = useState<MyProfile | null | undefined>(undefined);
-  const [invited, setInvited] = useState(0);
-  const [origin, setOrigin] = useState("");
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- origin is only known in the browser
-    setOrigin(window.location.origin);
     supabase.rpc("my_profile").then(({ data }) => setProfile((data as MyProfile[] | null)?.[0] ?? null));
-    supabase
-      .from("invite_rewards")
-      .select("invitee", { count: "exact", head: true })
-      .then(({ count }) => setInvited(count ?? 0));
   }, []);
 
   async function setCountry(country: string) {
@@ -76,9 +65,12 @@ export function ProfileView() {
           <p className="text-caption text-text-secondary">@{profile.username} · joined {new Date(profile.created_at).toLocaleDateString("en-GB", { month: "short", year: "numeric" })}</p>
         </div>
       </div>
-      <Link href="/card" className="pressable mb-6 grid h-12 place-items-center rounded-full bg-accent font-semibold text-on-accent">
+      <Link href="/card" className="pressable mb-4 grid h-12 place-items-center rounded-full bg-accent font-semibold text-on-accent">
         Your player card
       </Link>
+      <div className="mb-6">
+        <InviteBanner />
+      </div>
       <dl className="divide-y divide-hairline border-y border-hairline text-body">
         <div className="flex justify-between py-3.5">
           <dt className="text-text-secondary">Level</dt>
@@ -115,31 +107,6 @@ export function ProfileView() {
 
       <PlayLimits />
 
-      <section className="mt-8">
-        <h2 className="text-title font-semibold">Invite friends</h2>
-        <p className="mt-1 text-caption text-text-secondary">
-          You get {INVITE_REWARD} coins for each friend who joins with your link and settles 5 bets in their first week. Up to {INVITE_CAP} friends.
-        </p>
-        <div className="mt-3 flex items-center gap-2">
-          <code className="min-w-0 flex-1 truncate rounded-[var(--radius-sm)] border border-hairline px-3 py-2.5 text-caption">{origin}/signup?ref={profile.username}</code>
-          <button
-            type="button"
-            onClick={async () => {
-              const url = `${origin}/signup?ref=${profile.username}`;
-              if (navigator.share) await navigator.share({ title: "Join me on Futero", url }).catch(() => {});
-              else {
-                await navigator.clipboard.writeText(url);
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1800);
-              }
-            }}
-            className="pressable h-10 shrink-0 rounded-full bg-accent px-4 text-caption font-semibold text-on-accent"
-          >
-            {copied ? "Copied" : "Share"}
-          </button>
-        </div>
-        <p className="tabular mt-2 text-micro text-text-tertiary">{invited} of {INVITE_CAP} rewarded</p>
-      </section>
 
       <button
         type="button"

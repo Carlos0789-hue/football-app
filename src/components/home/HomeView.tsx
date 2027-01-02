@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Jersey } from "@/components/card/Jersey";
 import { LOGO_PATHS } from "@/components/card/logos";
 import { coins } from "@/lib/format";
+import { INVITE_CAP, INVITE_REWARD } from "@/lib/invite/rules";
 import "./home.css";
 
 /**
@@ -43,6 +44,8 @@ export interface HomeProps {
   match: { href: string; when: ReactNode; home: HomeClub; away: HomeClub } | null;
   tasks: HomeTask[];
   claiming?: string | null;
+  /** Invited friends who already earned the reward. */
+  invited: number;
   cupsHref: string;
   /** A cup needs this player: shows a dot on the Cups picture. */
   cupWaits?: boolean;
@@ -196,6 +199,27 @@ export function HomeView(p: HomeProps) {
                 </li>
               );
             })}
+            {p.invited < INVITE_CAP && (
+              <li>
+                <Link href="/invite" className="hm-invite" aria-label={`Invite a friend. ${INVITE_REWARD} coins for each, ${p.invited} of ${INVITE_CAP} earned`}>
+                  <span className="hm-box">
+                    <Plus />
+                  </span>
+                  <span className="hm-task">
+                    Invite a friend
+                    <span className="hm-bar">
+                      <i style={{ width: `${(p.invited / INVITE_CAP) * 100}%` }} />
+                    </span>
+                  </span>
+                  <span className="hm-of">
+                    {p.invited} / {INVITE_CAP}
+                  </span>
+                  <span className="hm-reward">
+                    <i className="hm-coin" />+{INVITE_REWARD}
+                  </span>
+                </Link>
+              </li>
+            )}
           </ul>
         </section>
       )}

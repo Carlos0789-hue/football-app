@@ -1,5 +1,6 @@
 "use client";
 
+import { NEW_ACCOUNT_LIMIT } from "@/lib/limits";
 import { useState } from "react";
 import { createChallenge } from "@/app/actions/friends";
 import { CLUBS } from "@/lib/data/clubs";
@@ -12,6 +13,7 @@ const ERRORS: Record<string, string> = {
   kicked_off: "That match has already started.",
   insufficient_funds: "You don't have enough coins.",
   daily_limit: "That's over your daily stake limit.",
+  new_account_limit: NEW_ACCOUNT_LIMIT,
   on_break: "You're taking a break from staking. It ends on its own.",
   stake_too_low: "The minimum stake is 10 coins.",
 };

@@ -42,7 +42,7 @@
 .hm {
   /* Height a tall phone has left over: spread over rows, shirts and gaps. */
   --screen: calc(100dvh - var(--nav-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  --v: clamp(0px, calc(var(--screen) - calc(var(--u) * 1541)), 190px);
+  --v: clamp(0px, calc(var(--screen) - calc(var(--u) * 1598)), 190px);
   position: relative;
   width: calc(var(--u) * 941);
   margin: 0 auto;
@@ -591,6 +591,16 @@
 }
 .hm-tasks li + li {
   border-top: 0.750px solid var(--hm-line);
+}
+/* Always there under the daily tasks, as in the picture */
+.hm-invite {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 100%;
+}
+.hm-invite .hm-box svg {
+  width: calc(var(--u) * 15);
 }
 .hm-box {
   display: grid;

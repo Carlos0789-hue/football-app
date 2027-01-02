@@ -1,5 +1,6 @@
 "use client";
 
+import { NEW_ACCOUNT_LIMIT } from "@/lib/limits";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -193,7 +194,7 @@ function ChallengeCard({ m, friend, onChanged }: { m: ChatMessage; friend: strin
     setBusy(true);
     const r = await respondChallenge(c.id, accept);
     setBusy(false);
-    if (!r.ok) return setError(r.error === "insufficient_funds" ? "You don't have enough coins." : r.error === "daily_limit" ? "That's over your daily stake limit." : r.error === "on_break" ? "You're on a break from staking." : "This challenge is no longer open.");
+    if (!r.ok) return setError(r.error === "insufficient_funds" ? "You don't have enough coins." : r.error === "daily_limit" ? "That's over your daily stake limit." : r.error === "new_account_limit" ? NEW_ACCOUNT_LIMIT : r.error === "on_break" ? "You're on a break from staking." : "This challenge is no longer open.");
     onChanged();
   }
 

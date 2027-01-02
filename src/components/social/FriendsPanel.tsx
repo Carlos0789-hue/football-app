@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { loadFriends, requestFriend, respondFriend, type FriendsData } from "@/app/actions/social";
 import { useStore } from "@/state/store";
 import { inputClass } from "../AuthForm";
+import { InviteBanner } from "../invite/InviteBanner";
 import { PlayerFrame, PlayerName } from "../gems/Player";
 
 const ADD_ERRORS: Record<string, string> = {
@@ -74,6 +75,10 @@ export function FriendsPanel() {
       </form>
       {note && <p className={`mt-2 text-caption ${note.bad ? "text-loss" : "text-text-secondary"}`} role="status">{note.text}</p>}
 
+      <div className="mt-4">
+        <InviteBanner />
+      </div>
+
       {data.incoming.length > 0 && (
         <section className="mt-6">
           <h2 className="mb-1 text-caption font-semibold uppercase tracking-wide text-text-tertiary">Requests</h2>
@@ -97,7 +102,7 @@ export function FriendsPanel() {
       <section className="mt-6">
         <h2 className="mb-1 text-caption font-semibold uppercase tracking-wide text-text-tertiary">Friends · {data.friends.length}</h2>
         {data.friends.length === 0 ? (
-          <p className="py-6 text-caption text-text-secondary">No friends yet. Add someone by username, or share your invite link from your profile.</p>
+          <p className="py-6 text-caption text-text-secondary">No friends yet. Add someone by username, or invite the friends you watch football with.</p>
         ) : (
           <ul className="divide-y divide-hairline">
             {data.friends.map((f) => (

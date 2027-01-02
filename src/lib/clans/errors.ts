@@ -1,3 +1,4 @@
+import { NEW_ACCOUNT_LIMIT } from "@/lib/limits";
 /** What the database refuses, in the player's words. */
 const TEXT: Record<string, string> = {
   not_signed_in: "Sign in first.",
@@ -27,6 +28,7 @@ const TEXT: Record<string, string> = {
   kicked_off: "The match has started.",
   insufficient_funds: "You don't have enough coins.",
   daily_limit: "That's over your daily stake limit.",
+  new_account_limit: NEW_ACCOUNT_LIMIT,
   on_break: "You're taking a break from staking. It ends on its own.",
   already_entered: "Your clan is already in this war.",
   war_started: "This war has started. You can enter the next one.",

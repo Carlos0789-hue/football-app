@@ -179,8 +179,9 @@ button,
     transform: none;
   }
 }
+/* Not "both": a finished animation that keeps its transform would trap every sheet opened inside it. */
 .animate-rise {
-  animation: rise var(--dur-slow) var(--ease-out) both;
+  animation: rise var(--dur-slow) var(--ease-out) backwards;
 }
 
 @keyframes live-dot {

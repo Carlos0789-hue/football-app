@@ -142,7 +142,7 @@ export const LEGAL_DOCS: Record<string, LegalDoc> = {
         body: [
           [
             "Account data: email address, password (stored only as a secure hash), username, date of birth and, if you choose, your country. Purpose: to create and secure your account, check you are 18 or over, and show country leaderboards. Legal basis: performance of our contract with you (Art. 6(1)(b) GDPR) and our legal obligation to keep minors out (Art. 6(1)(c)).",
-            "Game data: your coins, predictions, friend challenges, tasks, levels, invites and leaderboard positions. Purpose: to run the game. Legal basis: contract (Art. 6(1)(b)).",
+            "Game data: your coins, predictions, friend challenges, tasks, levels, invites and leaderboard positions. If you join through a friend's invite link, that friend sees your username and whether your first bet has finished. To stop invite rewards for second accounts, we compare the email addresses of the two accounts. Anyone with your invite link can see your username and player card. Purpose: to run the game. Legal basis: contract (Art. 6(1)(b)).",
             "Technical data: IP address, device and browser type, and security logs. Purpose: to keep the service secure and prevent abuse such as multiple accounts. Legal basis: our legitimate interest in a safe, fair game (Art. 6(1)(f)).",
             "Messages you send us. Purpose: to answer you. Legal basis: contract or legitimate interest.",
           ],

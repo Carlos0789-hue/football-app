@@ -15,3 +15,6 @@ export const DAILY_WIN_CAP = 25_000;
 
 /** Finished bets needed in a month to appear on the betting leaderboard. Live value: game_settings.leaderboard_min_bets. */
 export const LEADERBOARD_MIN_BETS = 15;
+
+/** Shown when a new account reaches its friend bet limit. Live values: game_settings.new_account_friend_bet and new_account_friend_total. */
+export const NEW_ACCOUNT_LIMIT = "In your first week you can bet up to 100 coins at a time with friends, and be down 300 in total. After that, there's no such limit.";

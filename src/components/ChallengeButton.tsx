@@ -1,5 +1,6 @@
 "use client";
 
+import { NEW_ACCOUNT_LIMIT } from "@/lib/limits";
 import Link from "next/link";
 import { useState } from "react";
 import { createChallenge, type ChallengeError } from "@/app/actions/friends";
@@ -9,6 +10,7 @@ import { useStore } from "@/state/store";
 import { Icon } from "./icons";
 import { Kit } from "./Kit";
 import { inputClass } from "./AuthForm";
+import { useShareInvite } from "./invite/useShareInvite";
 
 const ERRORS: Record<ChallengeError, string> = {
   not_signed_in: "Sign in to challenge friends.",
@@ -19,6 +21,7 @@ const ERRORS: Record<ChallengeError, string> = {
   stake_too_low: "The minimum stake is 10 coins.",
   insufficient_funds: "You don't have enough coins.",
   daily_limit: "That's over your daily stake limit.",
+  new_account_limit: NEW_ACCOUNT_LIMIT,
   on_break: "You're taking a break from staking. It ends on its own.",
   not_pending: "This challenge is no longer open.",
   server_error: "Something went wrong. Your coins are safe; try again.",
@@ -34,6 +37,7 @@ export function ChallengeButton({ matchId, home, away }: { matchId: string; home
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const invite = useShareInvite();
 
   const close = () => {
     setOpen(false);
@@ -104,7 +108,14 @@ export function ChallengeButton({ matchId, home, away }: { matchId: string; home
                   <span className="mb-1.5 block text-caption font-medium text-text-secondary">Friend&apos;s username</span>
                   <input className={inputClass} placeholder="@username" autoCapitalize="none" spellCheck={false} value={friend} onChange={(e) => { setFriend(e.target.value.toLowerCase()); setError(null); }} />
                 </label>
-                <p className="mt-4 mb-2 text-caption font-medium text-text-secondary">Stake each</p>
+                <button
+                  type="button"
+                  onClick={() => void invite.share(`${home.name} against ${away.name}: ${pick ? `I'm backing ${pick === "1" ? home.name : away.name}. ` : ""}Take me on at Futero. We play for coins, never real money.`)}
+                  className="mt-1 flex h-11 items-center gap-1.5 text-caption text-text-secondary"
+                >
+                  {invite.note ?? <>Not on Futero yet? <span className="font-semibold text-text underline underline-offset-2">Send an invite for this match</span></>}
+                </button>
+                <p className="mt-1 mb-2 text-caption font-medium text-text-secondary">Stake each</p>
                 <div className="flex gap-2">
                   {[50, 100, 250, 500].map((q) => (
                     <button key={q} type="button" onClick={() => setStake(q)} className={`pressable tabular h-9 flex-1 rounded-full text-caption font-semibold ${stake === q ? "border border-transparent bg-accent text-on-accent" : "border border-hairline-strong text-text-secondary"}`}>
